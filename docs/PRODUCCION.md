@@ -45,7 +45,7 @@ El estado del backend se documenta en su propio `docs/PRODUCCION.md`.
 
 El proyecto anterior de Netlify quedó desactivado el 12 de noviembre de 2026.
 La retirada de los cuatro sitios se documenta en
-`../portfolio/docs/cloudflare-migration.md`.
+[docs/cloudflare-migration.md](https://github.com/EzeVillo/EzeVillo/blob/main/docs/cloudflare-migration.md).
 
 ## Validación pendiente
 

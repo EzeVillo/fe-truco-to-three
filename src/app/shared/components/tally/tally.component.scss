@@ -15,4 +15,9 @@
   &__match--busted {
     opacity: 0.2;
   }
+
+  // El dibujo con tinta es más fino: con la misma opacidad casi desaparece.
+  &--detailed &__match--busted {
+    opacity: 0.4;
+  }
 }

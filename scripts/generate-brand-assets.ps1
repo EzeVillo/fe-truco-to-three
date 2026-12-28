@@ -30,7 +30,8 @@ function Add-Paths($context, $node) {
 }
 
 # $scale es la parte del alto que ocupa el dibujo; $background vacío deja transparencia.
-function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [double]$scale, [string]$background) {
+# $burnt dibuja encima el fósforo quemado, que icon.svg sólo define.
+function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [double]$scale, [string]$background, [switch]$burnt) {
   $svg = ([xml](Get-Content -Raw (Join-Path $publicDir $source))).DocumentElement
   $box = $svg.viewBox.Split(' ') | ForEach-Object { [double]::Parse($_, $inv) }
   $factor = $height * $scale / $box[3]
@@ -40,6 +41,7 @@ function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [
   $context.PushTransform([System.Windows.Media.TranslateTransform]::new(($width - $box[2] * $factor) / 2, ($height - $box[3] * $factor) / 2))
   $context.PushTransform([System.Windows.Media.ScaleTransform]::new($factor, $factor))
   Add-Paths $context $svg
+  if ($burnt) { Add-Paths $context $svg.defs }
   $context.Close()
   $bitmap = [System.Windows.Media.Imaging.RenderTargetBitmap]::new($width, $height, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
   $bitmap.Render($visual)
@@ -52,6 +54,6 @@ function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [
 Export-Png 'icon.svg' 'icon.png' 256 256 1 ''
 # Fondo a sangre y dibujo con margen: el sistema puede recortar estos íconos en círculo.
 foreach ($size in 180, 192, 512) {
-  Export-Png 'icon.svg' "icons/icon-$size.png" $size $size 0.78 '#062618'
+  Export-Png 'icon.svg' "icons/icon-$size.png" $size $size 0.78 '#062618' -burnt
 }
 Export-Png '../docs/branding/caja-abierta.svg' 'og-image.png' 1200 630 0.9 '#062618'

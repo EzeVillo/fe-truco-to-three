@@ -218,7 +218,7 @@ El agente **no** debe levantar el dev server, abrir el navegador, usar las herra
 ### Design system (detalles operativos)
 
 - Ancho mínimo: token `--t3-min-width` (360 px) aplicado a `body { min-width: var(--t3-min-width) }` en `src/styles.scss`. Tablet (600 px) **desestimado**, no es caso de uso.
-- Marca: tres fósforos que cierran un triángulo (`public/logo.svg`; `public/icon.svg` para tamaños chicos). Criterios de dibujo, colores, tipografía y exportación: `docs/branding/README.md`.
+- Marca: una caja de fósforos (`public/logo.svg`) y tres fósforos que cierran un triángulo (`public/icon.svg`, para tamaños chicos). Criterios de dibujo, colores, tipografía y exportación: `docs/branding/README.md`.
 - Inputs nativos en mobile: `font-size` ≥ **16 px** para evitar el zoom automático de iOS Safari.
 - Header `app-header` (en `src/app/app.html`) es **sticky** y se muestra siempre; el bloque de logout sólo aparece autenticado.
 - La paleta y todos los tokens `--t3-…` viven en `src/styles.scss` (fuente autoritativa de valores; no copiar hex sueltos a otros archivos).

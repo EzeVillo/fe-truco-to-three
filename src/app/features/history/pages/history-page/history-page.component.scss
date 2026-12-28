@@ -83,7 +83,10 @@
   }
 
   &__rival-badge {
+    width: 1rem;
+    height: 1rem;
     font-size: 1rem;
+    vertical-align: text-bottom;
   }
 
   &__outcome {

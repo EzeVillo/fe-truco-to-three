@@ -9,6 +9,7 @@ import { signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { CampaignPageComponent } from './campaign-page.component';
 import { CampaignApiService } from '../../services/campaign-api.service';
+import { BotsApiService } from '../../../lobby/services/bots-api.service';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AuthService } from '../../../../core/auth/auth.service';
 import type {
@@ -73,6 +74,9 @@ function setup(
   username: string | null = null,
   isGuest = false,
   authServiceMock: Partial<AuthService> = { logout: () => of(undefined) },
+  botsApiMock: Partial<BotsApiService> = {
+    getBots: () => of({ casual: [], campaignUnlocked: [] }),
+  },
 ) {
   TestBed.configureTestingModule({
     imports: [CampaignPageComponent],
@@ -80,6 +84,7 @@ function setup(
       provideRouter([]),
       provideAnimationsAsync(),
       { provide: CampaignApiService, useValue: apiMock },
+      { provide: BotsApiService, useValue: botsApiMock },
       { provide: AuthStore, useValue: { username: signal(username), isGuest: signal(isGuest) } },
       { provide: AuthService, useValue: authServiceMock },
     ],
@@ -404,6 +409,49 @@ describe('CampaignPageComponent', () => {
     expect((record.nativeElement as HTMLElement).classList).toContain(
       'campaign__row-record--behind',
     );
+  });
+
+  it('marca +3 al rival ya desbloqueado aunque la ventaja actual haya bajado a 2', () => {
+    const response = campaignResponse({
+      ranking: [
+        rankingEntry({ position: 40, participantId: 'c40', record: { wins: 3, losses: 1 } }),
+        rankingEntry({ position: 41, participantId: 'c41', record: { wins: 2, losses: 0 } }),
+        rankingEntry({ position: 42, participantId: 'p1', displayName: null, player: true }),
+      ],
+    });
+    setup(
+      { getCampaign: () => of(response), createChallenge: () => of(CHALLENGE) },
+      null,
+      false,
+      undefined,
+      {
+        getBots: () => of({ casual: [], campaignUnlocked: [{ botId: 'c40', name: 'Bot' }] }),
+      },
+    );
+    const fixture = TestBed.createComponent(CampaignPageComponent);
+    fixture.detectChanges();
+
+    // Misma ventaja actual (2), pero solo c40 llegó alguna vez a 3.
+    const marked = fixture.debugElement
+      .queryAll(By.css('.campaign__row'))
+      .map((row) => row.query(By.css('.campaign__advantage')) !== null);
+    expect(marked).toEqual([true, false, false]);
+  });
+
+  it('si falla la carga de desbloqueados muestra el ranking sin marcas', () => {
+    setup(
+      { getCampaign: () => of(campaignResponse()), createChallenge: () => of(CHALLENGE) },
+      null,
+      false,
+      undefined,
+      { getBots: () => throwError(() => new HttpErrorResponse({ status: 500 })) },
+    );
+    const fixture = TestBed.createComponent(CampaignPageComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.loadError()).toBeNull();
+    expect(fixture.debugElement.queryAll(By.css('.campaign__row')).length).toBe(2);
+    expect(fixture.debugElement.query(By.css('.campaign__row .campaign__advantage'))).toBeNull();
   });
 
   it('muestra 0-0 neutro para un rival que el BE devuelve sin record (record: null)', () => {

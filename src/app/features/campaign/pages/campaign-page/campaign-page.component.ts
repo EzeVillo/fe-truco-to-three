@@ -17,6 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
 import { CampaignApiService } from '../../services/campaign-api.service';
+import { BotsApiService } from '../../../lobby/services/bots-api.service';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { GuestRegisterPromptService } from '../../../../core/auth/guest-register-prompt.service';
@@ -39,6 +40,7 @@ import { CampaignBotLockedDialogComponent } from '../../components/campaign-bot-
 })
 export class CampaignPageComponent implements OnInit {
   private readonly api = inject(CampaignApiService);
+  private readonly botsApi = inject(BotsApiService);
   private readonly router = inject(Router);
   private readonly titleService = inject(Title);
   private readonly navigationLock = inject(NavigationLockService);
@@ -60,6 +62,12 @@ export class CampaignPageComponent implements OnInit {
   }
 
   readonly campaign = signal<CampaignResponse | null>(null);
+  /**
+   * Rivales a los que el jugador alguna vez les sacó 3 victorias de ventaja. Sale de
+   * `campaignUnlocked` (`GET /api/bots`) y no del historial: el BE lo guarda para
+   * siempre, así que sigue valiendo aunque la ventaja actual haya bajado.
+   */
+  readonly advantageReachedIds = signal<ReadonlySet<string>>(new Set());
   readonly loading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
   /** participantId del rival cuyo desafío está en vuelo, o null. */
@@ -83,6 +91,7 @@ export class CampaignPageComponent implements OnInit {
   loadCampaign(): void {
     this.loading.set(true);
     this.loadError.set(null);
+    this.loadAdvantageReached();
 
     this.api.getCampaign().subscribe({
       next: (campaign) => {
@@ -96,6 +105,18 @@ export class CampaignPageComponent implements OnInit {
         this.campaign.set(null);
         this.loading.set(false);
       },
+    });
+  }
+
+  /** Si falla no es crítico: el ranking se muestra igual, solo sin las marcas. */
+  private loadAdvantageReached(): void {
+    this.botsApi.getBots().subscribe({
+      next: (catalog) =>
+        this.advantageReachedIds.set(
+          new Set((catalog.campaignUnlocked ?? []).map((bot) => bot.botId)),
+        ),
+      error: (err: unknown) =>
+        console.warn('[CampaignPage] no se pudieron cargar los rivales desbloqueados', err),
     });
   }
 

@@ -52,6 +52,11 @@
           Cada desafío se juega al mejor de 5 sets: 3-0 suma 300 pts, 3-1 suma 200 y 3-2 suma 100.
           Perder no descuenta puntos.
         </p>
+        <p class="campaign__hint">
+          <span class="campaign__advantage" aria-hidden="true"><mat-icon>check</mat-icon>+3</span>
+          Ya le sacaste 3 victorias de ventaja a ese rival. La marca queda para siempre, aunque
+          después pierdas.
+        </p>
       </header>
 
       @if (isGuest()) {
@@ -92,18 +97,29 @@
                 {{ entry.player ? playerName() : entry.displayName || 'Bot anónimo' }}
               </span>
               @if (!entry.player) {
-                <span
-                  class="campaign__row-record"
-                  [class.campaign__row-record--ahead]="recordTone(entry) === 'ahead'"
-                  [class.campaign__row-record--behind]="recordTone(entry) === 'behind'"
-                  [attr.aria-label]="
-                    'Le ganaste ' +
-                    (entry.record?.wins ?? 0) +
-                    ' veces y perdiste ' +
-                    (entry.record?.losses ?? 0)
-                  "
-                >
-                  G {{ entry.record?.wins ?? 0 }} · P {{ entry.record?.losses ?? 0 }}
+                <span class="campaign__row-history">
+                  <span
+                    class="campaign__row-record"
+                    [class.campaign__row-record--ahead]="recordTone(entry) === 'ahead'"
+                    [class.campaign__row-record--behind]="recordTone(entry) === 'behind'"
+                    [attr.aria-label]="
+                      'Le ganaste ' +
+                      (entry.record?.wins ?? 0) +
+                      ' veces y perdiste ' +
+                      (entry.record?.losses ?? 0)
+                    "
+                  >
+                    G {{ entry.record?.wins ?? 0 }} · P {{ entry.record?.losses ?? 0 }}
+                  </span>
+                  @if (advantageReachedIds().has(entry.participantId)) {
+                    <span
+                      class="campaign__advantage"
+                      role="img"
+                      title="Ya le sacaste 3 victorias de ventaja"
+                      aria-label="Ya le sacaste 3 victorias de ventaja"
+                      ><mat-icon aria-hidden="true">check</mat-icon>+3</span
+                    >
+                  }
                 </span>
               }
             </span>

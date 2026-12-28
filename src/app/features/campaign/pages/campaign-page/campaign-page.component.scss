@@ -246,6 +246,38 @@
     white-space: nowrap;
   }
 
+  &__row-history {
+    display: flex;
+    align-items: center;
+    gap: var(--t3-gap-sm);
+  }
+
+  // Marca permanente de "llegó a 3 de ventaja". Usa el acento de madera y no el
+  // verde del historial, que cambia según cómo va el head-to-head hoy.
+  &__advantage {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    padding: 0 var(--t3-gap-xs);
+    border: 1px solid var(--t3-wood-500);
+    border-radius: var(--t3-radius-sm);
+    background: var(--t3-wood-bg-subtle);
+    color: var(--t3-wood-300);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+    vertical-align: middle;
+    white-space: nowrap;
+
+    mat-icon {
+      width: 12px;
+      height: 12px;
+      font-size: 12px;
+      line-height: 12px;
+    }
+  }
+
   &__row-record {
     // Empate / 0-0 → gris tenue (estado neutro por defecto).
     font-size: 0.75rem;

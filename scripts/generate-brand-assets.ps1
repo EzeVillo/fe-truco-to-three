@@ -1,4 +1,4 @@
-# Exporta a PNG los dibujos de public/icon.svg y docs/branding/caja-abierta.svg, que son los originales.
+# Exporta a PNG los dibujos de public/icon.svg, public/logo.svg y docs/branding/caja-abierta.svg, que son los originales.
 # Sólo entiende lo que esos archivos usan: <g transform="translate() rotate() scale()"> y <path>.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
@@ -30,8 +30,7 @@ function Add-Paths($context, $node) {
 }
 
 # $scale es la parte del alto que ocupa el dibujo; $background vacío deja transparencia.
-# $burnt dibuja encima el fósforo quemado, que icon.svg sólo define.
-function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [double]$scale, [string]$background, [switch]$burnt) {
+function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [double]$scale, [string]$background) {
   $svg = ([xml](Get-Content -Raw (Join-Path $publicDir $source))).DocumentElement
   $box = $svg.viewBox.Split(' ') | ForEach-Object { [double]::Parse($_, $inv) }
   $factor = $height * $scale / $box[3]
@@ -40,8 +39,8 @@ function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [
   if ($background) { $context.DrawRectangle((New-Brush $background), $null, [System.Windows.Rect]::new(0, 0, $width, $height)) }
   $context.PushTransform([System.Windows.Media.TranslateTransform]::new(($width - $box[2] * $factor) / 2, ($height - $box[3] * $factor) / 2))
   $context.PushTransform([System.Windows.Media.ScaleTransform]::new($factor, $factor))
+  $context.PushTransform([System.Windows.Media.TranslateTransform]::new(-$box[0], -$box[1]))
   Add-Paths $context $svg
-  if ($burnt) { Add-Paths $context $svg.defs }
   $context.Close()
   $bitmap = [System.Windows.Media.Imaging.RenderTargetBitmap]::new($width, $height, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
   $bitmap.Render($visual)
@@ -52,8 +51,10 @@ function Export-Png([string]$source, [string]$name, [int]$width, [int]$height, [
 }
 
 Export-Png 'icon.svg' 'icon.png' 256 256 1 ''
-# Fondo a sangre y dibujo con margen: el sistema puede recortar estos íconos en círculo.
-foreach ($size in 180, 192, 512) {
-  Export-Png 'icon.svg' "icons/icon-$size.png" $size $size 0.78 '#062618' -burnt
+# Fondo a sangre. Android puede recortar en círculo: la caja entra en su zona segura (radio de 40 %).
+foreach ($size in 192, 512) {
+  Export-Png 'logo.svg' "icons/icon-$size.png" $size $size 0.49 '#062618'
 }
+# iPhone sólo redondea las esquinas, así que la caja va más grande.
+Export-Png 'logo.svg' 'icons/icon-180.png' 180 180 0.6 '#062618'
 Export-Png '../docs/branding/caja-abierta.svg' 'og-image.png' 1200 630 0.9 '#062618'

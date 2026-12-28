@@ -16,20 +16,20 @@ etiqueta es la "A" de "Truco a 3". El cuarto, quemado y cruzado, es el que te ha
 
 ## Archivos
 
-| Archivo                               | Uso                                                                                         |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `public/logo.svg`                     | La caja cerrada. Login y registro                                                           |
-| `docs/branding/caja-abierta.svg`      | La misma caja con el cajoncito afuera. Sólo para la imagen al compartir                     |
-| `public/icon.svg`                     | El triángulo solo. Header, favicon, portada, marcador y cartel del set                      |
-| `public/icon.png`                     | Favicon de respaldo, 256 × 256                                                              |
-| `public/icons/icon-{180,192,512}.png` | El triángulo con el quemado encima. Íconos instalables, con margen para el recorte circular |
-| `public/og-image.png`                 | Imagen al compartir el enlace, 1200 × 630                                                   |
+| Archivo                               | Uso                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `public/logo.svg`                     | La caja cerrada. Login, registro e íconos instalables                          |
+| `docs/branding/caja-abierta.svg`      | La misma caja con el cajoncito afuera. Sólo para la imagen al compartir        |
+| `public/icon.svg`                     | El triángulo solo. Header, favicon, portada, marcador y cartel del set         |
+| `public/icon.png`                     | Favicon de respaldo, 256 × 256                                                 |
+| `public/icons/icon-{180,192,512}.png` | Íconos instalables: la caja de `logo.svg`, con margen para el recorte circular |
+| `public/og-image.png`                 | Imagen al compartir el enlace, 1200 × 630                                      |
 
 `TallyComponent` (`src/app/shared/components/tally/`) usa los fósforos de `icon.svg` por `id`
 (`fosforo-1` a `fosforo-3` y `fosforo-quemado`): no renombrarlos.
 
-El quemado va en los íconos instalables, que se ven grandes, y no en el favicon ni el header,
-donde se empasta. `icon.svg` lo define sin dibujarlo; lo usan `TallyComponent` y el script.
+El favicon y el header llevan los tres fósforos solos: en ese tamaño la caja no se lee y el
+quemado se empasta. `icon.svg` define el quemado sin dibujarlo, para `TallyComponent`.
 
 Los PNG se regeneran en Windows, después de editar un SVG:
 

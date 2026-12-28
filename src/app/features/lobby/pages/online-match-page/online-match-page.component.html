@@ -49,8 +49,8 @@
           />
         }
 
-        <app-series-format-selector
-          [format]="seriesFormat()"
+        <app-match-format-selector
+          [format]="matchFormat()"
           [disabled]="busy()"
           (formatChange)="onChangeFormat($event)"
         />

@@ -1,0 +1,78 @@
+<div
+  class="set-won"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="'set-won-title'"
+  mat-dialog-content
+>
+  <h2
+    id="set-won-title"
+    class="set-won__title"
+    [class.set-won__title--match-won]="!data.spectatorMode && isMatchWon"
+    [class.set-won__title--match-lost]="!data.spectatorMode && isMatchLost"
+    [class.set-won__title--spectator]="data.spectatorMode"
+  >
+    {{ titleText }}
+  </h2>
+
+  <div class="set-won__sets">
+    <span class="set-won__sets-label">Sets ganados</span>
+
+    <div class="set-won__scoreboard">
+      <div class="set-won__player">
+        <span class="set-won__player-name" [title]="data.playerName">{{ data.playerName }}</span>
+        <span
+          class="set-won__player-sets"
+          [class.set-won__player-sets--win]="
+            !data.spectatorMode && data.playerSetsWon >= data.opponentSetsWon
+          "
+          [class.set-won__player-sets--lose]="
+            !data.spectatorMode && data.playerSetsWon < data.opponentSetsWon
+          "
+          [class.set-won__player-sets--spectator]="data.spectatorMode"
+        >
+          {{ data.playerSetsWon }}
+        </span>
+      </div>
+
+      <span class="set-won__divider">—</span>
+
+      <div class="set-won__player">
+        <span class="set-won__player-name" [title]="data.opponentName">{{
+          data.opponentName
+        }}</span>
+        <span
+          class="set-won__player-sets"
+          [class.set-won__player-sets--win]="
+            !data.spectatorMode && data.opponentSetsWon > data.playerSetsWon
+          "
+          [class.set-won__player-sets--lose]="
+            !data.spectatorMode && data.opponentSetsWon <= data.playerSetsWon
+          "
+          [class.set-won__player-sets--spectator]="data.spectatorMode"
+        >
+          {{ data.opponentSetsWon }}
+        </span>
+      </div>
+    </div>
+
+    @if (contextMessage) {
+      <p
+        class="set-won__context"
+        [class.set-won__context--match-won]="isMatchWon"
+        [class.set-won__context--match-lost]="isMatchLost"
+      >
+        {{ contextMessage }}
+      </p>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="t3-btn t3-btn--primary set-won__accept"
+    cdkFocusInitial
+    (click)="close()"
+  >
+    Continuar
+  </button>
+</div>

@@ -12,10 +12,10 @@ const EVENT: ProfileWsEvent = {
   eventType: 'ACHIEVEMENT_UNLOCKED',
   timestamp: 1,
   payload: {
-    achievementCode: 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO',
+    achievementCode: 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO',
     unlockedAt: 1,
     matchId: 'match-1',
-    gameNumber: 1,
+    setNumber: 1,
   },
 };
 
@@ -95,6 +95,6 @@ describe('ProfileNotificationService', () => {
     events$.next(EVENT);
 
     expect(service.current()?.name).toBe('One Shot I');
-    expect(unlocked).toEqual(['WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO']);
+    expect(unlocked).toEqual(['WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO']);
   });
 });

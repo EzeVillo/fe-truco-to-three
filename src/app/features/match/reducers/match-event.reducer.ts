@@ -11,7 +11,7 @@ import type {
   ScoreChangedPayload,
   RoundStartedPayload,
   RoundEndedPayload,
-  GameScoreChangedPayload,
+  SetScoreChangedPayload,
   MatchFinishedPayload,
   MatchAbandonedPayload,
   MatchForfeitedPayload,
@@ -35,16 +35,16 @@ function updateCurrentHandCard(
   seat: Seat,
   card: { suit: string; number: number } | null,
 ): MatchState {
-  if (!state.roundGame) {
+  if (!state.currentRound) {
     return state;
   }
   const key = seat === 'PLAYER_ONE' ? 'cardPlayerOne' : 'cardPlayerTwo';
   return {
     ...state,
-    roundGame: {
-      ...state.roundGame,
+    currentRound: {
+      ...state.currentRound,
       currentHand: {
-        ...state.roundGame.currentHand,
+        ...state.currentRound.currentHand,
         [key]: card,
       },
     },
@@ -60,13 +60,13 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
 
     case 'TURN_CHANGED': {
       const payload = event.payload as TurnChangedPayload;
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           currentTurn: usernameFromSeat(payload.seat, state),
         },
       };
@@ -74,13 +74,13 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
 
     case 'TRUCO_CALLED': {
       const payload = event.payload as TrucoCalledPayload;
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           currentTrucoCall: payload.call,
           roundStatus: 'TRUCO_IN_PROGRESS' as RoundStatus,
         },
@@ -89,13 +89,13 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
 
     case 'TRUCO_RESPONDED': {
       const payload = event.payload as TrucoRespondedPayload;
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           roundStatus: 'PLAYING' as RoundStatus,
           currentTrucoCall: payload.call,
         },
@@ -104,13 +104,13 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
 
     case 'ENVIDO_CALLED': {
       const payload = event.payload as EnvidoCalledPayload;
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           roundStatus: 'ENVIDO_IN_PROGRESS' as RoundStatus,
           currentEnvidoCall: payload.call,
         },
@@ -118,13 +118,13 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
     }
 
     case 'ENVIDO_RESOLVED': {
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           roundStatus: 'PLAYING' as RoundStatus,
           currentEnvidoCall: null,
         },
@@ -140,12 +140,12 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
       };
     }
 
-    case 'GAME_SCORE_CHANGED': {
-      const payload = event.payload as GameScoreChangedPayload;
+    case 'SET_SCORE_CHANGED': {
+      const payload = event.payload as SetScoreChangedPayload;
       return {
         ...state,
-        gamesWonPlayerOne: payload.gamesWonPlayerOne,
-        gamesWonPlayerTwo: payload.gamesWonPlayerTwo,
+        setsWonPlayerOne: payload.setsWonPlayerOne,
+        setsWonPlayerTwo: payload.setsWonPlayerTwo,
       };
     }
 
@@ -153,7 +153,7 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
       const payload = event.payload as RoundStartedPayload;
       return {
         ...state,
-        roundGame: {
+        currentRound: {
           status: 'IN_PROGRESS' as const,
           currentTurn: usernameFromSeat(payload.manoSeat, state),
           myCards: [],
@@ -177,45 +177,45 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
 
     case 'ROUND_ENDED': {
       const payload = event.payload as RoundEndedPayload;
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           winner: usernameFromSeat(payload.winnerSeat, state),
           status: 'FINISHED' as const,
         },
       };
     }
 
-    case 'GAME_STARTED': {
-      // El primer GAME_STARTED marca el arranque de la partida: en partidas
+    case 'SET_STARTED': {
+      // El primer SET_STARTED marca el arranque de la partida: en partidas
       // privadas la transición WAITING_FOR_PLAYERS/READY → IN_PROGRESS ocurre
-      // aquí (no hay evento MATCH_STARTED). Idempotente para games 2+ donde el
+      // aquí (no hay evento MATCH_STARTED). Idempotente para sets 2+ donde el
       // status ya era IN_PROGRESS. Ver feature 015 (research D6).
       return {
         ...state,
         status: 'IN_PROGRESS' as const,
         scorePlayerOne: 0,
         scorePlayerTwo: 0,
-        roundGame: null,
+        currentRound: null,
       };
     }
 
     case 'HAND_RESOLVED': {
       const payload = event.payload as HandResolvedPayload;
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       const winner = usernameFromSeat(payload.winnerSeat, state);
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           playedHands: [
-            ...state.roundGame.playedHands,
+            ...state.currentRound.playedHands,
             {
               cardPlayerOne: payload.cardPlayerOne,
               cardPlayerTwo: payload.cardPlayerTwo,
@@ -225,14 +225,14 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
           currentHand: {
             cardPlayerOne: null,
             cardPlayerTwo: null,
-            mano: state.roundGame.currentHand.mano,
+            mano: state.currentRound.currentHand.mano,
           },
         },
       };
     }
 
     case 'HAND_DEALT': {
-      if (!state.roundGame) {
+      if (!state.currentRound) {
         return state;
       }
       const payload = event.payload as HandDealtPayload | HandDealtBothPayload;
@@ -241,8 +241,8 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
         const both = payload as HandDealtBothPayload;
         return {
           ...state,
-          roundGame: {
-            ...state.roundGame,
+          currentRound: {
+            ...state.currentRound,
             handPlayerOne: both.player_one ?? null,
             handPlayerTwo: both.player_two ?? null,
           },
@@ -254,8 +254,8 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           myCards: payload.cards,
         },
       };
@@ -267,8 +267,8 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
         ...state,
         status: 'FINISHED' as const,
         matchWinner: usernameFromSeat(payload.winnerSeat, state),
-        gamesWonPlayerOne: payload.gamesWonPlayerOne,
-        gamesWonPlayerTwo: payload.gamesWonPlayerTwo,
+        setsWonPlayerOne: payload.setsWonPlayerOne,
+        setsWonPlayerTwo: payload.setsWonPlayerTwo,
       };
     }
 
@@ -278,8 +278,8 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
         ...state,
         status: 'FINISHED' as const,
         matchWinner: usernameFromSeat(payload.winnerSeat, state),
-        gamesWonPlayerOne: payload.gamesWonPlayerOne,
-        gamesWonPlayerTwo: payload.gamesWonPlayerTwo,
+        setsWonPlayerOne: payload.setsWonPlayerOne,
+        setsWonPlayerTwo: payload.setsWonPlayerTwo,
       };
     }
 
@@ -289,8 +289,8 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
         ...state,
         status: 'FINISHED' as const,
         matchWinner: usernameFromSeat(payload.winnerSeat, state),
-        gamesWonPlayerOne: payload.gamesWonPlayerOne,
-        gamesWonPlayerTwo: payload.gamesWonPlayerTwo,
+        setsWonPlayerOne: payload.setsWonPlayerOne,
+        setsWonPlayerTwo: payload.setsWonPlayerTwo,
       };
     }
 
@@ -334,7 +334,7 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
 }
 
 export function applyMatchDerivedEvent(state: MatchState, event: MatchDerivedEvent): MatchState {
-  if (!state.roundGame) {
+  if (!state.currentRound) {
     return state;
   }
 
@@ -346,8 +346,8 @@ export function applyMatchDerivedEvent(state: MatchState, event: MatchDerivedEve
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           availableActions: payload.availableActions,
         },
       };
@@ -360,8 +360,8 @@ export function applyMatchDerivedEvent(state: MatchState, event: MatchDerivedEve
       }
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           myCards: payload.cards,
         },
       };
@@ -373,8 +373,8 @@ export function applyMatchDerivedEvent(state: MatchState, event: MatchDerivedEve
       const payload = event.payload as ActionDeadlineSetPayload;
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           actionDeadline: payload.actionDeadline,
           turnDurationMillis: payload.turnDurationMillis,
           actionDeadlineSeat: payload.seat,
@@ -386,8 +386,8 @@ export function applyMatchDerivedEvent(state: MatchState, event: MatchDerivedEve
       // No corre reloj: se limpian los tres campos juntos.
       return {
         ...state,
-        roundGame: {
-          ...state.roundGame,
+        currentRound: {
+          ...state.currentRound,
           actionDeadline: null,
           turnDurationMillis: null,
           actionDeadlineSeat: null,

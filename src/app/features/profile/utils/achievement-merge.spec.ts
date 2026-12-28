@@ -4,24 +4,24 @@ import { getAchievementDisplay } from './achievement-display';
 import type { UnlockedAchievement } from '../../../core/models/profile.models';
 
 function unlocked(code: string, unlockedAt: number): UnlockedAchievement {
-  return { achievementCode: code, unlockedAt, matchId: `match-${code}`, gameNumber: 1 };
+  return { achievementCode: code, unlockedAt, matchId: `match-${code}`, setNumber: 1 };
 }
 
 describe('mergeAchievements', () => {
   it('incluye todos los códigos del catálogo, marcando el estado de desbloqueo', () => {
     const result = mergeAchievements(
-      ['FOLD_BEFORE_ANY_CARD_IS_PLAYED', 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO'],
-      [unlocked('WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 1000)],
+      ['FOLD_BEFORE_ANY_CARD_IS_PLAYED', 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO'],
+      [unlocked('WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 1000)],
     );
 
     expect(result).toHaveLength(2);
     const byCode = Object.fromEntries(result.map((v) => [v.code, v]));
-    expect(byCode['WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO'].unlocked).toBe(true);
+    expect(byCode['WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO'].unlocked).toBe(true);
     expect(byCode['FOLD_BEFORE_ANY_CARD_IS_PLAYED'].unlocked).toBe(false);
   });
 
   it('no duplica un código presente en catálogo y perfil', () => {
-    const code = 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
+    const code = 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
     const result = mergeAchievements([code], [unlocked(code, 1000)]);
 
     expect(result.filter((v) => v.code === code)).toHaveLength(1);
@@ -35,8 +35,8 @@ describe('mergeAchievements', () => {
     expect(result[0].unlocked).toBe(true);
   });
 
-  it('copia unlockedAt/matchId/gameNumber en los desbloqueados y los omite en bloqueados', () => {
-    const code = 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
+  it('copia unlockedAt/matchId/setNumber en los desbloqueados y los omite en bloqueados', () => {
+    const code = 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
     const result = mergeAchievements(
       [code, 'FOLD_BEFORE_ANY_CARD_IS_PLAYED'],
       [unlocked(code, 1234)],
@@ -49,7 +49,7 @@ describe('mergeAchievements', () => {
   });
 
   it('resuelve nombre/descripción por código vía getAchievementDisplay', () => {
-    const code = 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
+    const code = 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
     const [view] = mergeAchievements([code], []);
 
     expect(view.name).toBe(getAchievementDisplay(code).name);
@@ -64,8 +64,8 @@ describe('mergeAchievements', () => {
 
   it('ordena los desbloqueados antes que los bloqueados', () => {
     const result = mergeAchievements(
-      ['FOLD_BEFORE_ANY_CARD_IS_PLAYED', 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO'],
-      [unlocked('WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 1000)],
+      ['FOLD_BEFORE_ANY_CARD_IS_PLAYED', 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO'],
+      [unlocked('WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 1000)],
     );
 
     expect(result[0].unlocked).toBe(true);
@@ -74,15 +74,15 @@ describe('mergeAchievements', () => {
 
   it('ordena los desbloqueados por unlockedAt descendente', () => {
     const result = mergeAchievements(
-      ['WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 'FOLD_BEFORE_ANY_CARD_IS_PLAYED'],
+      ['WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 'FOLD_BEFORE_ANY_CARD_IS_PLAYED'],
       [
-        unlocked('WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 1000),
+        unlocked('WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO', 1000),
         unlocked('FOLD_BEFORE_ANY_CARD_IS_PLAYED', 5000),
       ],
     );
 
     expect(result[0].code).toBe('FOLD_BEFORE_ANY_CARD_IS_PLAYED');
-    expect(result[1].code).toBe('WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO');
+    expect(result[1].code).toBe('WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO');
   });
 
   it('desempata de forma estable por código ascendente (misma fecha o ambos bloqueados)', () => {

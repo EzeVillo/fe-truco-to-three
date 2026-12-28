@@ -6,7 +6,7 @@ import type { PublicMatchLobbyItem } from '../../models/public-match-lobby.model
 const item: PublicMatchLobbyItem = {
   matchId: 'm1',
   host: 'juancho',
-  gamesToPlay: 3,
+  setsToPlay: 3,
   totalSlots: 2,
   occupiedSlots: 1,
   status: 'WAITING_FOR_PLAYERS',

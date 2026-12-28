@@ -14,13 +14,13 @@ const BASE_MATCH: MatchState = {
   viewerSeat: 'PLAYER_ONE',
   playerOneUsername: 'juancho',
   playerTwoUsername: 'martina',
-  gamesToPlay: 3,
+  setsToPlay: 3,
   scorePlayerOne: 1,
   scorePlayerTwo: 0,
-  gamesWonPlayerOne: 0,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 0,
+  setsWonPlayerTwo: 0,
   matchWinner: null,
-  roundGame: {
+  currentRound: {
     status: 'IN_PROGRESS',
     currentTurn: 'juancho',
     myCards: [
@@ -49,8 +49,8 @@ const BASE_MATCH: MatchState = {
 // 1. Acciones comunes disponibles (todas habilitadas)
 export const mockMatchActionsCommon: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     availableActions: mockActionsCommon,
   },
 };
@@ -58,8 +58,8 @@ export const mockMatchActionsCommon: MatchState = {
 // 2. Solo cantos disponibles (mismo set, simula contexto distinto)
 export const mockMatchActionsCallOnly: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     availableActions: mockActionsCallOnly,
   },
 };
@@ -67,8 +67,8 @@ export const mockMatchActionsCallOnly: MatchState = {
 // 3. Sin acciones disponibles (esperando al rival)
 export const mockMatchActionsEmpty: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     currentTurn: 'martina',
     availableActions: mockActionsEmpty,
   },
@@ -77,8 +77,8 @@ export const mockMatchActionsEmpty: MatchState = {
 // 4. Botón Truco muestra "Retruco"
 export const mockMatchActionsRetruco: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     currentTrucoCall: 'RETRUCO',
     availableActions: mockActionsCommon,
   },
@@ -87,8 +87,8 @@ export const mockMatchActionsRetruco: MatchState = {
 // 5. Botón Truco muestra "Vale 4"
 export const mockMatchActionsValeCuatro: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     currentTrucoCall: 'VALE_CUATRO',
     availableActions: mockActionsCommon,
   },
@@ -97,8 +97,8 @@ export const mockMatchActionsValeCuatro: MatchState = {
 // 6. Solo mazo habilitado
 export const mockMatchActionsOnlyFold: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     availableActions: mockActionsOnlyFold,
   },
 };
@@ -106,8 +106,8 @@ export const mockMatchActionsOnlyFold: MatchState = {
 // 7. Modo respuesta de envido (rival cantó envido)
 export const mockMatchActionsRespondEnvido: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     roundStatus: 'ENVIDO_IN_PROGRESS',
     availableActions: mockActionsRespondEnvido,
   },
@@ -116,8 +116,8 @@ export const mockMatchActionsRespondEnvido: MatchState = {
 // 8. Modo respuesta de truco (rival cantó truco)
 export const mockMatchActionsRespondTruco: MatchState = {
   ...BASE_MATCH,
-  roundGame: {
-    ...BASE_MATCH.roundGame!,
+  currentRound: {
+    ...BASE_MATCH.currentRound!,
     roundStatus: 'TRUCO_IN_PROGRESS',
     currentTrucoCall: 'TRUCO',
     availableActions: [{ type: 'RESPOND_TRUCO' }],

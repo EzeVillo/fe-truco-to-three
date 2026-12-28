@@ -2,20 +2,20 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 
-export interface GameWonDialogData {
+export interface SetWonDialogData {
   /** Nombre del jugador local (o PLAYER_ONE en modo espectador). */
   playerName: string;
   /** Nombre del rival (o PLAYER_TWO en modo espectador). */
   opponentName: string;
-  /** Partidas ganadas por el jugador local en la serie. */
-  playerGamesWon: number;
-  /** Partidas ganadas por el rival en la serie. */
-  opponentGamesWon: number;
-  /** Total de partidas de la serie (1, 3 o 5). */
-  gamesToPlay: 1 | 3 | 5;
-  /** Número de la partida individual que acaba de terminar. */
-  gameNumber: number;
-  /** `true` si la serie ya terminó con esta partida. */
+  /** Sets ganados por el jugador local en la partida. */
+  playerSetsWon: number;
+  /** Sets ganados por el rival en la partida. */
+  opponentSetsWon: number;
+  /** Total de sets de la partida (1, 3 o 5). */
+  setsToPlay: 1 | 3 | 5;
+  /** Número de el set que acaba de terminar. */
+  setNumber: number;
+  /** `true` si la partida ya terminó con este set. */
   matchFinished: boolean;
   /** `true` si el jugador local (o PLAYER_ONE) ganó. */
   localWonMatch: boolean;
@@ -24,34 +24,34 @@ export interface GameWonDialogData {
 }
 
 @Component({
-  selector: 'app-game-won-dialog',
+  selector: 'app-set-won-dialog',
   standalone: true,
   imports: [CommonModule, MatDialogModule],
-  templateUrl: './game-won-dialog.component.html',
-  styleUrl: './game-won-dialog.component.scss',
+  templateUrl: './set-won-dialog.component.html',
+  styleUrl: './set-won-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GameWonDialogComponent {
-  readonly data = inject<GameWonDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject<MatDialogRef<GameWonDialogComponent, void>>(MatDialogRef);
+export class SetWonDialogComponent {
+  readonly data = inject<SetWonDialogData>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject<MatDialogRef<SetWonDialogComponent, void>>(MatDialogRef);
 
-  /** `true` si el jugador local ganó la serie. */
+  /** `true` si el jugador local ganó la partida. */
   get isMatchWon(): boolean {
     return this.data.matchFinished && this.data.localWonMatch;
   }
 
-  /** `true` si el jugador local perdió la serie. */
+  /** `true` si el jugador local perdió la partida. */
   get isMatchLost(): boolean {
     return this.data.matchFinished && !this.data.localWonMatch;
   }
 
-  /** `true` si ganó la partida individual pero la serie sigue. */
-  get isGameOnlyWon(): boolean {
+  /** `true` si ganó el set pero la partida sigue. */
+  get isSetOnlyWon(): boolean {
     return !this.data.matchFinished && this.data.localWonMatch;
   }
 
-  /** `true` si perdió la partida individual pero la serie sigue. */
-  get isGameOnlyLost(): boolean {
+  /** `true` si perdió el set pero la partida sigue. */
+  get isSetOnlyLost(): boolean {
     return !this.data.matchFinished && !this.data.localWonMatch;
   }
 
@@ -63,9 +63,7 @@ export class GameWonDialogComponent {
   /** Texto principal del modal según el estado. */
   get titleText(): string {
     if (this.data.spectatorMode) {
-      return this.data.matchFinished
-        ? `Ganó ${this.winnerName}`
-        : `Partida para ${this.winnerName}`;
+      return this.data.matchFinished ? `Ganó ${this.winnerName}` : `Set para ${this.winnerName}`;
     }
     if (this.isMatchWon) {
       return '¡Ganaste!';
@@ -73,13 +71,13 @@ export class GameWonDialogComponent {
     if (this.isMatchLost) {
       return '¡Perdiste!';
     }
-    if (this.isGameOnlyWon) {
-      return '¡Partida ganada!';
+    if (this.isSetOnlyWon) {
+      return '¡Ganaste el set!';
     }
-    return 'Partida perdida';
+    return 'Perdiste el set';
   }
 
-  /** Texto de contexto según el estado de la serie, o `null` si no corresponde. */
+  /** Texto de contexto según el estado de la partida, o `null` si no corresponde. */
   get contextMessage(): string | null {
     if (this.data.spectatorMode) {
       return null;

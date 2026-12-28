@@ -76,14 +76,14 @@ Request:
 
 ```json
 {
-  "gamesToPlay": 3,
+  "setsToPlay": 3,
   "botId": "00000000-0000-0000-0000-000000000001"
 }
 ```
 
 | Campo         | Tipo            | Descripcion                                                               |
 |---------------|-----------------|---------------------------------------------------------------------------|
-| `gamesToPlay` | `integer`       | Partidas totales de la serie (mejor de N). Valores válidos: `1`, `3`, `5` |
+| `setsToPlay` | `integer`       | Sets totales de la partida (mejor de N). Valores válidos: `1`, `3`, `5` |
 | `botId`       | `string (UUID)` | ID del bot elegido (obtenido de `GET /api/bots`)                          |
 
 Response `200`:
@@ -102,7 +102,7 @@ Errores:
 | Codigo | Descripcion                                                                                                                        |
 |--------|------------------------------------------------------------------------------------------------------------------------------------|
 | `404`  | El `botId` no existe en el catalogo de bots                                                                                        |
-| `422`  | `gamesToPlay` fuera del conjunto `{1, 3, 5}`, el jugador ya tiene una partida activa, tiene una revancha `OPEN`, o ya está en cola |
+| `422`  | `setsToPlay` fuera del conjunto `{1, 3, 5}`, el jugador ya tiene una partida activa, tiene una revancha `OPEN`, o ya está en cola |
 
 ## Crear partida entre dos bots (bot vs bot)
 
@@ -119,7 +119,7 @@ Request:
 {
   "botOneId": "00000000-0000-0000-0000-000000000001",
   "botTwoId": "00000000-0000-0000-0000-000000000002",
-  "gamesToPlay": 3
+  "setsToPlay": 3
 }
 ```
 
@@ -127,7 +127,7 @@ Request:
 |---------------|-----------------|---------------------------------------------------------------------------|
 | `botOneId`    | `string (UUID)` | ID del primer bot (de `GET /api/bots`)                                    |
 | `botTwoId`    | `string (UUID)` | ID del segundo bot, **distinto** de `botOneId`                            |
-| `gamesToPlay` | `integer`       | Partidas totales de la serie (mejor de N). Valores válidos: `1`, `3`, `5` |
+| `setsToPlay` | `integer`       | Sets totales de la partida (mejor de N). Valores válidos: `1`, `3`, `5` |
 
 Response `200`:
 
@@ -153,7 +153,7 @@ Errores:
 |--------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `400`  | Body inválido o faltante                                                                                                            |
 | `404`  | Alguno de los `botId` no existe en el catálogo de bots                                                                              |
-| `422`  | `gamesToPlay` fuera de `{1, 3, 5}`, ambos bots iguales, o el usuario ya está ocupado (incluye ser dueño de otra bot-match en curso) |
+| `422`  | `setsToPlay` fuera de `{1, 3, 5}`, ambos bots iguales, o el usuario ya está ocupado (incluye ser dueño de otra bot-match en curso) |
 
 ### Avanzar una jugada (bot vs bot)
 
@@ -164,7 +164,7 @@ Requiere Bearer token. Las partidas bot-vs-bot **no avanzan solas**: cada llamad
 responder). El servidor resuelve internamente qué bot debe actuar; el cliente no manda ningún bot.
 
 - Solo el **creador** puede avanzarla; cualquier otro usuario es rechazado con `422`.
-- Es **idempotente**: si la serie ya terminó (o no hay acción pendiente), devuelve `204` sin
+- Es **idempotente**: si la partida ya terminó (o no hay acción pendiente), devuelve `204` sin
   avanzar.
 - La carga del match se serializa con un lock de escritura, de modo que dos requests simultáneas (o
   un `advance` que compite con un `abandon`) no pisan el estado.
@@ -186,12 +186,12 @@ Errores:
 
 `POST /api/matches/bot-vs-bot/{matchId}/abandon`
 
-Requiere Bearer token. El **creador** corta anticipadamente su partida bot-vs-bot en curso. La serie
+Requiere Bearer token. El **creador** corta anticipadamente su partida bot-vs-bot en curso. La partida
 termina (uno de los bots gana administrativamente) y la **ocupación por autoría** del creador se
 libera automáticamente, dejándolo disponible para crear o sumarse a otras actividades.
 
 - Solo el **creador** puede abandonarla; cualquier otro usuario es rechazado con `422`.
-- Es **idempotente**: si la serie ya estaba terminada, devuelve `204` igual.
+- Es **idempotente**: si la partida ya estaba terminada, devuelve `204` igual.
 - La carga del match se serializa con un lock de escritura, de modo que el abandono siempre gana la
   carrera contra un `advance` en vuelo.
 
@@ -223,13 +223,13 @@ Request:
 
 ```json
 {
-  "gamesToPlay": 3
+  "setsToPlay": 3
 }
 ```
 
 | Campo         | Tipo      | Descripcion                                                  |
 |---------------|-----------|--------------------------------------------------------------|
-| `gamesToPlay` | `integer` | Partidas totales de la serie. Valores validos: `1`, `3`, `5` |
+| `setsToPlay` | `integer` | Sets totales de la partida. Valores validos: `1`, `3`, `5` |
 
 Response `200`:
 
@@ -257,7 +257,7 @@ o si habia oponente esperando:
 | `matchId`    | `string (UUID)` / null  | ID del match creado; `null` si aun esta buscando. |
 | `enqueuedAt` | `string (ISO-8601)`     | Momento en que el jugador entro a la cola.        |
 
-Si `status = MATCHED`, el jugador tambien recibe el evento WebSocket `GAME_STARTED` en
+Si `status = MATCHED`, el jugador tambien recibe el evento WebSocket `SET_STARTED` en
 `/user/queue/match` con el `matchId`.
 
 La llamada es idempotente: si el jugador ya estaba en cola, devuelve `SEARCHING` con el
@@ -271,7 +271,7 @@ Errores:
 
 | Codigo | Descripcion                                                                                           |
 |--------|-------------------------------------------------------------------------------------------------------|
-| `422`  | `gamesToPlay` invalido, el jugador ya tiene una partida activa, o tiene una revancha `OPEN` pendiente |
+| `422`  | `setsToPlay` invalido, el jugador ya tiene una partida activa, o tiene una revancha `OPEN` pendiente |
 
 ### Cancelar busqueda
 

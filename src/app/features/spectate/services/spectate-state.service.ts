@@ -6,8 +6,8 @@ import type { SpectateMatchState } from '../../../core/models/spectate.models';
 import type {
   MatchWsEvent,
   MatchDerivedEvent,
-  GameWonPayload,
-  GameScoreChangedPayload,
+  SetWonPayload,
+  SetScoreChangedPayload,
   EnvidoResolvedPayload,
   MatchEndedEvent,
 } from '../../match/models/match-ws-events';
@@ -65,7 +65,7 @@ export class SpectateStateService {
   /** Refleja si la cola está en medio de un delay o esperando ACK de modal. */
   readonly isProcessingDelay = this.eventQueue.isProcessingDelay;
 
-  readonly gameWon$ = new Subject<GameWonPayload>();
+  readonly setWon$ = new Subject<SetWonPayload>();
   readonly envidoResolved$ = new Subject<EnvidoResolvedPayload>();
   readonly matchEnded$ = new Subject<MatchEndedEvent>();
   /** Emite cada evento de partida tras aplicarse — alimenta los bubbles de canto/respuesta. */
@@ -185,13 +185,13 @@ export class SpectateStateService {
           break;
         }
         // Evento de partida re-difundido (CARD_PLAYED, TURN_CHANGED, etc.)
-        this.enqueueGameEvent(event as unknown as MatchWsEvent);
+        this.enqueueMatchEvent(event as unknown as MatchWsEvent);
         break;
       }
     }
   }
 
-  private enqueueGameEvent(event: MatchWsEvent): void {
+  private enqueueMatchEvent(event: MatchWsEvent): void {
     if (this.matchState() === null || this.loading()) {
       return;
     }
@@ -245,8 +245,8 @@ export class SpectateStateService {
     ) {
       const p = event.payload as {
         winnerSeat: 'PLAYER_ONE' | 'PLAYER_TWO';
-        gamesWonPlayerOne: number;
-        gamesWonPlayerTwo: number;
+        setsWonPlayerOne: number;
+        setsWonPlayerTwo: number;
       };
       const reason: MatchEndedEvent['reason'] =
         event.eventType === 'MATCH_FINISHED'
@@ -256,18 +256,18 @@ export class SpectateStateService {
             : 'FORFEITED';
       this.matchEnded$.next({
         winnerSeat: p.winnerSeat,
-        gamesWonPlayerOne: p.gamesWonPlayerOne,
-        gamesWonPlayerTwo: p.gamesWonPlayerTwo,
+        setsWonPlayerOne: p.setsWonPlayerOne,
+        setsWonPlayerTwo: p.setsWonPlayerTwo,
         reason,
       });
     }
 
-    if (event.eventType === 'GAME_SCORE_CHANGED') {
-      const p = event.payload as GameScoreChangedPayload;
-      if (p.gamesWonPlayerOne > current.gamesWonPlayerOne) {
-        this.gameWon$.next({ winnerSeat: 'PLAYER_ONE' });
-      } else if (p.gamesWonPlayerTwo > current.gamesWonPlayerTwo) {
-        this.gameWon$.next({ winnerSeat: 'PLAYER_TWO' });
+    if (event.eventType === 'SET_SCORE_CHANGED') {
+      const p = event.payload as SetScoreChangedPayload;
+      if (p.setsWonPlayerOne > current.setsWonPlayerOne) {
+        this.setWon$.next({ winnerSeat: 'PLAYER_ONE' });
+      } else if (p.setsWonPlayerTwo > current.setsWonPlayerTwo) {
+        this.setWon$.next({ winnerSeat: 'PLAYER_TWO' });
       }
     }
 
@@ -304,7 +304,7 @@ export class SpectateStateService {
     this.unsubscribeAll();
     this.countStore.reset();
     this.currentMatchId = null;
-    this.gameWon$.complete();
+    this.setWon$.complete();
     this.envidoResolved$.complete();
     this.matchEnded$.complete();
     this.matchEvent$.complete();

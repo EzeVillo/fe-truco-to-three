@@ -35,17 +35,17 @@ export const MATCH_CALL_AUDIO_ASSETS: readonly MatchCallAudioAsset[] = [
 export const MATCH_CARD_THROW_AUDIO_PATH = 'audio/freesound_community-card-sounds-35956.mp3';
 
 /**
- * Cue neutro para el espectador al abrir un modal de resultado (envido/game/match).
+ * Cue neutro para el espectador al abrir un modal de resultado (envido/set/match).
  * El espectador no tiene bando, así que no le corresponde un jingle de win/lose:
  * suena este "tick" como aviso de "apareció un resultado, mirá". Sólo en spectate.
  */
 export const SPECTATOR_OUTCOME_CUE_AUDIO_PATH = NOTIFICATION_CUE_AUDIO_PATH;
 
 /** Niveles de resolución con jingle de victoria/derrota, en intensidad creciente. */
-export type MatchOutcomeLevel = 'ENVIDO' | 'GAME' | 'MATCH';
+export type MatchOutcomeLevel = 'ENVIDO' | 'SET' | 'MATCH';
 
 /**
- * Jingles de resultado por nivel (envido < game < match), graduados en
+ * Jingles de resultado por nivel (envido < set < match), graduados en
  * contundencia. Se disparan al abrir el modal de resultado correspondiente,
  * eligiendo win/lose según si el viewer ganó. Ver memoria audio-architecture.
  */
@@ -54,7 +54,7 @@ export const MATCH_OUTCOME_AUDIO_PATHS: Record<MatchOutcomeLevel, { win: string;
     win: 'audio/mixkit-winning-notification-2018.mp3',
     lose: 'audio/mixkit-losing-piano-2024.mp3',
   },
-  GAME: {
+  SET: {
     win: 'audio/mixkit-winning-chimes-2015.mp3',
     lose: 'audio/mixkit-losing-drums-2023.mp3',
   },
@@ -174,7 +174,7 @@ export class MatchCallAudioService {
     this.playback.play(MATCH_CARD_THROW_AUDIO_PATH);
   }
 
-  /** Jingle de victoria/derrota al resolverse un envido, game o match. */
+  /** Jingle de victoria/derrota al resolverse un envido, set o match. */
   playOutcome(level: MatchOutcomeLevel, won: boolean): void {
     const paths = MATCH_OUTCOME_AUDIO_PATHS[level];
     this.playback.play(won ? paths.win : paths.lose);

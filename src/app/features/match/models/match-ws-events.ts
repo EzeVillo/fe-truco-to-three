@@ -17,8 +17,8 @@ export type MatchEventType =
   | 'SCORE_CHANGED'
   | 'ROUND_STARTED'
   | 'ROUND_ENDED'
-  | 'GAME_STARTED'
-  | 'GAME_SCORE_CHANGED'
+  | 'SET_STARTED'
+  | 'SET_SCORE_CHANGED'
   | 'MATCH_FINISHED'
   | 'MATCH_ABANDONED'
   | 'MATCH_FORFEITED'
@@ -63,8 +63,8 @@ export interface MatchDerivedEvent<TPayload = unknown> {
 
 export interface MatchEndedEvent {
   winnerSeat: Seat;
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
   reason: 'FINISHED' | 'ABANDONED' | 'FORFEITED';
 }
 
@@ -115,42 +115,42 @@ export interface RoundEndedPayload {
   winnerSeat: Seat;
 }
 
-export interface GameStartedPayload {
-  gameNumber: number;
+export interface SetStartedPayload {
+  setNumber: number;
 }
 
-export interface GameScoreChangedPayload {
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+export interface SetScoreChangedPayload {
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
 }
 
 /**
- * Payload semántico derivado en frontend cuando GAME_SCORE_CHANGED indica
- * que alguien ganó una partida individual (game) de la serie.
+ * Payload semántico derivado en frontend cuando SET_SCORE_CHANGED indica
+ * que alguien ganó un set de la partida.
  * No es un evento del backend; se emite internamente desde MatchStateService.
  */
-export interface GameWonPayload {
+export interface SetWonPayload {
   winnerSeat: Seat;
 }
 
 export interface MatchFinishedPayload {
   winnerSeat: Seat;
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
 }
 
 export interface MatchAbandonedPayload {
   winnerSeat: Seat;
   abandonerSeat: Seat;
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
 }
 
 export interface MatchForfeitedPayload {
   winnerSeat: Seat;
   loserSeat: Seat;
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
 }
 
 export interface FoldedPayload {

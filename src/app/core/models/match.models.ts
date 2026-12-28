@@ -103,7 +103,7 @@ export type ViewerSeat = 'PLAYER_ONE' | 'PLAYER_TWO';
  * Vista de sala de espera del snapshot (§4.14, campo `lobby`). El backend la
  * devuelve sólo a quien ya está sentado en la partida y únicamente mientras está
  * en `WAITING_FOR_PLAYERS` o `READY` (es `null` en cualquier otro estado, mutuamente
- * excluyente con `roundGame`). Es la fuente de verdad para reconstruir la sala al
+ * excluyente con `currentRound`). Es la fuente de verdad para reconstruir la sala al
  * crear/recargar/reconectar sin depender del router state ni de sessionStorage.
  */
 export interface MatchLobby {
@@ -128,20 +128,20 @@ export interface MatchState {
   // Nullable mientras la partida está en WAITING_FOR_PLAYERS (sin rival aún).
   // Fuente: docs/CONTRATOS_API.md §4.14. Ver feature 015 (research D2).
   playerTwoUsername: string | null;
-  gamesToPlay: 1 | 3 | 5;
+  setsToPlay: 1 | 3 | 5;
   scorePlayerOne: number;
   scorePlayerTwo: number;
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
   matchWinner: string | null;
   // Cantidad de espectadores activos al momento de la consulta REST (§4.14).
   // Permite mostrar el conteo al entrar/reconectar sin esperar el próximo push
   // WS SPECTATOR_COUNT_CHANGED, que lo mantiene en vivo. Opcional por
   // compatibilidad con respuestas previas a su incorporación.
   spectatorCount?: number;
-  roundGame: RoundState | null; // null si status !== 'IN_PROGRESS'
+  currentRound: RoundState | null; // null si status !== 'IN_PROGRESS'
   // Vista de sala de espera (§4.14). Sólo no-null en WAITING_FOR_PLAYERS/READY y
-  // mutuamente excluyente con roundGame. Trae joinCode + visibilidad para el host.
+  // mutuamente excluyente con currentRound. Trae joinCode + visibilidad para el host.
   lobby: MatchLobby | null;
 }
 
@@ -171,20 +171,20 @@ export interface RespondEnvidoRequest {
   response: EnvidoResponse;
 }
 
-// ---------- Feature 003-lobby-bots: formato de serie + creación vs bots ----------
-// Fuente: specs/003-lobby-bots/data-model.md §SeriesFormat / §CreateBotMatch*
+// ---------- Feature 003-lobby-bots: formato de partida + creación vs bots ----------
+// Fuente: specs/003-lobby-bots/data-model.md §MatchFormat / §CreateBotMatch*
 
-export type SeriesFormat = 'BEST_OF_1' | 'BEST_OF_3' | 'BEST_OF_5';
+export type MatchFormat = 'BEST_OF_1' | 'BEST_OF_3' | 'BEST_OF_5';
 
-export const DEFAULT_SERIES_FORMAT: SeriesFormat = 'BEST_OF_3';
+export const DEFAULT_MATCH_FORMAT: MatchFormat = 'BEST_OF_3';
 
-export const SERIES_FORMAT_LABELS: Record<SeriesFormat, string> = {
+export const MATCH_FORMAT_LABELS: Record<MatchFormat, string> = {
   BEST_OF_1: 'Mejor de 1',
   BEST_OF_3: 'Mejor de 3',
   BEST_OF_5: 'Mejor de 5',
 };
 
-export function seriesFormatToGamesToPlay(f: SeriesFormat): 1 | 3 | 5 {
+export function matchFormatToSetsToPlay(f: MatchFormat): 1 | 3 | 5 {
   switch (f) {
     case 'BEST_OF_1':
       return 1;
@@ -198,8 +198,8 @@ export function seriesFormatToGamesToPlay(f: SeriesFormat): 1 | 3 | 5 {
 export interface CreateBotMatchRequest {
   /** UUID del bot seleccionado. */
   botId: string;
-  /** Partidas totales de la serie (mejor de N). Valores válidos: 1, 3, 5. */
-  gamesToPlay: 1 | 3 | 5;
+  /** Sets totales de la partida (mejor de N). Valores válidos: 1, 3, 5. */
+  setsToPlay: 1 | 3 | 5;
 }
 
 export interface CreateBotMatchResponse {
@@ -216,8 +216,8 @@ export interface CreateBotVsBotMatchRequest {
   botOneId: string;
   /** UUID del segundo bot, distinto de `botOneId`. */
   botTwoId: string;
-  /** Partidas totales de la serie (mejor de N). Valores válidos: 1, 3, 5. */
-  gamesToPlay: 1 | 3 | 5;
+  /** Sets totales de la partida (mejor de N). Valores válidos: 1, 3, 5. */
+  setsToPlay: 1 | 3 | 5;
 }
 
 export interface CreateBotVsBotMatchResponse {
@@ -230,8 +230,8 @@ export interface CreateBotVsBotMatchResponse {
 
 /** §4.1 POST /api/matches — crear partida (MVP: solo privada). */
 export interface CreateMatchRequest {
-  /** Partidas totales de la serie (mejor de N). Valores válidos: 1, 3, 5. */
-  gamesToPlay: 1 | 3 | 5;
+  /** Sets totales de la partida (mejor de N). Valores válidos: 1, 3, 5. */
+  setsToPlay: 1 | 3 | 5;
   /** Visibilidad de la partida. El MVP solo crea PRIVATE. */
   visibility: Visibility;
 }
@@ -260,8 +260,8 @@ export interface JoinResponse {
 export type QuickMatchStatus = 'SEARCHING' | 'MATCHED';
 
 export interface QuickMatchRequest {
-  /** Partidas totales de la serie (mejor de N). Valores validos: 1, 3, 5. */
-  gamesToPlay: 1 | 3 | 5;
+  /** Sets totales de la partida (mejor de N). Valores validos: 1, 3, 5. */
+  setsToPlay: 1 | 3 | 5;
 }
 
 export interface QuickMatchResponse {

@@ -26,12 +26,12 @@ export class MatchStatusPanelComponent {
   /** El reloj de turno corre sobre el asiento del rival. */
   readonly opponentTimerActive = computed(() => this.view().opponent.hasActiveDeadline);
 
-  /** Partidas ganadas de la serie, en texto: los fósforos cuentan sólo los puntos de esta partida. */
-  readonly seriesText = computed(() => {
+  /** Sets ganados de la partida, en texto: los fósforos cuentan sólo los puntos de este set. */
+  readonly setsText = computed(() => {
     const v = this.view();
-    return v.gamesToPlay === 1
-      ? 'Partida única'
-      : `Partidas ganadas ${v.self.gamesWon} a ${v.opponent.gamesWon} · ${v.seriesLabel}`;
+    return v.setsToPlay === 1
+      ? 'Un solo set'
+      : `Sets ganados ${v.self.setsWon} a ${v.opponent.setsWon} · ${v.matchFormatLabel}`;
   });
 
   scoreLabel(seat: SeatView): string {

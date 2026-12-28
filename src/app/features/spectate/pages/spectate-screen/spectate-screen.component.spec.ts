@@ -9,7 +9,7 @@ import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import type { MatchState } from '../../../../core/models/match.models';
 import type {
-  GameWonPayload,
+  SetWonPayload,
   EnvidoResolvedPayload,
   MatchEndedEvent,
   MatchWsEvent,
@@ -27,13 +27,13 @@ function makeMatchState(overrides: Partial<MatchState> = {}): MatchState {
     viewerSeat: 'PLAYER_ONE',
     playerOneUsername: 'alice',
     playerTwoUsername: 'bob',
-    gamesToPlay: 3,
+    setsToPlay: 3,
     scorePlayerOne: 0,
     scorePlayerTwo: 0,
-    gamesWonPlayerOne: 0,
-    gamesWonPlayerTwo: 0,
+    setsWonPlayerOne: 0,
+    setsWonPlayerTwo: 0,
     matchWinner: null,
-    roundGame: null,
+    currentRound: null,
     lobby: null,
     ...overrides,
   };
@@ -42,7 +42,7 @@ function makeMatchState(overrides: Partial<MatchState> = {}): MatchState {
 const SAMPLE_CARD: Card = { suit: 'ESPADA', number: 1 };
 
 /** Ronda mínima de bot-vs-bot: las manos boca arriba marcan la partida como propia. */
-function makeBotVsBotRound(): MatchState['roundGame'] {
+function makeBotVsBotRound(): MatchState['currentRound'] {
   return {
     status: 'IN_PROGRESS',
     currentTurn: 'alice',
@@ -59,7 +59,7 @@ function makeBotVsBotRound(): MatchState['roundGame'] {
     actionDeadline: null,
     turnDurationMillis: null,
     actionDeadlineSeat: null,
-  } as MatchState['roundGame'];
+  } as MatchState['currentRound'];
 }
 
 describe('SpectateScreenComponent', () => {
@@ -73,7 +73,7 @@ describe('SpectateScreenComponent', () => {
     loading: ReturnType<typeof signal<boolean>>;
     error: ReturnType<typeof signal<string | null>>;
     serverClockOffsetMs: ReturnType<typeof signal<number>>;
-    gameWon$: Subject<GameWonPayload>;
+    setWon$: Subject<SetWonPayload>;
     envidoResolved$: Subject<EnvidoResolvedPayload>;
     matchEnded$: Subject<MatchEndedEvent>;
     matchEvent$: Subject<MatchWsEvent>;
@@ -99,7 +99,7 @@ describe('SpectateScreenComponent', () => {
       loading: signal<boolean>(true),
       error: signal<string | null>(null),
       serverClockOffsetMs: signal<number>(0),
-      gameWon$: new Subject<GameWonPayload>(),
+      setWon$: new Subject<SetWonPayload>(),
       envidoResolved$: new Subject<EnvidoResolvedPayload>(),
       matchEnded$: new Subject<MatchEndedEvent>(),
       matchEvent$: new Subject<MatchWsEvent>(),
@@ -179,7 +179,7 @@ describe('SpectateScreenComponent', () => {
 
   it('muestra el botón de avanzar en partidas bot-vs-bot y dispara la request al hacer click', () => {
     mockService.loading.set(false);
-    mockService.matchState.set(makeMatchState({ roundGame: makeBotVsBotRound() }));
+    mockService.matchState.set(makeMatchState({ currentRound: makeBotVsBotRound() }));
     fixture.detectChanges();
 
     const btn = fixture.debugElement.query(By.css('.spectate-screen__advance-btn'));
@@ -191,11 +191,11 @@ describe('SpectateScreenComponent', () => {
 
   it('sigue mostrando el botón aunque las manos queden null entre rondas (latch)', () => {
     mockService.loading.set(false);
-    mockService.matchState.set(makeMatchState({ roundGame: makeBotVsBotRound() }));
+    mockService.matchState.set(makeMatchState({ currentRound: makeBotVsBotRound() }));
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('.spectate-screen__advance-btn'))).toBeTruthy();
 
-    mockService.matchState.set(makeMatchState({ roundGame: null }));
+    mockService.matchState.set(makeMatchState({ currentRound: null }));
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('.spectate-screen__advance-btn'))).toBeTruthy();
   });
@@ -203,7 +203,7 @@ describe('SpectateScreenComponent', () => {
   it('deshabilita el botón mientras la cola procesa un delay', () => {
     mockService.loading.set(false);
     mockService.isProcessingDelay.set(true);
-    mockService.matchState.set(makeMatchState({ roundGame: makeBotVsBotRound() }));
+    mockService.matchState.set(makeMatchState({ currentRound: makeBotVsBotRound() }));
     fixture.detectChanges();
 
     const btn = fixture.debugElement.query(By.css('.spectate-screen__advance-btn'));
@@ -215,7 +215,7 @@ describe('SpectateScreenComponent', () => {
       throwError(() => new HttpErrorResponse({ status: 422 })),
     );
     mockService.loading.set(false);
-    mockService.matchState.set(makeMatchState({ roundGame: makeBotVsBotRound() }));
+    mockService.matchState.set(makeMatchState({ currentRound: makeBotVsBotRound() }));
     fixture.detectChanges();
 
     (
@@ -246,8 +246,8 @@ describe('SpectateScreenComponent', () => {
 
     mockService.matchEnded$.next({
       winnerSeat: 'PLAYER_ONE',
-      gamesWonPlayerOne: 2,
-      gamesWonPlayerTwo: 1,
+      setsWonPlayerOne: 2,
+      setsWonPlayerTwo: 1,
       reason: 'FINISHED',
     });
 
@@ -263,7 +263,7 @@ describe('SpectateScreenComponent', () => {
 
   it('al terminar el match bot-vs-bot abre el diálogo y al cerrarlo navega a /lobby', () => {
     mockService.loading.set(false);
-    mockService.matchState.set(makeMatchState({ roundGame: makeBotVsBotRound() }));
+    mockService.matchState.set(makeMatchState({ currentRound: makeBotVsBotRound() }));
     fixture.detectChanges();
 
     // El latch isBotVsBot ya debe estar activado por el snapshot con manos boca arriba.
@@ -271,8 +271,8 @@ describe('SpectateScreenComponent', () => {
 
     mockService.matchEnded$.next({
       winnerSeat: 'PLAYER_ONE',
-      gamesWonPlayerOne: 2,
-      gamesWonPlayerTwo: 1,
+      setsWonPlayerOne: 2,
+      setsWonPlayerTwo: 1,
       reason: 'FINISHED',
     });
 
@@ -327,12 +327,12 @@ describe('SpectateScreenComponent', () => {
     mockService.loading.set(false);
     mockService.matchState.set(
       makeMatchState({
-        roundGame: {
+        currentRound: {
           ...makeBotVsBotRound(),
           roundStatus: 'ENVIDO_IN_PROGRESS',
           currentEnvidoCall: 'ENVIDO',
           currentEnvidoCaller: 'alice',
-        } as MatchState['roundGame'],
+        } as MatchState['currentRound'],
       }),
     );
     fixture.detectChanges();

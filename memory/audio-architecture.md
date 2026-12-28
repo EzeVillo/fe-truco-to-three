@@ -43,7 +43,7 @@ apareciendo — no hay que manejar delays a mano.
   `audio.volume` cuando no hay Web Audio (desktop/tests). El AudioContext arranca `suspended`
   y se hace `resume()` en el gesto de unlock.
 
-- **Jingles de resultado (envido/game/match)**: `MatchCallAudioService.playOutcome(level, won)`
+- **Jingles de resultado (envido/set/match)**: `MatchCallAudioService.playOutcome(level, won)`
   con paths en `MATCH_OUTCOME_AUDIO_PATHS`. El de ENVIDO se dispara dentro de un `setTimeout`
   de 1200ms en `openEnvidoResultDialog` (match-screen) para dejar ver el "¡Quiero!" antes del
   modal — esto lo desacopla del gesto del usuario.

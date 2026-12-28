@@ -12,7 +12,7 @@ export interface SeatView {
   seat: ViewerSeat;
   username: string;
   score: number;
-  gamesWon: number;
+  setsWon: number;
   handCards: Card[] | null;
   /**
    * Mano del asiento boca arriba para el espectador de una partida bot-vs-bot
@@ -30,8 +30,8 @@ export interface SeatView {
 export interface MatchView {
   matchId: string;
   status: string;
-  gamesToPlay: 1 | 3 | 5;
-  seriesLabel: string;
+  setsToPlay: 1 | 3 | 5;
+  matchFormatLabel: string;
   self: SeatView;
   opponent: SeatView;
   currentTurnIsSelf: boolean | null;
@@ -130,29 +130,28 @@ export function deriveMatchView(state: MatchState): MatchView {
     (oppSeat === 'PLAYER_ONE' ? state.playerOneUsername : state.playerTwoUsername) ?? '';
   const selfScore = selfSeat === 'PLAYER_ONE' ? state.scorePlayerOne : state.scorePlayerTwo;
   const opponentScore = oppSeat === 'PLAYER_ONE' ? state.scorePlayerOne : state.scorePlayerTwo;
-  const selfGamesWon =
-    selfSeat === 'PLAYER_ONE' ? state.gamesWonPlayerOne : state.gamesWonPlayerTwo;
-  const opponentGamesWon =
-    oppSeat === 'PLAYER_ONE' ? state.gamesWonPlayerOne : state.gamesWonPlayerTwo;
+  const selfSetsWon = selfSeat === 'PLAYER_ONE' ? state.setsWonPlayerOne : state.setsWonPlayerTwo;
+  const opponentSetsWon =
+    oppSeat === 'PLAYER_ONE' ? state.setsWonPlayerOne : state.setsWonPlayerTwo;
 
-  const seriesLabels: Record<1 | 3 | 5, string> = {
+  const matchFormatLabels: Record<1 | 3 | 5, string> = {
     1: 'Mejor de 1',
     3: 'Mejor de 3',
     5: 'Mejor de 5',
   };
-  const getSeriesLabel = (games: 1 | 3 | 5): string => seriesLabels[games];
+  const getMatchFormatLabel = (sets: 1 | 3 | 5): string => matchFormatLabels[sets];
 
-  if (state.roundGame === null) {
+  if (state.currentRound === null) {
     return {
       matchId: state.matchId,
       status: state.status,
-      gamesToPlay: state.gamesToPlay,
-      seriesLabel: getSeriesLabel(state.gamesToPlay),
+      setsToPlay: state.setsToPlay,
+      matchFormatLabel: getMatchFormatLabel(state.setsToPlay),
       self: {
         seat: selfSeat,
         username: selfUsername,
         score: selfScore,
-        gamesWon: selfGamesWon,
+        setsWon: selfSetsWon,
         handCards: null,
         revealedHandCards: null,
         handCount: 0,
@@ -164,7 +163,7 @@ export function deriveMatchView(state: MatchState): MatchView {
         seat: oppSeat,
         username: opponentUsername,
         score: opponentScore,
-        gamesWon: opponentGamesWon,
+        setsWon: opponentSetsWon,
         handCards: null,
         revealedHandCards: null,
         handCount: 0,
@@ -185,7 +184,7 @@ export function deriveMatchView(state: MatchState): MatchView {
     };
   }
 
-  const round = state.roundGame;
+  const round = state.currentRound;
   const handWinners: ('self' | 'opponent' | 'tie')[] = round.playedHands.map((h) => {
     if (h.winner === selfUsername) {
       return 'self';
@@ -229,13 +228,13 @@ export function deriveMatchView(state: MatchState): MatchView {
   return {
     matchId: state.matchId,
     status: state.status,
-    gamesToPlay: state.gamesToPlay,
-    seriesLabel: getSeriesLabel(state.gamesToPlay),
+    setsToPlay: state.setsToPlay,
+    matchFormatLabel: getMatchFormatLabel(state.setsToPlay),
     self: {
       seat: selfSeat,
       username: selfUsername,
       score: selfScore,
-      gamesWon: selfGamesWon,
+      setsWon: selfSetsWon,
       handCards: round.myCards,
       // Solo no-nula al espectar bot-vs-bot: la mano propia boca arriba.
       revealedHandCards: handBySeat(round, selfSeat),
@@ -248,7 +247,7 @@ export function deriveMatchView(state: MatchState): MatchView {
       seat: oppSeat,
       username: opponentUsername,
       score: opponentScore,
-      gamesWon: opponentGamesWon,
+      setsWon: opponentSetsWon,
       handCards: null,
       // Solo no-nula al espectar bot-vs-bot: la mano del rival boca arriba. En el
       // resto queda null y el área de rival renderiza dorsos por `handCount`.

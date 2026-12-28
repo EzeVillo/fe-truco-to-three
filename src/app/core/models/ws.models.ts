@@ -42,13 +42,13 @@ export type MatchWsEvent =
     })
   | (WsEventBase<'ROUND_STARTED', { roundNumber: number; manoSeat: Seat }> & { matchId: string })
   | (WsEventBase<'ROUND_ENDED', { winnerSeat: Seat }> & { matchId: string })
-  | (WsEventBase<'GAME_STARTED', { gameNumber: number }> & { matchId: string })
-  | (WsEventBase<'GAME_SCORE_CHANGED', { gamesWonPlayerOne: number; gamesWonPlayerTwo: number }> & {
+  | (WsEventBase<'SET_STARTED', { setNumber: number }> & { matchId: string })
+  | (WsEventBase<'SET_SCORE_CHANGED', { setsWonPlayerOne: number; setsWonPlayerTwo: number }> & {
       matchId: string;
     })
   | (WsEventBase<
       'MATCH_FINISHED',
-      { winnerSeat: Seat; gamesWonPlayerOne: number; gamesWonPlayerTwo: number }
+      { winnerSeat: Seat; setsWonPlayerOne: number; setsWonPlayerTwo: number }
     > & { matchId: string });
 // Resto de eventTypes se añaden al implementar cada feature (AVAILABLE_ACTIONS_UPDATED, etc.)
 

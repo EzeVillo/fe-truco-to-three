@@ -14,15 +14,15 @@ function makeSnap(overrides: Partial<SpectateMatchState> = {}): SpectateMatchSta
     status: 'IN_PROGRESS',
     scorePlayerOne: 0,
     scorePlayerTwo: 0,
-    gamesWonPlayerOne: 0,
-    gamesWonPlayerTwo: 0,
+    setsWonPlayerOne: 0,
+    setsWonPlayerTwo: 0,
     matchWinner: null,
     stateVersion: 1,
     currentRound: null,
     spectatorCount: 3,
     playerOneUsername: 'alice',
     playerTwoUsername: 'bob',
-    gamesToPlay: 3,
+    setsToPlay: 3,
     ...overrides,
   };
 }
@@ -113,8 +113,8 @@ describe('SpectateStateService', () => {
     });
 
     const state = service.matchState();
-    expect(state?.roundGame?.myCards).toEqual([]);
-    expect(state?.roundGame?.availableActions).toEqual([]);
+    expect(state?.currentRound?.myCards).toEqual([]);
+    expect(state?.currentRound?.availableActions).toEqual([]);
   });
 
   it('SPECTATE_ERROR: setea error con copy del front, no expone string crudo', () => {
@@ -190,7 +190,7 @@ describe('SpectateStateService', () => {
       payload: { seat: 'PLAYER_TWO', actionDeadline: 9999, turnDurationMillis: 30000 },
     });
 
-    const round = service.matchState()?.roundGame;
+    const round = service.matchState()?.currentRound;
     expect(round?.actionDeadlineSeat).toBe('PLAYER_TWO');
     expect(round?.actionDeadline).toBe(9999);
   });

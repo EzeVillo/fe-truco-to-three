@@ -11,4 +11,8 @@
   &__match--pending {
     opacity: 0.16;
   }
+
+  &__match--busted {
+    opacity: 0.2;
+  }
 }

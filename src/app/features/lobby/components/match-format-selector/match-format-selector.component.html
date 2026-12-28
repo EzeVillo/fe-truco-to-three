@@ -1,10 +1,10 @@
-<div class="series-format" role="radiogroup" aria-label="Formato de serie">
+<div class="match-format" role="radiogroup" aria-label="Cantidad de sets">
   @for (opt of options; track opt.value) {
     <button
       type="button"
       role="radio"
-      class="series-format__option"
-      [class.series-format__option--active]="format() === opt.value"
+      class="match-format__option"
+      [class.match-format__option--active]="format() === opt.value"
       [attr.aria-checked]="format() === opt.value"
       [attr.aria-label]="opt.ariaLabel"
       [disabled]="disabled()"

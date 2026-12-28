@@ -46,13 +46,13 @@ export interface SpectateMatchState {
   status: MatchStatus;
   scorePlayerOne: number;
   scorePlayerTwo: number;
-  gamesWonPlayerOne: number;
-  gamesWonPlayerTwo: number;
+  setsWonPlayerOne: number;
+  setsWonPlayerTwo: number;
   matchWinner: string | null;
   stateVersion: number;
   currentRound: SpectateRoundState | null;
   spectatorCount: number;
   playerOneUsername: string;
   playerTwoUsername: string | null;
-  gamesToPlay: 1 | 3 | 5;
+  setsToPlay: 1 | 3 | 5;
 }

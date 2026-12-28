@@ -71,7 +71,7 @@ describe('OnlineMatchPageComponent', () => {
     fixture.componentInstance.onChangeFormat('BEST_OF_5');
     fixture.componentInstance.onCreate();
 
-    expect(createSpy).toHaveBeenCalledWith({ gamesToPlay: 5, visibility: 'PRIVATE' });
+    expect(createSpy).toHaveBeenCalledWith({ setsToPlay: 5, visibility: 'PRIVATE' });
     // joinCode + visibilidad ya no viajan por router state: los trae el snapshot (§4.14).
     expect(navSpy).toHaveBeenCalledWith(['/match', 'm1']);
   });
@@ -88,7 +88,7 @@ describe('OnlineMatchPageComponent', () => {
     fixture.componentInstance.onChangeVisibility('PUBLIC');
     fixture.componentInstance.onCreate();
 
-    expect(createSpy).toHaveBeenCalledWith({ gamesToPlay: 3, visibility: 'PUBLIC' });
+    expect(createSpy).toHaveBeenCalledWith({ setsToPlay: 3, visibility: 'PUBLIC' });
   });
 
   it('desde Amigos oculta lobby, unirse por codigo y selector de visibilidad', () => {
@@ -123,7 +123,7 @@ describe('OnlineMatchPageComponent', () => {
     fixture.componentInstance.onChangeVisibility('PUBLIC');
     fixture.componentInstance.onCreate();
 
-    expect(createSpy).toHaveBeenCalledWith({ gamesToPlay: 3, visibility: 'PRIVATE' });
+    expect(createSpy).toHaveBeenCalledWith({ setsToPlay: 3, visibility: 'PRIVATE' });
     expect(social.inviteFriend).toHaveBeenCalledWith('martina', 'mf');
     expect(navSpy).toHaveBeenCalledWith(['/match', 'mf']);
   });

@@ -295,7 +295,7 @@ describe('MatchEventQueueService', () => {
     it('US011 — resumeAck es idempotente: llamarlo dos veces no avanza eventos extra', () => {
       const blockingEvent: MatchWsEvent = {
         matchId: 'm1',
-        eventType: 'GAME_SCORE_CHANGED',
+        eventType: 'SET_SCORE_CHANGED',
         timestamp: 1,
         payload: { seat: 'PLAYER_ONE', score: { playerOne: 1, playerTwo: 0 } },
         stateVersion: 2,
@@ -325,7 +325,7 @@ describe('MatchEventQueueService', () => {
         matchId: 'm1',
         eventType: 'MATCH_FINISHED',
         timestamp: 1,
-        payload: { winnerSeat: 'PLAYER_ONE', gamesWonPlayerOne: 1, gamesWonPlayerTwo: 0 },
+        payload: { winnerSeat: 'PLAYER_ONE', setsWonPlayerOne: 1, setsWonPlayerTwo: 0 },
         stateVersion: 2,
       } as unknown as MatchWsEvent;
 
@@ -389,7 +389,7 @@ describe('MatchEventQueueService', () => {
       } as MatchWsEvent;
       const blocking2: MatchWsEvent = {
         matchId: 'm1',
-        eventType: 'GAME_SCORE_CHANGED',
+        eventType: 'SET_SCORE_CHANGED',
         timestamp: 2,
         payload: {},
         stateVersion: 3,
@@ -404,7 +404,7 @@ describe('MatchEventQueueService', () => {
       expect(transactionalSpy).toHaveBeenNthCalledWith(1, blocking1);
 
       service.resumeAck();
-      // El segundo bloqueante (GAME_SCORE_CHANGED) se aplica de inmediato (delayMs forzado a 0)
+      // El segundo bloqueante (SET_SCORE_CHANGED) se aplica de inmediato (delayMs forzado a 0)
       expect(transactionalSpy).toHaveBeenCalledTimes(2);
       expect(transactionalSpy).toHaveBeenNthCalledWith(2, blocking2);
     });

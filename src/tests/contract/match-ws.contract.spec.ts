@@ -20,8 +20,8 @@ import type {
   ScoreChangedPayload,
   RoundStartedPayload,
   RoundEndedPayload,
-  GameStartedPayload,
-  GameScoreChangedPayload,
+  SetStartedPayload,
+  SetScoreChangedPayload,
   MatchFinishedPayload,
   MatchAbandonedPayload,
   MatchForfeitedPayload,
@@ -83,33 +83,33 @@ const _roundEndedCheck = {
   winnerSeat: 'PLAYER_ONE' as const,
 } satisfies RoundEndedPayload;
 
-const _gameStartedCheck = {
-  gameNumber: 1,
-} satisfies GameStartedPayload;
+const _setStartedCheck = {
+  setNumber: 1,
+} satisfies SetStartedPayload;
 
-const _gameScoreChangedCheck = {
-  gamesWonPlayerOne: 1,
-  gamesWonPlayerTwo: 0,
-} satisfies GameScoreChangedPayload;
+const _setScoreChangedCheck = {
+  setsWonPlayerOne: 1,
+  setsWonPlayerTwo: 0,
+} satisfies SetScoreChangedPayload;
 
 const _matchFinishedCheck = {
   winnerSeat: 'PLAYER_ONE' as const,
-  gamesWonPlayerOne: 1,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 1,
+  setsWonPlayerTwo: 0,
 } satisfies MatchFinishedPayload;
 
 const _matchAbandonedCheck = {
   winnerSeat: 'PLAYER_ONE' as const,
   abandonerSeat: 'PLAYER_TWO' as const,
-  gamesWonPlayerOne: 1,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 1,
+  setsWonPlayerTwo: 0,
 } satisfies MatchAbandonedPayload;
 
 const _matchForfeitedCheck = {
   winnerSeat: 'PLAYER_ONE' as const,
   loserSeat: 'PLAYER_TWO' as const,
-  gamesWonPlayerOne: 1,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 1,
+  setsWonPlayerTwo: 0,
 } satisfies MatchForfeitedPayload;
 
 const _foldedCheck = {
@@ -162,8 +162,8 @@ void _envidoResolvedCheck;
 void _scoreChangedCheck;
 void _roundStartedCheck;
 void _roundEndedCheck;
-void _gameStartedCheck;
-void _gameScoreChangedCheck;
+void _setStartedCheck;
+void _setScoreChangedCheck;
 void _matchFinishedCheck;
 void _matchAbandonedCheck;
 void _matchForfeitedCheck;
@@ -214,8 +214,8 @@ describe('Contract: Match WS events §9.3–§9.6', () => {
       'SCORE_CHANGED',
       'ROUND_STARTED',
       'ROUND_ENDED',
-      'GAME_STARTED',
-      'GAME_SCORE_CHANGED',
+      'SET_STARTED',
+      'SET_SCORE_CHANGED',
       'MATCH_FINISHED',
       'MATCH_ABANDONED',
       'MATCH_FORFEITED',
@@ -259,19 +259,19 @@ describe('Contract: Match WS events §9.3–§9.6', () => {
     expect(keys).toEqual(['scorePlayerOne', 'scorePlayerTwo']);
   });
 
-  it('§9.6 MATCH_FINISHED payload tiene winnerSeat, gamesWonPlayerOne, gamesWonPlayerTwo', () => {
+  it('§9.6 MATCH_FINISHED payload tiene winnerSeat, setsWonPlayerOne, setsWonPlayerTwo', () => {
     const keys = Object.keys(_matchFinishedCheck).sort();
-    expect(keys).toEqual(['gamesWonPlayerOne', 'gamesWonPlayerTwo', 'winnerSeat']);
+    expect(keys).toEqual(['setsWonPlayerOne', 'setsWonPlayerTwo', 'winnerSeat']);
   });
 
-  it('§9.6 MATCH_ABANDONED payload tiene winnerSeat, abandonerSeat, gamesWonPlayerOne, gamesWonPlayerTwo', () => {
+  it('§9.6 MATCH_ABANDONED payload tiene winnerSeat, abandonerSeat, setsWonPlayerOne, setsWonPlayerTwo', () => {
     const keys = Object.keys(_matchAbandonedCheck).sort();
-    expect(keys).toEqual(['abandonerSeat', 'gamesWonPlayerOne', 'gamesWonPlayerTwo', 'winnerSeat']);
+    expect(keys).toEqual(['abandonerSeat', 'setsWonPlayerOne', 'setsWonPlayerTwo', 'winnerSeat']);
   });
 
-  it('§9.6 MATCH_FORFEITED payload tiene winnerSeat, loserSeat, gamesWonPlayerOne, gamesWonPlayerTwo', () => {
+  it('§9.6 MATCH_FORFEITED payload tiene winnerSeat, loserSeat, setsWonPlayerOne, setsWonPlayerTwo', () => {
     const keys = Object.keys(_matchForfeitedCheck).sort();
-    expect(keys).toEqual(['gamesWonPlayerOne', 'gamesWonPlayerTwo', 'loserSeat', 'winnerSeat']);
+    expect(keys).toEqual(['loserSeat', 'setsWonPlayerOne', 'setsWonPlayerTwo', 'winnerSeat']);
   });
 
   it('§9.6 HAND_RESOLVED payload tiene cardPlayerOne, cardPlayerTwo, winnerSeat', () => {

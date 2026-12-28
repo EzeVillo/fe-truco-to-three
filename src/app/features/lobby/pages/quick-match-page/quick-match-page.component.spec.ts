@@ -54,13 +54,13 @@ describe('QuickMatchPageComponent', () => {
   it('usa BEST_OF_3 por default y se suscribe a eventos de match', () => {
     const { component, webSocketMock } = setup();
 
-    expect(component.seriesFormat()).toBe('BEST_OF_3');
+    expect(component.matchFormat()).toBe('BEST_OF_3');
     expect(component.selectedFormatLabel()).toBe('Mejor de 3');
     expect(webSocketMock.connect).toHaveBeenCalled();
     expect(webSocketMock.subscribe).toHaveBeenCalledWith('/user/queue/match');
   });
 
-  it('envía gamesToPlay: 3 al buscar con el default', () => {
+  it('envía setsToPlay: 3 al buscar con el default', () => {
     const { component, apiMock } = setup();
     apiMock.enterQuickMatch.mockReturnValue(
       of({ status: 'SEARCHING', matchId: null, enqueuedAt: '2026-05-20T10:00:00Z' }),
@@ -68,11 +68,11 @@ describe('QuickMatchPageComponent', () => {
 
     component.onSearch();
 
-    expect(apiMock.enterQuickMatch).toHaveBeenCalledWith({ gamesToPlay: 3 });
+    expect(apiMock.enterQuickMatch).toHaveBeenCalledWith({ setsToPlay: 3 });
     expect(component.state()).toBe('searching');
   });
 
-  it('envía gamesToPlay según el formato elegido', () => {
+  it('envía setsToPlay según el formato elegido', () => {
     const { component, apiMock } = setup();
     apiMock.enterQuickMatch.mockReturnValue(
       of({ status: 'SEARCHING', matchId: null, enqueuedAt: '2026-05-20T10:00:00Z' }),
@@ -81,7 +81,7 @@ describe('QuickMatchPageComponent', () => {
     component.onChangeFormat('BEST_OF_5');
     component.onSearch();
 
-    expect(apiMock.enterQuickMatch).toHaveBeenCalledWith({ gamesToPlay: 5 });
+    expect(apiMock.enterQuickMatch).toHaveBeenCalledWith({ setsToPlay: 5 });
   });
 
   it('renderiza estado SEARCHING con enqueuedAt y formato elegido', () => {
@@ -95,7 +95,7 @@ describe('QuickMatchPageComponent', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Buscando rival');
-    expect(text).toContain('Serie Mejor de 3');
+    expect(text).toContain('Mejor de 3');
     expect(text).toContain('2026-05-20T10:00:00Z');
   });
 
@@ -140,7 +140,7 @@ describe('QuickMatchPageComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/match', 'm-quick']);
   });
 
-  it('navega con GAME_STARTED mientras está buscando', () => {
+  it('navega con SET_STARTED mientras está buscando', () => {
     const { component, apiMock, matchEvents$, navigateSpy } = setup();
     apiMock.enterQuickMatch.mockReturnValue(
       of({ status: 'SEARCHING', matchId: null, enqueuedAt: '2026-05-20T10:00:00Z' }),
@@ -149,9 +149,9 @@ describe('QuickMatchPageComponent', () => {
     component.onSearch();
     matchEvents$.next({
       matchId: 'm-ws',
-      eventType: 'GAME_STARTED',
+      eventType: 'SET_STARTED',
       timestamp: 1772768158123,
-      payload: { gameNumber: 1 },
+      payload: { setNumber: 1 },
       stateVersion: 1,
     });
 
@@ -159,14 +159,14 @@ describe('QuickMatchPageComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/match', 'm-ws']);
   });
 
-  it('ignora eventos no GAME_STARTED o sin búsqueda activa', () => {
+  it('ignora eventos no SET_STARTED o sin búsqueda activa', () => {
     const { component, apiMock, matchEvents$, navigateSpy } = setup();
 
     matchEvents$.next({
       matchId: 'm-idle',
-      eventType: 'GAME_STARTED',
+      eventType: 'SET_STARTED',
       timestamp: 1772768158123,
-      payload: { gameNumber: 1 },
+      payload: { setNumber: 1 },
       stateVersion: 1,
     });
     expect(navigateSpy).not.toHaveBeenCalled();

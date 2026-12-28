@@ -25,7 +25,7 @@
   </div>
 } @else if (matchView(); as view) {
   <div class="match-screen">
-    @if (isPreGame()) {
+    @if (isPreMatch()) {
       @if (waitingView(); as wv) {
         <app-waiting-room
           [isHost]="wv.isHost"

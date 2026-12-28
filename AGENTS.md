@@ -12,10 +12,10 @@ shell commands, and other important information, read the current plan:
 
 Este proyecto es una **variante propia de truco** con una mecánica de puntaje distinta a las variantes tradicionales (criollo, argentino, uruguayo). Las reglas clave que afectan al producto:
 
-- **Una partida individual se gana llegando a exactamente 3 puntos**. Es lo que da nombre al proyecto (`truco-to-three`).
-- **Pasarse de 3 puntos hace perder** la partida (regla de "punto exacto"). Esto debe reflejarse en la UI del marcador, en validaciones de scoring y en cualquier copy que explique la modalidad.
-- Las **series** (cuando se ofrecen) son **mejor de 1, 3 o 5 partidas**. "Mejor de 1" = partida única; "mejor de 3" = primero a 2 partidas ganadas; "mejor de 5" = primero a 3 partidas ganadas.
-- El formato por defecto de una serie es **"mejor de 3"** cuando hay que elegir un default sensato.
+- **Un set se gana llegando a exactamente 3 puntos**. Es lo que da nombre al proyecto (`truco-to-three`).
+- **Pasarse de 3 puntos hace perder** el set (regla de "punto exacto"). Esto debe reflejarse en la UI del marcador, en validaciones de scoring y en cualquier copy que explique la modalidad.
+- Las **partidas** (`match`) son **al mejor de 1, 3 o 5 sets**. "Mejor de 1" = un solo set; "mejor de 3" = primero a 2 sets ganados; "mejor de 5" = primero a 3 sets ganados.
+- El formato por defecto de una partida es **"mejor de 3"** cuando hay que elegir un default sensato.
 
 Estas reglas son del dominio del producto, no preferencias visuales: cualquier feature que toque scoring, formato de partida o selectores de "a cuántas" debe respetarlas.
 
@@ -157,8 +157,8 @@ Los tokens están definidos en `src/styles.scss`. Si se necesita un valor nuevo,
 Antes de tipar un DTO o consumir un endpoint del backend, **verificar campo a campo** contra `docs/CONTRATOS_API.md`. Esta documentación es la fuente autoritativa del contrato REST + WebSocket.
 
 Reglas específicas:
-- `gamesToPlay` en `POST /api/matches/bot` acepta **exactamente** `{1, 3, 5}` (partidas totales de la serie). Nunca `2`.
-- La función `seriesFormatToGamesToPlay()` en `src/app/core/models/match.models.ts` mapea: `BEST_OF_1 → 1`, `BEST_OF_3 → 3`, `BEST_OF_5 → 5`.
+- `setsToPlay` en `POST /api/matches/bot` acepta **exactamente** `{1, 3, 5}` (sets totales de la partida). Nunca `2`.
+- La función `seriesFormatToSetsToPlay()` en `src/app/core/models/match.models.ts` mapea: `BEST_OF_1 → 1`, `BEST_OF_3 → 3`, `BEST_OF_5 → 5`.
 - Los tests de contrato en `src/tests/contract/` verifican la paridad entre los tipos TypeScript y el doc del contrato.
 
 **Verificación**: `pnpm test` incluye los contract tests. Si se modifica `CreateBotMatchRequest` o `CreateBotMatchResponse`, el test `src/tests/contract/create-bot-match.contract.spec.ts` falla si hay divergencia con `docs/CONTRATOS_API.md §9.2`.
@@ -229,7 +229,7 @@ El agente **no** debe levantar el dev server, abrir el navegador, usar las herra
 
 ### Reglas de juego (matiz de implementación)
 
-- La modalidad **lobby vs bots** (feature `003`) es **1 vs 1** (usuario + 1 bot). Los selectores de "a cuántas" exponen series (1/3/5 partidas), nunca puntos de marcador estilo truco tradicional (15/30/falta).
+- La modalidad **lobby vs bots** (feature `003`) es **1 vs 1** (usuario + 1 bot). Los selectores de "a cuántas" exponen sets (1/3/5), nunca puntos de marcador estilo truco tradicional (15/30/falta).
 
 ### Lobby público (feature 021)
 
@@ -246,6 +246,6 @@ El agente **no** debe levantar el dev server, abrir el navegador, usar las herra
 - Race condition al unirse → **toast no bloqueante** (`MatSnackBar`, `panelClass: public-lobby-snackbar`),
   sin refresco forzado: la baja llega por el delta `PUBLIC_MATCH_LOBBY_REMOVED`.
 
-### Contrato `gamesToPlay` (matiz)
+### Contrato `setsToPlay` (matiz)
 
-- La descripción en `docs/CONTRATOS_API.md §9.2` ("Partidas a ganar para terminar el match") está **mal redactada**: el valor real es "partidas totales de la serie". El BE valida `{1, 3, 5}` y devuelve `422 InvalidGamesToPlayException` con cualquier otro valor (p. ej. `2` para `BEST_OF_3` → falla en runtime). Mapear siempre `BEST_OF_1 → 1`, `BEST_OF_3 → 3`, `BEST_OF_5 → 5`.
+- La descripción en `docs/CONTRATOS_API.md §9.2` ("Partidas a ganar para terminar el match") está **mal redactada**: el valor real es "sets totales de la partida". El BE valida `{1, 3, 5}` y devuelve `422 InvalidSetsToPlayException` con cualquier otro valor (p. ej. `2` para `BEST_OF_3` → falla en runtime). Mapear siempre `BEST_OF_1 → 1`, `BEST_OF_3 → 3`, `BEST_OF_5 → 5`.

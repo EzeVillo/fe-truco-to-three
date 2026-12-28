@@ -12,7 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { SeriesFormatSelectorComponent } from '../../components/series-format-selector/series-format-selector.component';
+import { MatchFormatSelectorComponent } from '../../components/match-format-selector/match-format-selector.component';
 import { VisibilitySelectorComponent } from '../../components/visibility-selector/visibility-selector.component';
 import { PublicMatchListComponent } from '../../components/public-match-list/public-match-list.component';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
@@ -20,10 +20,10 @@ import { MatchesApiService } from '../../services/matches-api.service';
 import { PublicMatchLobbyStore } from '../../services/public-match-lobby.store';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import {
-  DEFAULT_SERIES_FORMAT,
-  seriesFormatToGamesToPlay,
+  DEFAULT_MATCH_FORMAT,
+  matchFormatToSetsToPlay,
 } from '../../../../core/models/match.models';
-import type { SeriesFormat } from '../../../../core/models/match.models';
+import type { MatchFormat } from '../../../../core/models/match.models';
 import { VISIBILITY } from '../../../../core/models/enums';
 import type { Visibility } from '../../../../core/models/enums';
 import type { PublicMatchLobbyItem } from '../../models/public-match-lobby.models';
@@ -35,7 +35,7 @@ import { NavigationLockService } from '../../../../core/services/navigation-lock
   selector: 'app-online-match-page',
   standalone: true,
   imports: [
-    SeriesFormatSelectorComponent,
+    MatchFormatSelectorComponent,
     VisibilitySelectorComponent,
     PublicMatchListComponent,
     MatProgressSpinnerModule,
@@ -66,7 +66,7 @@ export class OnlineMatchPageComponent implements OnInit {
   readonly currentUsername = this.authStore.username;
   readonly joiningId = signal<string | null>(null);
 
-  readonly seriesFormat = signal<SeriesFormat>(DEFAULT_SERIES_FORMAT);
+  readonly matchFormat = signal<MatchFormat>(DEFAULT_MATCH_FORMAT);
   readonly visibility = signal<Visibility>(VISIBILITY.PRIVATE);
   readonly creating = signal<boolean>(false);
   readonly createError = signal<string | null>(null);
@@ -168,8 +168,8 @@ export class OnlineMatchPageComponent implements OnInit {
     });
   }
 
-  onChangeFormat(format: SeriesFormat): void {
-    this.seriesFormat.set(format);
+  onChangeFormat(format: MatchFormat): void {
+    this.matchFormat.set(format);
   }
 
   onChangeVisibility(visibility: Visibility): void {
@@ -203,7 +203,7 @@ export class OnlineMatchPageComponent implements OnInit {
     const inviteFriend = this.inviteFriendUsername();
     this.api
       .createMatch({
-        gamesToPlay: seriesFormatToGamesToPlay(this.seriesFormat()),
+        setsToPlay: matchFormatToSetsToPlay(this.matchFormat()),
         visibility: inviteFriend ? VISIBILITY.PRIVATE : this.visibility(),
       })
       .subscribe({

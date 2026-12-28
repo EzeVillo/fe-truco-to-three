@@ -165,8 +165,8 @@ describe('callDisplayMapper', () => {
       const result = callDisplayMapper(
         makeEvent('MATCH_FINISHED', {
           winnerSeat: 'PLAYER_ONE',
-          gamesWonPlayerOne: 1,
-          gamesWonPlayerTwo: 0,
+          setsWonPlayerOne: 1,
+          setsWonPlayerTwo: 0,
         }),
       );
       expect(result).toBeNull();

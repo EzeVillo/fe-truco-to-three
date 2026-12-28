@@ -64,8 +64,8 @@
   </div>
 
   <footer class="bots-config__bottom-bar" role="region" aria-label="Acciones de partida">
-    <app-series-format-selector
-      [format]="seriesFormat()"
+    <app-match-format-selector
+      [format]="matchFormat()"
       [disabled]="creatingMatch()"
       (formatChange)="onChangeFormat($event)"
     />

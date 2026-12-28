@@ -20,7 +20,7 @@ export const VARIANT_RULE_SECTIONS: readonly VariantRuleSection[] = [
     id: 'objective',
     title: 'Punto exacto',
     summary:
-      'Cada partida se gana llegando exactamente a 3 puntos. Si un jugador supera 3, pierde esa partida.',
+      'Cada set se gana llegando exactamente a 3 puntos. Si un jugador supera 3, pierde ese set. La partida se juega al mejor de 1, 3 o 5 sets.',
     items: [],
   },
   {

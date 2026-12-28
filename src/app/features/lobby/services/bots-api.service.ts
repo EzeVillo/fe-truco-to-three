@@ -32,7 +32,7 @@ export class BotsApiService {
    * §9.2b el creador corta anticipadamente su partida bot-vs-bot en curso
    * (`POST /api/matches/bot-vs-bot/{matchId}/abandon`, respuesta `204`). Endpoint
    * propio de bot-vs-bot, distinto del abandono de partida con humanos (§4.12):
-   * la serie termina (un bot gana administrativamente) y se libera la ocupación
+   * la partida termina (un bot gana administrativamente) y se libera la ocupación
    * por autoría del creador. Es idempotente. El evento MATCH_ABANDONED llega por
    * la suscripción de espectador y abre el modal de resultado.
    */
@@ -45,7 +45,7 @@ export class BotsApiService {
    * **exactamente la próxima acción** del bot que tiene que actuar (jugar carta,
    * cantar o responder). El servidor decide qué bot mueve; el cliente no manda
    * ninguno. Respuesta `204`. Solo el creador puede avanzarla (cualquier otro,
-   * `422`) y es idempotente: si la serie ya terminó o no hay acción pendiente,
+   * `422`) y es idempotente: si la partida ya terminó o no hay acción pendiente,
    * devuelve `204` sin avanzar. El nuevo estado llega por el canal de espectador.
    */
   advanceBotVsBotMatch(matchId: string): Observable<void> {

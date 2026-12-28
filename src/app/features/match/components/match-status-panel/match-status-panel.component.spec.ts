@@ -7,13 +7,13 @@ function createMockView(deadlineSeat: 'PLAYER_ONE' | 'PLAYER_TWO' | null = null)
   return {
     matchId: 'test-match',
     status: 'IN_PROGRESS',
-    gamesToPlay: 3,
-    seriesLabel: 'Mejor de 3',
+    setsToPlay: 3,
+    matchFormatLabel: 'Mejor de 3',
     self: {
       seat: 'PLAYER_ONE',
       username: 'juancho',
       score: 1,
-      gamesWon: 0,
+      setsWon: 0,
       handCards: null,
       revealedHandCards: null,
       handCount: 3,
@@ -25,7 +25,7 @@ function createMockView(deadlineSeat: 'PLAYER_ONE' | 'PLAYER_TWO' | null = null)
       seat: 'PLAYER_TWO',
       username: 'martina',
       score: 0,
-      gamesWon: 0,
+      setsWon: 0,
       handCards: null,
       revealedHandCards: null,
       handCount: 3,
@@ -130,14 +130,14 @@ describe('MatchStatusPanelComponent', () => {
     expect(self.querySelector('.tally__burnt')).toBeTruthy();
   });
 
-  it('dice en texto las partidas ganadas de la serie', () => {
+  it('dice en texto las sets ganados de la partida', () => {
     const view = createMockView();
-    view.self.gamesWon = 1;
+    view.self.setsWon = 1;
     fixture.componentRef.setInput('view', view);
     fixture.detectChanges();
 
-    const series = fixture.nativeElement.querySelector('.status-panel__series');
-    expect(series.textContent.trim()).toBe('Partidas ganadas 1 a 0 · Mejor de 3');
+    const sets = fixture.nativeElement.querySelector('.status-panel__sets');
+    expect(sets.textContent.trim()).toBe('Sets ganados 1 a 0 · Mejor de 3');
   });
 
   describe('temporizador de turno (013-turn-timer)', () => {

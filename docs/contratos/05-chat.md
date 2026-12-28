@@ -9,7 +9,7 @@ vacio al volver a abrirlo.
 Chat en tiempo real asociado a un match, liga o copa. Se crea automáticamente al iniciar el recurso
 padre y se elimina al finalizar o cancelarse.
 
-- **Match**: chat creado en `GameStartedEvent` (primer game), eliminado en `MatchFinishedEvent` o
+- **Match**: chat creado en `SetStartedEvent` (primer set), eliminado en `MatchFinishedEvent` o
   `MatchForfeitedEvent`. **Las partidas contra bots no generan chat.**
 - **Liga**: chat creado en `LeagueStartedEvent`, eliminado en `LeagueFinishedEvent` o
   `LeagueCancelledEvent`

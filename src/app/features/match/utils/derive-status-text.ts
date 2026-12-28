@@ -1,11 +1,11 @@
 import type { MatchState } from '../../../core/models/match.models';
 
 export function deriveStatusText(state: MatchState): string {
-  if (state.status !== 'IN_PROGRESS' || state.roundGame === null) {
+  if (state.status !== 'IN_PROGRESS' || state.currentRound === null) {
     return 'Esperando inicio';
   }
 
-  const round = state.roundGame;
+  const round = state.currentRound;
   const selfUsername =
     state.viewerSeat === 'PLAYER_ONE' ? state.playerOneUsername : state.playerTwoUsername;
   const opponentUsername =

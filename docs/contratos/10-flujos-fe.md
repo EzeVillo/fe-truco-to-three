@@ -49,7 +49,7 @@
   `busyReason` y `spectatableMatch` nullable. No incluye cartas, acciones disponibles ni estado
   privado de ronda.
 - Los logros llegan por `/user/queue/profile` con evento `ACHIEVEMENT_UNLOCKED` y payload
-  `{ achievementCode, unlockedAt, matchId, gameNumber }`.
+  `{ achievementCode, unlockedAt, matchId, setNumber }`.
 - El FE debe suscribirse al lobby solo mientras esa pantalla este activa y desuscribirse al
   crear/unirse/navegar a un match, liga o copa.
 - El backend no suprime eventos del lobby segun `playerId`; si el creador o participante no debe
@@ -142,7 +142,7 @@ procesar `UNSUBSCRIBE` o `DISCONNECT` de la ultima sesion activa del usuario par
   parsear correctamente.
 - Cuando el FE recibe `REMATCH_CONFIRMED`, el `newMatchId` viene directamente en el payload. El
   nuevo match ya está `IN_PROGRESS`; inmediatamente después llegan los eventos del nuevo match
-  (`GAME_STARTED`, `ROUND_STARTED`, `TURN_CHANGED`, etc.) para ese `newMatchId`. No es necesario
+  (`SET_STARTED`, `ROUND_STARTED`, `TURN_CHANGED`, etc.) para ese `newMatchId`. No es necesario
   llamar a `POST /start` ni a `GET /api/matches/{matchId}/rematch` para obtener el id.
 - Mientras la sesion este `OPEN`, el jugador tiene disponibilidad bloqueada: cualquier intento de
   crear o unirse a otra partida, liga, copa o aceptar una invitacion social devolvera `422` con

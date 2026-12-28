@@ -10,15 +10,15 @@ Request:
 
 ```json
 {
-  "gamesToPlay": 3,
+  "setsToPlay": 3,
   "visibility": "PRIVATE"
 }
 ```
 
-Reglas para `gamesToPlay`:
+Reglas para `setsToPlay`:
 
 - Valores permitidos: `1`, `3`, `5`
-- `gamesToWin` interno se calcula como `gamesToPlay / 2 + 1`
+- `setsToWin` interno se calcula como `setsToPlay / 2 + 1`
 
 Response `200`:
 
@@ -81,7 +81,7 @@ Response `200`:
     {
       "matchId": "8b9c5936-9a1f-45ec-a587-24306689f6f7",
       "host": "juancho",
-      "gamesToPlay": 3,
+      "setsToPlay": 3,
       "totalSlots": 2,
       "occupiedSlots": 1,
       "status": "WAITING_FOR_PLAYERS",
@@ -293,16 +293,16 @@ Response `200`:
   "viewerSeat": "PLAYER_ONE",
   "playerOneUsername": "juancho",
   "playerTwoUsername": "martina",
-  "gamesToPlay": 3,
+  "setsToPlay": 3,
   "scorePlayerOne": 2,
   "scorePlayerTwo": 1,
-  "gamesWonPlayerOne": 1,
-  "gamesWonPlayerTwo": 0,
+  "setsWonPlayerOne": 1,
+  "setsWonPlayerTwo": 0,
   "matchWinner": null,
   "spectatorCount": 3,
   "stateVersion": 5,
   "lobby": null,
-  "roundGame": {
+  "currentRound": {
     "status": "IN_PROGRESS",
     "currentTurn": "juancho",
     "myCards": [
@@ -356,17 +356,17 @@ Response `200`:
   el caller no pertenece al match (no debería suceder en este endpoint, que valida pertenencia)
 - `playerOneUsername` y `playerTwoUsername` son los usernames (o displayName para guests) de cada
   asiento; `playerTwoUsername` puede ser `null` mientras la partida esté en `WAITING_FOR_PLAYERS`
-- `gamesToPlay` es el formato de la serie (mejor de N): `1`, `3` o `5`
-- `scorePlayerOne` y `scorePlayerTwo` representan el puntaje del game actual y viven a nivel
+- `setsToPlay` es el formato de la partida (mejor de N): `1`, `3` o `5`
+- `scorePlayerOne` y `scorePlayerTwo` representan el puntaje del set actual y viven a nivel
   `match`
 - `spectatorCount` es la cantidad de espectadores activos en la partida al momento de la consulta.
   Permite que el jugador conozca el conteo al entrar/reconectar sin esperar el próximo push WS
   `SPECTATOR_COUNT_CHANGED` (ver [WebSocket](#websocket)), que lo mantiene actualizado en vivo. Es
   el mismo
   valor que ve el espectador en `GET /api/matches/{matchId}/spectate` (`countActiveByMatchId`)
-- `roundGame` es `null` si la partida no está `IN_PROGRESS`
+- `currentRound` es `null` si la partida no está `IN_PROGRESS`
 - `lobby` es la **vista de sala de espera**: `null` salvo que la partida esté en
-  `WAITING_FOR_PLAYERS` o `READY`. Es mutuamente excluyente con `roundGame` (nunca ambos no-null).
+  `WAITING_FOR_PLAYERS` o `READY`. Es mutuamente excluyente con `currentRound` (nunca ambos no-null).
   Permite reconstruir la sala al reconectar sin haber guardado el `joinCode` de la respuesta de
   creación. Shape cuando la partida está esperando:
 
@@ -415,9 +415,9 @@ Response `200`:
   "playerTwoUsername": "martina",
   "scorePlayerOne": 2,
   "scorePlayerTwo": 1,
-  "gamesWonPlayerOne": 1,
-  "gamesWonPlayerTwo": 0,
-  "gamesToPlay": 3,
+  "setsWonPlayerOne": 1,
+  "setsWonPlayerTwo": 0,
+  "setsToPlay": 3,
   "matchWinner": null,
   "stateVersion": 5,
   "currentRound": {
@@ -472,13 +472,13 @@ Reglas:
   en [09-websocket.md](09-websocket.md))
 - `playerOneUsername` y `playerTwoUsername` son el roster asiento->nombre, para que el tablero
   etiquete ambos lados; `playerTwoUsername` es `null` si todavia no hay rival sentado
-- `gamesToPlay` es la cantidad de games necesarios para ganar el match (best-of); coincide con el
-  `gamesToPlay` de la vista de jugador
+- `setsToPlay` es la cantidad de sets necesarios para ganar el match (best-of); coincide con el
+  `setsToPlay` de la vista de jugador
 - `actionDeadline`, `turnDurationMillis` y `actionDeadlineSeat` se exponen igual que en _Obtener
   estado de partida_, para
   que el espectador renderice el temporizador del turno sobre el asiento que debe actuar (
   _Temporizador de turno_)
-- `scorePlayerOne` y `scorePlayerTwo` representan el puntaje del game actual y viven a nivel
+- `scorePlayerOne` y `scorePlayerTwo` representan el puntaje del set actual y viven a nivel
   `match`
 - solo funciona si el jugador ya esta registrado como espectador de ese match
 - hoy ese registro se produce al suscribirse por STOMP a `/user/queue/match-spectate` enviando el
@@ -601,7 +601,7 @@ canto) dispone de un plazo limitado. Si lo agota, el backend declara forfeit adm
 árbitro: el cliente **no** debe forzar el vencimiento
 por su cuenta, solo representar la cuenta regresiva.
 
-El plazo se expone con tres campos, tanto en el snapshot REST (`roundGame` en _Obtener estado de
+El plazo se expone con tres campos, tanto en el snapshot REST (`currentRound` en _Obtener estado de
 partida_, `currentRound`
 en _Obtener estado de partida como espectador_) como en los eventos WebSocket
 `ACTION_DEADLINE_SET` (_Payload por evento_ ([09-websocket.md](09-websocket.md))):
@@ -660,8 +660,8 @@ Eventos transicionales (consumen `stateVersion`):
 - `SCORE_CHANGED`
 - `ROUND_STARTED`
 - `ROUND_ENDED`
-- `GAME_STARTED`
-- `GAME_SCORE_CHANGED`
+- `SET_STARTED`
+- `SET_SCORE_CHANGED`
 - `MATCH_FINISHED`
 - `MATCH_ABANDONED`
 - `MATCH_CANCELLED`
@@ -713,8 +713,8 @@ Ver [Temporizador de turno](#temporizador-de-turno-timeout-por-inactividad).
       "status": "IN_PROGRESS",
       "scorePlayerOne": 2,
       "scorePlayerTwo": 1,
-      "gamesWonPlayerOne": 1,
-      "gamesWonPlayerTwo": 0,
+      "setsWonPlayerOne": 1,
+      "setsWonPlayerTwo": 0,
       "matchWinner": null,
       "currentRound": null,
       "spectatorCount": 3
@@ -762,7 +762,7 @@ El cliente debe bootstrapear por REST y usar este topic solo para reconciliar de
     "lobby": {
       "matchId": "8b9c5936-9a1f-45ec-a587-24306689f6f7",
       "host": "juancho",
-      "gamesToPlay": 3,
+      "setsToPlay": 3,
       "totalSlots": 2,
       "occupiedSlots": 1,
       "status": "WAITING_FOR_PLAYERS"
@@ -792,18 +792,18 @@ para `UPSERT` o en `payload.id` para `REMOVED`.
 - `SCORE_CHANGED`: `{ scorePlayerOne, scorePlayerTwo }`
 - `ROUND_STARTED`: `{ roundNumber, manoSeat }`
 - `ROUND_ENDED`: `{ winnerSeat }`
-- `GAME_STARTED`: `{ gameNumber }`
-- `GAME_SCORE_CHANGED`: `{ gamesWonPlayerOne, gamesWonPlayerTwo }`
-- `MATCH_FINISHED`: `{ winnerSeat, gamesWonPlayerOne, gamesWonPlayerTwo }`
+- `SET_STARTED`: `{ setNumber }`
+- `SET_SCORE_CHANGED`: `{ setsWonPlayerOne, setsWonPlayerTwo }`
+- `MATCH_FINISHED`: `{ winnerSeat, setsWonPlayerOne, setsWonPlayerTwo }`
 - `MATCH_ABANDONED`: abandono voluntario del jugador; cierra solo el match actual —
-  `{ winnerSeat, abandonerSeat, gamesWonPlayerOne, gamesWonPlayerTwo }`
+  `{ winnerSeat, abandonerSeat, setsWonPlayerOne, setsWonPlayerTwo }`
 - `MATCH_CANCELLED`: el creador salió antes de que la partida comenzara (via `/leave`), o la partida
   fue cancelada por timeout — `{}`
 - `MATCH_PLAYER_LEFT`: el segundo jugador salió antes de que la partida comenzara; vuelve a
   `WAITING_FOR_PLAYERS` — `{ leaverSeat }` (siempre `PLAYER_TWO`)
 - `FOLDED`: `{ seat }`
 - `MATCH_FORFEITED`: forfeit administrativo por AFK/timeout; puede disparar forfeit de competición —
-  `{ winnerSeat, loserSeat, gamesWonPlayerOne, gamesWonPlayerTwo }`
+  `{ winnerSeat, loserSeat, setsWonPlayerOne, setsWonPlayerTwo }`
 - `ACTION_DEADLINE_SET`: `{ seat, actionDeadline, turnDurationMillis }` — `seat` = asiento que debe
   actuar (`PLAYER_ONE` | `PLAYER_TWO`); `actionDeadline` en `epochMillis` absoluto;
   `turnDurationMillis` = plazo total del turno. Se emite cada vez que se (re)inicia el reloj porque
@@ -831,7 +831,7 @@ para `UPSERT` o en `payload.id` para `REMOVED`.
   `newMatchId` es UUID string; `newPlayerOne`/`newPlayerTwo` son username/displayName.
   Destinatarios:
   ambos jugadores (con asientos invertidos respecto al match original). El nuevo match ya está
-  `IN_PROGRESS` cuando llega este evento; inmediatamente después llegan `GAME_STARTED`,
+  `IN_PROGRESS` cuando llega este evento; inmediatamente después llegan `SET_STARTED`,
   `ROUND_STARTED`, `TURN_CHANGED`, etc. para el `newMatchId`. No hace falta llamar a `POST /start`;
   la partida arranca automáticamente
 - `REMATCH_CLOSED_BY_LEAVE`: `{ sessionId, originMatchId, actor }` — `actor` es el

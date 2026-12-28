@@ -82,10 +82,10 @@ export {
 } from './envido-result.mocks';
 
 export {
-  mockGameWonFirstGame,
-  mockGameWonTieSeries,
-  mockGameLostIntermediate,
-  mockGameWonDecisive,
-  mockGameWonSingleGame,
-  mockGameLostDecisive,
-} from './game-won.mocks';
+  mockSetWonFirstSet,
+  mockSetWonTied,
+  mockSetLostIntermediate,
+  mockSetWonDecisive,
+  mockSetWonSingleSet,
+  mockSetLostDecisive,
+} from './set-won.mocks';

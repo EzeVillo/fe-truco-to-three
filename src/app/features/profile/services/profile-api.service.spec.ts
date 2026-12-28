@@ -44,7 +44,7 @@ describe('ProfileApiService', () => {
   it('getAchievementsCatalog(): GET /achievements', () => {
     const catalog: AchievementsCatalogResponse = {
       achievements: [
-        { achievementCode: 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO' },
+        { achievementCode: 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO' },
         { achievementCode: 'FOLD_BEFORE_ANY_CARD_IS_PLAYED' },
       ],
     };

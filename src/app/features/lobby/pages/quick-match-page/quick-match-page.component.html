@@ -17,7 +17,7 @@
             }
           </h2>
           <p class="quick-match__panel-desc">
-            Serie {{ selectedFormatLabel() }}. Te llevamos a la partida apenas aparezca rival.
+            {{ selectedFormatLabel() }}. Te llevamos a la partida apenas aparezca rival.
           </p>
 
           @if (enqueuedAt()) {
@@ -49,8 +49,8 @@
           Entrá a una cola automática contra otro jugador y empezá cuando haya match.
         </p>
 
-        <app-series-format-selector
-          [format]="seriesFormat()"
+        <app-match-format-selector
+          [format]="matchFormat()"
           [disabled]="!canSearch()"
           (formatChange)="onChangeFormat($event)"
         />

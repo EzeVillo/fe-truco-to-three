@@ -15,7 +15,7 @@ import type { PublicMatchLobbyItem, PublicMatchesPage } from '../models/public-m
 interface RawPublicMatchItem {
   matchId: string;
   host: string;
-  gamesToPlay: 1 | 3 | 5;
+  setsToPlay: 1 | 3 | 5;
   totalSlots: number;
   occupiedSlots: number;
   status: PublicMatchLobbyItem['status'];
@@ -86,7 +86,7 @@ export class MatchesApiService {
             (raw): PublicMatchLobbyItem => ({
               matchId: raw.matchId,
               host: raw.host,
-              gamesToPlay: raw.gamesToPlay,
+              setsToPlay: raw.setsToPlay,
               totalSlots: raw.totalSlots,
               occupiedSlots: raw.occupiedSlots,
               status: raw.status,

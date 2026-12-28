@@ -1,13 +1,13 @@
 # Reglas del Truco a 3 puntos
 
 Esta es la variante de Truco Argentino implementada por el backend. La regla fundamental que
-la diferencia del truco tradicional es que **cada game se gana llegando exactamente a `3`
-puntos**; si un jugador se pasa de `3`, pierde ese game.
+la diferencia del truco tradicional es que **cada set se gana llegando exactamente a `3`
+puntos**; si un jugador se pasa de `3`, pierde ese set.
 
-Un `match` se resuelve al mejor de `1`, `3` o `5` games (`gamesToPlay`).
+Un `match` se resuelve al mejor de `1`, `3` o `5` sets (`setsToPlay`).
 
 > El presente documento describe únicamente las reglas del juego (mazo, mano, envido, truco,
-> scoring del game). La estructura de match, ligas, copas y revancha está descrita en el
+> scoring del set). La estructura de match, ligas, copas y revancha está descrita en el
 > `README.md` y en `docs/CONTRATOS_API.md`.
 
 ---
@@ -144,7 +144,7 @@ Al cantarse el truco, el rival puede:
 - **Quiero**: la round vale los puntos del canto vigente.
 - **No quiero**: el que cantó se lleva los puntos del nivel anterior y la round termina.
 - **Quiero y me voy al mazo**: los puntos del nivel **vigente** se otorgan al rival y la round
-  termina. Si al sumarse el jugador supera los `3` puntos del game, **pierde ese game**.
+  termina. Si al sumarse el jugador supera los `3` puntos del set, **pierde ese set**.
     - Esta opción **no está disponible si el jugador no tiene cartas en la mano**.
 
 ### 4.4 Combinación con envido
@@ -176,13 +176,13 @@ El jugador que **no es mano** puede irse al mazo en cualquier momento.
 
 ---
 
-## 6. Scoring del game
+## 6. Scoring del set
 
-- Un game se gana al **acumular exactamente `3` puntos**.
-- Si un jugador, al sumar los puntos de una round, **supera `3`**, ese game lo gana el rival
+- Un set se gana al **acumular exactamente `3` puntos**.
+- Si un jugador, al sumar los puntos de una round, **supera `3`**, ese set lo gana el rival
   (regla central de esta modalidad).
-- Tras finalizar un game se reinicia el score interno y comienza un nuevo game dentro del
-  match hasta que alguno de los jugadores alcance `gamesToWin`.
+- Tras finalizar un set se reinicia el score interno y comienza un nuevo set dentro del
+  match hasta que alguno de los jugadores alcance `setsToWin`.
 
 ### 6.1 Orden de aplicación de puntos en una round
 

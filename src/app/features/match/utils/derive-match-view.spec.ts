@@ -35,10 +35,10 @@ describe('deriveMatchView', () => {
     expect(viewTwo.opponent.score).toBe(1);
   });
 
-  it('derives seriesLabel from gamesToPlay', () => {
-    expect(deriveMatchView(mockMatchViewerPlayerOne).seriesLabel).toBe('Mejor de 3');
-    expect(deriveMatchView(mockMatchEmptyTable).seriesLabel).toBe('Mejor de 1');
-    expect(deriveMatchView(mockMatchAsymmetricHand).seriesLabel).toBe('Mejor de 5');
+  it('derives matchFormatLabel from setsToPlay', () => {
+    expect(deriveMatchView(mockMatchViewerPlayerOne).matchFormatLabel).toBe('Mejor de 3');
+    expect(deriveMatchView(mockMatchEmptyTable).matchFormatLabel).toBe('Mejor de 1');
+    expect(deriveMatchView(mockMatchAsymmetricHand).matchFormatLabel).toBe('Mejor de 5');
   });
 
   it('calculates hand counts for self and opponent', () => {
@@ -70,8 +70,8 @@ describe('deriveMatchView', () => {
     expect(viewTwo.handWinners).toEqual(['opponent']);
   });
 
-  it('handWinners es vacío sin roundGame', () => {
-    const view = deriveMatchView({ ...mockMatchEmptyTable, roundGame: null });
+  it('handWinners es vacío sin currentRound', () => {
+    const view = deriveMatchView({ ...mockMatchEmptyTable, currentRound: null });
     expect(view.handWinners).toEqual([]);
   });
 
@@ -89,14 +89,14 @@ describe('deriveMatchView', () => {
     expect(viewAsymmetric.currentTurnIsSelf).toBe(false);
   });
 
-  it('handles empty table (no roundGame data)', () => {
+  it('handles empty table (no currentRound data)', () => {
     const view = deriveMatchView(mockMatchEmptyTable);
     expect(view.self.handCount).toBe(3);
     expect(view.self.handCards).toHaveLength(3);
     expect(view.playedHandsCount).toBe(0);
   });
 
-  it('maps availableActions from roundGame', () => {
+  it('maps availableActions from currentRound', () => {
     const view = deriveMatchView(mockMatchViewerPlayerOne);
     expect(view.availableActions).toEqual([
       { type: 'PLAY_CARD' },
@@ -106,13 +106,13 @@ describe('deriveMatchView', () => {
     ]);
   });
 
-  it('maps currentTrucoCall from roundGame', () => {
+  it('maps currentTrucoCall from currentRound', () => {
     const view = deriveMatchView(mockMatchViewerPlayerOne);
     expect(view.currentTrucoCall).toBeNull();
   });
 
-  it('returns empty availableActions when roundGame is null', () => {
-    const stateWithoutRound = { ...mockMatchEmptyTable, roundGame: null };
+  it('returns empty availableActions when currentRound is null', () => {
+    const stateWithoutRound = { ...mockMatchEmptyTable, currentRound: null };
     const view = deriveMatchView(stateWithoutRound);
     expect(view.availableActions).toEqual([]);
   });
@@ -122,15 +122,15 @@ describe('deriveMatchView', () => {
       const view = deriveMatchView(mockMatchViewerPlayerOne);
       expect(view.self.revealedHandCards).toBeNull();
       expect(view.opponent.revealedHandCards).toBeNull();
-      expect(view.self.handCards).toEqual(mockMatchViewerPlayerOne.roundGame!.myCards);
+      expect(view.self.handCards).toEqual(mockMatchViewerPlayerOne.currentRound!.myCards);
       expect(view.opponent.handCards).toBeNull();
     });
 
     it('expone ambas manos reveladas y filtra las cartas ya jugadas en mesa', () => {
       const state: MatchState = {
         ...mockMatchViewerPlayerOne,
-        roundGame: {
-          ...mockMatchViewerPlayerOne.roundGame!,
+        currentRound: {
+          ...mockMatchViewerPlayerOne.currentRound!,
           // Mano "repartida" completa de cada asiento (lo que llega en HAND_DEALT).
           handPlayerOne: [
             { suit: 'ORO', number: 3 },
@@ -171,8 +171,8 @@ describe('deriveMatchView', () => {
     function withDeadline(seat: 'PLAYER_ONE' | 'PLAYER_TWO' | null) {
       return {
         ...mockMatchViewerPlayerOne,
-        roundGame: {
-          ...mockMatchViewerPlayerOne.roundGame!,
+        currentRound: {
+          ...mockMatchViewerPlayerOne.currentRound!,
           actionDeadline: seat === null ? null : 1_000_030_000,
           turnDurationMillis: seat === null ? null : 30_000,
           actionDeadlineSeat: seat,
@@ -204,8 +204,8 @@ describe('deriveMatchView', () => {
       expect(view.actionDeadline).toBeNull();
     });
 
-    it('sin reloj cuando roundGame es null', () => {
-      const view = deriveMatchView({ ...mockMatchViewerPlayerOne, roundGame: null });
+    it('sin reloj cuando currentRound es null', () => {
+      const view = deriveMatchView({ ...mockMatchViewerPlayerOne, currentRound: null });
       expect(view.deadlineIsSelf).toBeNull();
       expect(view.self.hasActiveDeadline).toBe(false);
       expect(view.opponent.hasActiveDeadline).toBe(false);

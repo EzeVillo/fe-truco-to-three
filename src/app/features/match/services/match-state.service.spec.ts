@@ -95,13 +95,13 @@ describe('MatchStateService', () => {
       viewerSeat: 'PLAYER_ONE',
       playerOneUsername: 'juancho',
       playerTwoUsername: 'martina',
-      gamesToPlay: 3,
+      setsToPlay: 3,
       scorePlayerOne: 1,
       scorePlayerTwo: 0,
-      gamesWonPlayerOne: 0,
-      gamesWonPlayerTwo: 0,
+      setsWonPlayerOne: 0,
+      setsWonPlayerTwo: 0,
       matchWinner: null,
-      roundGame: {
+      currentRound: {
         status: 'IN_PROGRESS',
         currentTurn: 'juancho',
         myCards: [
@@ -134,13 +134,13 @@ describe('MatchStateService', () => {
       viewerSeat: 'PLAYER_ONE',
       playerOneUsername: 'juancho',
       playerTwoUsername: null,
-      gamesToPlay: 3,
+      setsToPlay: 3,
       scorePlayerOne: 0,
       scorePlayerTwo: 0,
-      gamesWonPlayerOne: 0,
-      gamesWonPlayerTwo: 0,
+      setsWonPlayerOne: 0,
+      setsWonPlayerTwo: 0,
       matchWinner: null,
-      roundGame: null,
+      currentRound: null,
       stateVersion: 1,
       ...overrides,
     };
@@ -240,20 +240,20 @@ describe('MatchStateService', () => {
       expect(mockEventQueue.enqueueTransactional).toHaveBeenCalledOnce();
     });
 
-    it('GAME_STARTED completa el roster del host en una pública (autostart, sin pasar por READY)', () => {
+    it('SET_STARTED completa el roster del host en una pública (autostart, sin pasar por READY)', () => {
       service.init('test-match');
       // El host arranca esperando: rival aún null.
       const initialReq = httpMock.expectOne(`${environment.apiUrl}/matches/test-match`);
       initialReq.flush(makeWaitingSnapshot());
 
-      // La cola real aplica el GAME_STARTED vía applyTransactional: lo invocamos
+      // La cola real aplica el SET_STARTED vía applyTransactional: lo invocamos
       // directo porque el eventQueue está mockeado.
       const applyTransactional = mockEventQueue.init.mock.calls[0][0].applyTransactional as (
         e: MatchWsEvent,
       ) => void;
       applyTransactional({
         matchId: 'test-match',
-        eventType: 'GAME_STARTED',
+        eventType: 'SET_STARTED',
         timestamp: Date.now(),
         payload: {},
         stateVersion: 2,
@@ -376,14 +376,14 @@ describe('MatchStateService', () => {
         viewerSeat: 'PLAYER_ONE',
         playerOneUsername: 'juancho',
         playerTwoUsername: 'martina',
-        gamesToPlay: 3,
+        setsToPlay: 3,
         scorePlayerOne: 1,
         scorePlayerTwo: 0,
-        gamesWonPlayerOne: 0,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 0,
+        setsWonPlayerTwo: 0,
         matchWinner: null,
         spectatorCount: 4,
-        roundGame: null,
+        currentRound: null,
         stateVersion: 1,
       });
 
@@ -492,13 +492,13 @@ describe('MatchStateService', () => {
         viewerSeat: 'PLAYER_ONE',
         playerOneUsername: 'juancho',
         playerTwoUsername: 'martina',
-        gamesToPlay: 3,
+        setsToPlay: 3,
         scorePlayerOne: 0,
         scorePlayerTwo: 0,
-        gamesWonPlayerOne: 0,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 0,
+        setsWonPlayerTwo: 0,
         matchWinner: null,
-        roundGame: {
+        currentRound: {
           status: 'IN_PROGRESS',
           currentTurn: 'juancho',
           myCards: [],
@@ -516,7 +516,7 @@ describe('MatchStateService', () => {
         stateVersion: 1,
       });
 
-      const round = service.state()?.roundGame;
+      const round = service.state()?.currentRound;
       expect(round?.actionDeadline).toBe(1_000_030_000);
       expect(round?.turnDurationMillis).toBe(30_000);
       expect(round?.actionDeadlineSeat).toBe('PLAYER_ONE');
@@ -616,13 +616,13 @@ describe('MatchStateService', () => {
         viewerSeat: 'PLAYER_ONE',
         playerOneUsername: 'juancho',
         playerTwoUsername: 'martina',
-        gamesToPlay: 3,
+        setsToPlay: 3,
         scorePlayerOne: 1,
         scorePlayerTwo: 0,
-        gamesWonPlayerOne: 0,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 0,
+        setsWonPlayerTwo: 0,
         matchWinner: null,
-        roundGame: {
+        currentRound: {
           status: 'IN_PROGRESS',
           currentTurn: 'juancho',
           myCards: [
@@ -655,13 +655,13 @@ describe('MatchStateService', () => {
         viewerSeat: 'PLAYER_ONE',
         playerOneUsername: 'juancho',
         playerTwoUsername: 'martina',
-        gamesToPlay: 3,
+        setsToPlay: 3,
         scorePlayerOne: 0,
         scorePlayerTwo: 0,
-        gamesWonPlayerOne: 2,
-        gamesWonPlayerTwo: 1,
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 1,
         matchWinner: 'juancho',
-        roundGame: null,
+        currentRound: null,
         stateVersion: 10,
       });
     }

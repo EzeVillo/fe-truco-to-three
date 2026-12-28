@@ -29,9 +29,9 @@ import { ChatStore } from '../../../chat/services/chat.store';
 import { MatchesApiService } from '../../../lobby/services/matches-api.service';
 import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
 import {
-  GameWonDialogComponent,
-  type GameWonDialogData,
-} from '../../components/game-won-dialog/game-won-dialog.component';
+  SetWonDialogComponent,
+  type SetWonDialogData,
+} from '../../components/set-won-dialog/set-won-dialog.component';
 import {
   EnvidoResultDialogComponent,
   type EnvidoResultDialogData,
@@ -63,7 +63,7 @@ import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
 import type {
   MatchEndedEvent,
   MatchWsEvent,
-  GameWonPayload,
+  SetWonPayload,
   EnvidoResolvedPayload,
   PlayerReadyPayload,
 } from '../../models/match-ws-events';
@@ -124,7 +124,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
   readonly cancelledNotice = signal<string | null>(null);
 
   /** La partida aún no comenzó: se muestra la sala de espera, no el tablero. */
-  readonly isPreGame = computed(() => {
+  readonly isPreMatch = computed(() => {
     const status = this.matchView()?.status;
     return status === 'WAITING_FOR_PLAYERS' || status === 'READY';
   });
@@ -310,7 +310,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     effect(() => {
       const state = this.matchStateService.state();
       const id = this.matchId();
-      if (!state || !id || !state.roundGame || this._callHydratedMatchId === id) {
+      if (!state || !id || !state.currentRound || this._callHydratedMatchId === id) {
         return;
       }
       // Una vez que llegó el primer snapshot con ronda en curso, no re-hidratar:
@@ -328,7 +328,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       // esto, al refrescar con un envido en curso no llegó el ENVIDO_CALLED en vivo
       // y handleMatchEvent no podría inferir el respondedor cuando llegue
       // ENVIDO_RESOLVED, dejando sin mostrar la respuesta (¡Quiero!/¡No quiero!).
-      if (state.roundGame.roundStatus === 'ENVIDO_IN_PROGRESS') {
+      if (state.currentRound.roundStatus === 'ENVIDO_IN_PROGRESS') {
         this.lastEnvidoCallerSeat = pending.seat;
       }
       const isSelf = pending.seat === state.viewerSeat;
@@ -385,7 +385,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     });
 
     // Cancelación de la sala antes de empezar (rival notificado). Feature 015.
-    this._preGameClosedSub = this.matchStateService.preGameClosed$.subscribe(() => {
+    this._preMatchClosedSub = this.matchStateService.preMatchClosed$.subscribe(() => {
       this.cancelledNotice.set('La partida fue cancelada.');
     });
 
@@ -393,8 +393,8 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       this.openResultDialog(event);
     });
 
-    const gameWonSub = this.matchStateService.gameWon$.subscribe((event) => {
-      this.openGameWonDialog(event);
+    const setWonSub = this.matchStateService.setWon$.subscribe((event) => {
+      this.openSetWonDialog(event);
     });
 
     const envidoSub = this.matchStateService.envidoResolved$.subscribe((event) => {
@@ -407,7 +407,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
 
     // Store subscriptions for cleanup
     this._endedSub = endedSub;
-    this._gameWonSub = gameWonSub;
+    this._setWonSub = setWonSub;
     this._envidoSub = envidoSub;
     this._eventSub = eventSub;
 
@@ -420,9 +420,9 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     this.backgroundMusic.stop();
     this.turnTimerSound.stop();
     this._paramSub?.unsubscribe();
-    this._preGameClosedSub?.unsubscribe();
+    this._preMatchClosedSub?.unsubscribe();
     this._endedSub?.unsubscribe();
-    this._gameWonSub?.unsubscribe();
+    this._setWonSub?.unsubscribe();
     this._envidoSub?.unsubscribe();
     this._eventSub?.unsubscribe();
     this.clearAllCallDisplayTimers();
@@ -451,16 +451,16 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       this.opponentReady.set(false);
     }
 
-    if (event.eventType === 'GAME_STARTED') {
+    if (event.eventType === 'SET_STARTED') {
       this.selfReady.set(true);
       this.opponentReady.set(true);
       this.starting.set(false);
     }
 
-    // Reset call texts on round/game/match end events
+    // Reset call texts on round/set/match end events
     if (
       event.eventType === 'ROUND_STARTED' ||
-      event.eventType === 'GAME_STARTED' ||
+      event.eventType === 'SET_STARTED' ||
       event.eventType === 'MATCH_FINISHED' ||
       event.eventType === 'MATCH_ABANDONED' ||
       event.eventType === 'MATCH_FORFEITED'
@@ -614,7 +614,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     void this.router.navigate(commands as unknown[], { replaceUrl: true });
   }
 
-  /** Marca al jugador listo (§4.5). La transicion al tablero llega por GAME_STARTED. */
+  /** Marca al jugador listo (§4.5). La transicion al tablero llega por SET_STARTED. */
   onStartMatch(): void {
     if (this.starting() || this.selfReady()) {
       return;
@@ -628,7 +628,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       next: () => {
         this.selfReady.set(true);
         this.starting.set(false);
-        // El status pasa a IN_PROGRESS al llegar GAME_STARTED (reducer).
+        // El status pasa a IN_PROGRESS al llegar SET_STARTED (reducer).
       },
       error: () => {
         this.starting.set(false);
@@ -675,16 +675,16 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const data: GameWonDialogData = this.mapMatchEndedToDialogData(event, state);
+    const data: SetWonDialogData = this.mapMatchEndedToDialogData(event, state);
 
     this.playOutcomeAudio('MATCH', data.localWonMatch);
 
-    const dialogRef = this.dialog.open<GameWonDialogComponent, GameWonDialogData, void>(
-      GameWonDialogComponent,
+    const dialogRef = this.dialog.open<SetWonDialogComponent, SetWonDialogData, void>(
+      SetWonDialogComponent,
       {
         data,
-        panelClass: 't3-game-won-dialog',
-        backdropClass: 't3-game-won-backdrop',
+        panelClass: 't3-set-won-dialog',
+        backdropClass: 't3-set-won-backdrop',
         disableClose: true,
       },
     );
@@ -733,8 +733,8 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       void
     >(CampaignPointsDialogComponent, {
       data,
-      panelClass: 't3-game-won-dialog',
-      backdropClass: 't3-game-won-backdrop',
+      panelClass: 't3-set-won-dialog',
+      backdropClass: 't3-set-won-backdrop',
       disableClose: true,
     });
 
@@ -809,7 +809,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     });
   }
 
-  private openGameWonDialog(event: GameWonPayload): void {
+  private openSetWonDialog(event: SetWonPayload): void {
     const state = this.matchStateService.state();
     if (!state) {
       this.eventQueue.resumeAck();
@@ -821,28 +821,28 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
 
     const playerName = isPlayerOne ? state.playerOneUsername : (state.playerTwoUsername ?? '');
     const opponentName = isPlayerOne ? (state.playerTwoUsername ?? '') : state.playerOneUsername;
-    const playerGamesWon = isPlayerOne ? state.gamesWonPlayerOne : state.gamesWonPlayerTwo;
-    const opponentGamesWon = isPlayerOne ? state.gamesWonPlayerTwo : state.gamesWonPlayerOne;
+    const playerSetsWon = isPlayerOne ? state.setsWonPlayerOne : state.setsWonPlayerTwo;
+    const opponentSetsWon = isPlayerOne ? state.setsWonPlayerTwo : state.setsWonPlayerOne;
 
-    const data: GameWonDialogData = {
+    const data: SetWonDialogData = {
       playerName,
       opponentName,
-      playerGamesWon,
-      opponentGamesWon,
-      gamesToPlay: state.gamesToPlay,
-      gameNumber: state.gamesWonPlayerOne + state.gamesWonPlayerTwo,
+      playerSetsWon,
+      opponentSetsWon,
+      setsToPlay: state.setsToPlay,
+      setNumber: state.setsWonPlayerOne + state.setsWonPlayerTwo,
       matchFinished: false,
       localWonMatch: event.winnerSeat === viewerSeat,
     };
 
-    this.playOutcomeAudio('GAME', data.localWonMatch);
+    this.playOutcomeAudio('SET', data.localWonMatch);
 
-    const dialogRef = this.dialog.open<GameWonDialogComponent, GameWonDialogData, void>(
-      GameWonDialogComponent,
+    const dialogRef = this.dialog.open<SetWonDialogComponent, SetWonDialogData, void>(
+      SetWonDialogComponent,
       {
         data,
-        panelClass: 't3-game-won-dialog',
-        backdropClass: 't3-game-won-backdrop',
+        panelClass: 't3-set-won-dialog',
+        backdropClass: 't3-set-won-backdrop',
         disableClose: false,
       },
     );
@@ -860,12 +860,12 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     }
 
     const state = this.matchStateService.state();
-    if (!state || !state.roundGame) {
+    if (!state || !state.currentRound) {
       this.eventQueue.resumeAck();
       return;
     }
 
-    const manoUsername = state.roundGame.currentHand.mano;
+    const manoUsername = state.currentRound.currentHand.mano;
     const isManoPlayerOne = state.playerOneUsername === manoUsername;
     const pieUsername = isManoPlayerOne ? (state.playerTwoUsername ?? '') : state.playerOneUsername;
     const viewerSeat = state.viewerSeat;
@@ -904,7 +904,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
   private mapMatchEndedToDialogData(
     event: MatchEndedEvent,
     state: ReturnType<typeof this.matchStateService.state>,
-  ): GameWonDialogData {
+  ): SetWonDialogData {
     if (!state) {
       throw new Error('State is null when mapping match ended data');
     }
@@ -914,25 +914,25 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
 
     const playerName = isPlayerOne ? state.playerOneUsername : (state.playerTwoUsername ?? '');
     const opponentName = isPlayerOne ? (state.playerTwoUsername ?? '') : state.playerOneUsername;
-    const playerGamesWon = isPlayerOne ? event.gamesWonPlayerOne : event.gamesWonPlayerTwo;
-    const opponentGamesWon = isPlayerOne ? event.gamesWonPlayerTwo : event.gamesWonPlayerOne;
+    const playerSetsWon = isPlayerOne ? event.setsWonPlayerOne : event.setsWonPlayerTwo;
+    const opponentSetsWon = isPlayerOne ? event.setsWonPlayerTwo : event.setsWonPlayerOne;
 
     return {
       playerName,
       opponentName,
-      playerGamesWon,
-      opponentGamesWon,
-      gamesToPlay: state.gamesToPlay,
-      gameNumber: event.gamesWonPlayerOne + event.gamesWonPlayerTwo,
+      playerSetsWon,
+      opponentSetsWon,
+      setsToPlay: state.setsToPlay,
+      setNumber: event.setsWonPlayerOne + event.setsWonPlayerTwo,
       matchFinished: true,
       localWonMatch: event.winnerSeat === viewerSeat,
     };
   }
 
   private _paramSub?: Subscription;
-  private _preGameClosedSub?: Subscription;
+  private _preMatchClosedSub?: Subscription;
   private _endedSub?: Subscription;
-  private _gameWonSub?: Subscription;
+  private _setWonSub?: Subscription;
   private _envidoSub?: Subscription;
   private _eventSub?: Subscription;
 }

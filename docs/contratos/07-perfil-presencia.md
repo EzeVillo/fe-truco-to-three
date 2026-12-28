@@ -24,10 +24,10 @@ propio perfil o para el de otro jugador.
 {
   "achievements": [
     {
-      "achievementCode": "WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO",
+      "achievementCode": "WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO",
       "unlockedAt": 1772768158123,
       "matchId": "550e8400-e29b-41d4-a716-446655440001",
-      "gameNumber": 1
+      "setNumber": 1
     }
   ],
   "stats": {
@@ -62,16 +62,16 @@ La siguiente tabla lista todos los `achievementCode` que pueden desbloquearse:
 
 | achievementCode                                                   | Descripción                                                                                                                                                                                        |
 |-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `WIN_GAME_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2`            | Ganar un game siendo pie (segundo jugador) cuando el jugador mano se pasa de 3 con los puntos en el game, con ambos jugadores en 0 tantos de envido (todas figuras) y score 2-2 en el game         |
-| `WIN_GAME_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2`             | Ganar un game siendo mano mediante falta envido con empate en 33-33 tantos (el empate se resuelve a favor del mano), con score 2-2 en el game                                                      |
-| `WIN_GAME_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO`              | Ganar un game porque el oponente responde "quiero y me voy al mazo" y se pasa de 3 puntos                                                                                                          |
+| `WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2`            | Ganar un set siendo pie (segundo jugador) cuando el jugador mano se pasa de 3 con los puntos en el set, con ambos jugadores en 0 tantos de envido (todas figuras) y score 2-2 en el set         |
+| `WIN_SET_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2`             | Ganar un set siendo mano mediante falta envido con empate en 33-33 tantos (el empate se resuelve a favor del mano), con score 2-2 en el set                                                      |
+| `WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO`              | Ganar un set porque el oponente responde "quiero y me voy al mazo" y se pasa de 3 puntos                                                                                                          |
 | `WIN_HAND_UNCONTESTED_WITH_ANCHO_DE_ESPADA`                       | Ganar una mano por cierre automático al jugar el 1 de espada (ancho de espada), sin que el rival haya jugado carta en esa mano                                                                     |
 | `FOLD_BEFORE_ANY_CARD_IS_PLAYED`                                  | Irse al mazo en un round antes de que ninguno de los dos jugadores haya jugado ninguna carta                                                                                                       |
-| `WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO`                        | Ganar un game 3-0 (rival queda con 0 puntos) desde score 0-0 mediante retruco aceptado                                                                                                             |
-| `WIN_GAME_THREE_ZERO_VIA_REAL_OR_FALTA_ENVIDO`                    | Ganar un game 3-0 (rival queda con 0 puntos) desde score 0-0 mediante un único canto de real envido o falta envido                                                                                 |
-| `WIN_GAME_FROM_2_2_WITHOUT_CALLS_IN_ROUND`                        | Ganar un game desde score 2-2 en un round donde no se cantó ni envido ni truco                                                                                                                     |
-| `WIN_GAME_BUST_OPPONENT_VIA_VALE_CUATRO_LOSS_AT_0_0`              | Ganar un game porque el oponente pierde el round con vale cuatro aceptado (recibe 4 puntos, se pasa de 3), con score 0-0 en el game                                                                |
-| `WIN_GAME_BUST_RIVAL_VIA_FOLD_AFTER_ACCEPTED_TRUCO_WITH_NO_CARDS` | Ganar un game haciendo que el rival se pase de 3: cantaste truco cuando el rival no tenía cartas, el rival aceptó, y vos te fuiste al mazo dándole los puntos del truco, causando que se pase de 3 |
+| `WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO`                        | Ganar un set 3-0 (rival queda con 0 puntos) desde score 0-0 mediante retruco aceptado                                                                                                             |
+| `WIN_SET_THREE_ZERO_VIA_REAL_OR_FALTA_ENVIDO`                    | Ganar un set 3-0 (rival queda con 0 puntos) desde score 0-0 mediante un único canto de real envido o falta envido                                                                                 |
+| `WIN_SET_FROM_2_2_WITHOUT_CALLS_IN_ROUND`                        | Ganar un set desde score 2-2 en un round donde no se cantó ni envido ni truco                                                                                                                     |
+| `WIN_SET_BUST_OPPONENT_VIA_VALE_CUATRO_LOSS_AT_0_0`              | Ganar un set porque el oponente pierde el round con vale cuatro aceptado (recibe 4 puntos, se pasa de 3), con score 0-0 en el set                                                                |
+| `WIN_SET_BUST_RIVAL_VIA_FOLD_AFTER_ACCEPTED_TRUCO_WITH_NO_CARDS` | Ganar un set haciendo que el rival se pase de 3: cantaste truco cuando el rival no tenía cartas, el rival aceptó, y vos te fuiste al mazo dándole los puntos del truco, causando que se pase de 3 |
 | `REACH_CAMPAIGN_TOP_ONE`                                          | Alcanzar el puesto `#1` del ranking del modo campaña                                                                                                                                               |
 | `DEFEAT_ALL_CAMPAIGN_RIVALS`                                      | Ganarle al menos una vez a cada uno de los `100` bots del modo campaña (requiere llegar al `#1` y volver por los rivales salteados al subir)                                                       |
 | `UNLOCK_ALL_CAMPAIGN_BOTS_IN_CASUAL`                              | Desbloquear los `100` bots de campaña para el modo casual, es decir tener historial neto `>= 3` a favor (`wins - losses`) contra cada uno de ellos                                                 |
@@ -97,13 +97,13 @@ por `achievementCode`.
 {
   "achievements": [
     {
-      "achievementCode": "WIN_GAME_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2"
+      "achievementCode": "WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2"
     },
     {
-      "achievementCode": "WIN_GAME_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2"
+      "achievementCode": "WIN_SET_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2"
     },
     {
-      "achievementCode": "WIN_GAME_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO"
+      "achievementCode": "WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO"
     },
     {
       "achievementCode": "WIN_HAND_UNCONTESTED_WITH_ANCHO_DE_ESPADA"
@@ -112,19 +112,19 @@ por `achievementCode`.
       "achievementCode": "FOLD_BEFORE_ANY_CARD_IS_PLAYED"
     },
     {
-      "achievementCode": "WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO"
+      "achievementCode": "WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO"
     },
     {
-      "achievementCode": "WIN_GAME_THREE_ZERO_VIA_REAL_OR_FALTA_ENVIDO"
+      "achievementCode": "WIN_SET_THREE_ZERO_VIA_REAL_OR_FALTA_ENVIDO"
     },
     {
-      "achievementCode": "WIN_GAME_FROM_2_2_WITHOUT_CALLS_IN_ROUND"
+      "achievementCode": "WIN_SET_FROM_2_2_WITHOUT_CALLS_IN_ROUND"
     },
     {
-      "achievementCode": "WIN_GAME_BUST_OPPONENT_VIA_VALE_CUATRO_LOSS_AT_0_0"
+      "achievementCode": "WIN_SET_BUST_OPPONENT_VIA_VALE_CUATRO_LOSS_AT_0_0"
     },
     {
-      "achievementCode": "WIN_GAME_BUST_RIVAL_VIA_FOLD_AFTER_ACCEPTED_TRUCO_WITH_NO_CARDS"
+      "achievementCode": "WIN_SET_BUST_RIVAL_VIA_FOLD_AFTER_ACCEPTED_TRUCO_WITH_NO_CARDS"
     }
   ]
 }
@@ -166,8 +166,8 @@ Devuelve como máximo **5** partidas, **más reciente primero**.
       "opponentIsBot": false,
       "outcome": "WON",
       "endReason": "FINISHED",
-      "ownGamesWon": 3,
-      "opponentGamesWon": 1,
+      "ownSetsWon": 3,
+      "opponentSetsWon": 1,
       "endedAt": 1772768158123
     },
     {
@@ -176,8 +176,8 @@ Devuelve como máximo **5** partidas, **más reciente primero**.
       "opponentIsBot": true,
       "outcome": "LOST",
       "endReason": "ABANDONED",
-      "ownGamesWon": 1,
-      "opponentGamesWon": 3,
+      "ownSetsWon": 1,
+      "opponentSetsWon": 3,
       "endedAt": 1772768000000
     }
   ]
@@ -192,8 +192,8 @@ Devuelve como máximo **5** partidas, **más reciente primero**.
 | `entries[].opponentIsBot`    | boolean | `true` si el rival fue un bot                                             |
 | `entries[].outcome`          | string  | Resultado para el jugador: `WON` o `LOST`                                 |
 | `entries[].endReason`        | string  | Cómo terminó: `FINISHED`, `ABANDONED` o `FORFEITED`                       |
-| `entries[].ownGamesWon`      | int     | Juegos ganados por el jugador                                             |
-| `entries[].opponentGamesWon` | int     | Juegos ganados por el rival                                               |
+| `entries[].ownSetsWon`      | int     | Juegos ganados por el jugador                                             |
+| `entries[].opponentSetsWon` | int     | Juegos ganados por el rival                                               |
 | `entries[].endedAt`          | long    | Fecha de fin (epoch millis)                                               |
 
 **Notas:**
@@ -385,9 +385,9 @@ Reglas de negocio:
   invitado (`guest`) se rechaza con `401`.
 - Solo puede desafiarse al bot **inmediatamente superior** en el ranking. Alcanzado el `#1`, se
   desbloquea desafiar a **cualquier** bot.
-- Todos los enfrentamientos son al **mejor de 5** games. Las partidas de campaña **no** ofrecen
+- Todos los enfrentamientos son al **mejor de 5** sets. Las partidas de campaña **no** ofrecen
   revancha.
-- Puntos por victoria: `100 x (games_ganador - games_perdedor)` → 3-0 = `300`, 3-1 = `200`,
+- Puntos por victoria: `100 x (sets_ganador - sets_perdedor)` → 3-0 = `300`, 3-1 = `200`,
   3-2 = `100`. La **derrota no descuenta** puntos y los puntos nunca son negativos.
 - La posición se deriva de los puntos: para superar a un bot hay que tener **estrictamente más**
   puntos que él (empatar no alcanza).
@@ -530,16 +530,16 @@ Envelope:
   "eventType": "ACHIEVEMENT_UNLOCKED",
   "timestamp": 1772768158123,
   "payload": {
-    "achievementCode": "WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO",
+    "achievementCode": "WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO",
     "unlockedAt": 1772768158123,
     "matchId": "8b9c5936-9a1f-45ec-a587-24306689f6f7",
-    "gameNumber": 1
+    "setNumber": 1
   }
 }
 ```
 
 - `ACHIEVEMENT_UNLOCKED` - logro desbloqueado para el usuario autenticado.
-  Payload: `{ achievementCode, unlockedAt, matchId, gameNumber }`
+  Payload: `{ achievementCode, unlockedAt, matchId, setNumber }`
 
 Reglas:
 

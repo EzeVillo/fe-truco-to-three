@@ -1,0 +1,8 @@
+<div class="mock-set-won-switcher">
+  <span class="mock-set-won-switcher__label">Probar modal set ganado:</span>
+  @for (opt of options; track opt.key) {
+    <button type="button" class="mock-set-won-switcher__btn" (click)="select(opt.key)">
+      {{ opt.label }}
+    </button>
+  }
+</div>

@@ -1,16 +1,16 @@
 /**
  * Contract test - POST/DELETE /api/matches/quick (§9.3)
  *
- * `gamesToPlay` representa partidas totales de la serie:
+ * `setsToPlay` representa partidas totales de la partida:
  * BEST_OF_1 -> 1, BEST_OF_3 -> 3, BEST_OF_5 -> 5.
  */
 import { describe, it, expect } from 'vitest';
 import { readContrato } from './_docs';
 import type { QuickMatchRequest, QuickMatchResponse } from '../../app/core/models/match.models';
-import { seriesFormatToGamesToPlay } from '../../app/core/models/match.models';
+import { matchFormatToSetsToPlay } from '../../app/core/models/match.models';
 
 const _reqKeysCheck = {
-  gamesToPlay: 1 as 1 | 3 | 5,
+  setsToPlay: 1 as 1 | 3 | 5,
 } satisfies Record<keyof QuickMatchRequest, QuickMatchRequest[keyof QuickMatchRequest]>;
 
 const _resKeysCheck = {
@@ -30,9 +30,9 @@ function quickMatchSection(): string {
 }
 
 describe('Contract: Quick Match §9.3', () => {
-  it('QuickMatchRequest contiene exactamente {gamesToPlay}', () => {
-    const req: QuickMatchRequest = { gamesToPlay: 3 };
-    expect(Object.keys(req).sort()).toEqual(['gamesToPlay']);
+  it('QuickMatchRequest contiene exactamente {setsToPlay}', () => {
+    const req: QuickMatchRequest = { setsToPlay: 3 };
+    expect(Object.keys(req).sort()).toEqual(['setsToPlay']);
   });
 
   it('QuickMatchResponse contiene exactamente {enqueuedAt, matchId, status}', () => {
@@ -44,10 +44,10 @@ describe('Contract: Quick Match §9.3', () => {
     expect(Object.keys(res).sort()).toEqual(['enqueuedAt', 'matchId', 'status']);
   });
 
-  it('gamesToPlay usa partidas totales de serie {1, 3, 5}', () => {
-    expect(seriesFormatToGamesToPlay('BEST_OF_1')).toBe(1);
-    expect(seriesFormatToGamesToPlay('BEST_OF_3')).toBe(3);
-    expect(seriesFormatToGamesToPlay('BEST_OF_5')).toBe(5);
+  it('setsToPlay usa el total de sets de la partida {1, 3, 5}', () => {
+    expect(matchFormatToSetsToPlay('BEST_OF_1')).toBe(1);
+    expect(matchFormatToSetsToPlay('BEST_OF_3')).toBe(3);
+    expect(matchFormatToSetsToPlay('BEST_OF_5')).toBe(5);
   });
 
   it('docs/CONTRATOS_API.md §9.3 documenta entrada, cancelacion y estados', () => {
@@ -55,11 +55,11 @@ describe('Contract: Quick Match §9.3', () => {
 
     expect(section).toContain('POST /api/matches/quick');
     expect(section).toContain('DELETE /api/matches/quick');
-    expect(section).toContain('"gamesToPlay": 3');
+    expect(section).toContain('"setsToPlay": 3');
     expect(section).toContain('"status": "SEARCHING"');
     expect(section).toContain('"status": "MATCHED"');
     expect(section).toContain('"matchId": null');
     expect(section).toContain('/user/queue/match');
-    expect(section).toContain('GAME_STARTED');
+    expect(section).toContain('SET_STARTED');
   });
 });

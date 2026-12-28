@@ -1,4 +1,4 @@
-.game-won {
+.set-won {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -27,7 +27,7 @@
     }
   }
 
-  &__series {
+  &__sets {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -35,7 +35,7 @@
     margin-top: var(--t3-gap-sm);
   }
 
-  &__series-label {
+  &__sets-label {
     font-size: 0.8rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -71,7 +71,7 @@
     white-space: nowrap;
   }
 
-  &__player-games {
+  &__player-sets {
     font-size: 1.6rem;
     font-weight: 700;
     color: var(--t3-text);

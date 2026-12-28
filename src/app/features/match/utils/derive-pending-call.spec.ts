@@ -6,8 +6,8 @@ import type { MatchState, RoundState } from '../../../core/models/match.models';
 function withRound(overrides: Partial<RoundState>): MatchState {
   return {
     ...mockMatchViewerPlayerOne,
-    roundGame: {
-      ...mockMatchViewerPlayerOne.roundGame!,
+    currentRound: {
+      ...mockMatchViewerPlayerOne.currentRound!,
       ...overrides,
     },
   };
@@ -15,7 +15,7 @@ function withRound(overrides: Partial<RoundState>): MatchState {
 
 describe('derivePendingCall', () => {
   it('devuelve null cuando no hay ronda en curso', () => {
-    const state: MatchState = { ...mockMatchViewerPlayerOne, roundGame: null };
+    const state: MatchState = { ...mockMatchViewerPlayerOne, currentRound: null };
     expect(derivePendingCall(state)).toBeNull();
   });
 

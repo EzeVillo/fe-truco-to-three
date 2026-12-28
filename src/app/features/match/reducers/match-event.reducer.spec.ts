@@ -10,13 +10,13 @@ function makeState(overrides: Partial<MatchState> = {}): MatchState {
     viewerSeat: 'PLAYER_ONE',
     playerOneUsername: 'juancho',
     playerTwoUsername: 'martina',
-    gamesToPlay: 3,
+    setsToPlay: 3,
     scorePlayerOne: 0,
     scorePlayerTwo: 0,
-    gamesWonPlayerOne: 0,
-    gamesWonPlayerTwo: 0,
+    setsWonPlayerOne: 0,
+    setsWonPlayerTwo: 0,
     matchWinner: null,
-    roundGame: {
+    currentRound: {
       status: 'IN_PROGRESS',
       currentTurn: 'juancho',
       myCards: [
@@ -67,8 +67,8 @@ describe('applyMatchEvent', () => {
         card: { suit: 'ESPADA', number: 1 },
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.currentHand.cardPlayerOne).toEqual({ suit: 'ESPADA', number: 1 });
-      expect(next.roundGame?.currentHand.cardPlayerTwo).toBeNull();
+      expect(next.currentRound?.currentHand.cardPlayerOne).toEqual({ suit: 'ESPADA', number: 1 });
+      expect(next.currentRound?.currentHand.cardPlayerTwo).toBeNull();
     });
 
     it('updates cardPlayerTwo when seat is PLAYER_TWO', () => {
@@ -78,7 +78,7 @@ describe('applyMatchEvent', () => {
         card: { suit: 'COPA', number: 5 },
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.currentHand.cardPlayerTwo).toEqual({ suit: 'COPA', number: 5 });
+      expect(next.currentRound?.currentHand.cardPlayerTwo).toEqual({ suit: 'COPA', number: 5 });
     });
 
     it('is idempotent', () => {
@@ -89,7 +89,7 @@ describe('applyMatchEvent', () => {
       });
       const next1 = applyMatchEvent(state, event);
       const next2 = applyMatchEvent(next1, event);
-      expect(next2.roundGame?.currentHand.cardPlayerOne).toEqual({ suit: 'ESPADA', number: 1 });
+      expect(next2.currentRound?.currentHand.cardPlayerOne).toEqual({ suit: 'ESPADA', number: 1 });
     });
   });
 
@@ -98,14 +98,14 @@ describe('applyMatchEvent', () => {
       const state = makeState({ viewerSeat: 'PLAYER_TWO' });
       const event = makeEvent('TURN_CHANGED', { seat: 'PLAYER_ONE' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.currentTurn).toBe('juancho');
+      expect(next.currentRound?.currentTurn).toBe('juancho');
     });
 
     it('resolves PLAYER_TWO correctly', () => {
       const state = makeState();
       const event = makeEvent('TURN_CHANGED', { seat: 'PLAYER_TWO' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.currentTurn).toBe('martina');
+      expect(next.currentRound?.currentTurn).toBe('martina');
     });
   });
 
@@ -114,15 +114,15 @@ describe('applyMatchEvent', () => {
       const state = makeState();
       const event = makeEvent('TRUCO_CALLED', { callerSeat: 'PLAYER_ONE', call: 'TRUCO' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.currentTrucoCall).toBe('TRUCO');
-      expect(next.roundGame?.roundStatus).toBe('TRUCO_IN_PROGRESS');
+      expect(next.currentRound?.currentTrucoCall).toBe('TRUCO');
+      expect(next.currentRound?.roundStatus).toBe('TRUCO_IN_PROGRESS');
     });
   });
 
   describe('TRUCO_RESPONDED', () => {
     it('sets roundStatus to PLAYING', () => {
       const state = makeState({
-        roundGame: { ...makeState().roundGame!, roundStatus: 'TRUCO_IN_PROGRESS' },
+        currentRound: { ...makeState().currentRound!, roundStatus: 'TRUCO_IN_PROGRESS' },
       });
       const event = makeEvent('TRUCO_RESPONDED', {
         responderSeat: 'PLAYER_TWO',
@@ -130,7 +130,7 @@ describe('applyMatchEvent', () => {
         call: 'TRUCO',
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.roundStatus).toBe('PLAYING');
+      expect(next.currentRound?.roundStatus).toBe('PLAYING');
     });
   });
 
@@ -139,18 +139,18 @@ describe('applyMatchEvent', () => {
       const state = makeState();
       const event = makeEvent('ENVIDO_CALLED', { callerSeat: 'PLAYER_ONE', call: 'ENVIDO' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.roundStatus).toBe('ENVIDO_IN_PROGRESS');
+      expect(next.currentRound?.roundStatus).toBe('ENVIDO_IN_PROGRESS');
     });
   });
 
   describe('ENVIDO_RESOLVED', () => {
     it('sets roundStatus to PLAYING', () => {
       const state = makeState({
-        roundGame: { ...makeState().roundGame!, roundStatus: 'ENVIDO_IN_PROGRESS' },
+        currentRound: { ...makeState().currentRound!, roundStatus: 'ENVIDO_IN_PROGRESS' },
       });
       const event = makeEvent('ENVIDO_RESOLVED', { response: 'QUIERO', winnerSeat: 'PLAYER_ONE' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.roundStatus).toBe('PLAYING');
+      expect(next.currentRound?.roundStatus).toBe('PLAYING');
     });
   });
 
@@ -164,21 +164,21 @@ describe('applyMatchEvent', () => {
     });
   });
 
-  describe('GAME_SCORE_CHANGED', () => {
-    it('updates games won', () => {
+  describe('SET_SCORE_CHANGED', () => {
+    it('updates sets won', () => {
       const state = makeState();
-      const event = makeEvent('GAME_SCORE_CHANGED', { gamesWonPlayerOne: 1, gamesWonPlayerTwo: 0 });
+      const event = makeEvent('SET_SCORE_CHANGED', { setsWonPlayerOne: 1, setsWonPlayerTwo: 0 });
       const next = applyMatchEvent(state, event);
-      expect(next.gamesWonPlayerOne).toBe(1);
-      expect(next.gamesWonPlayerTwo).toBe(0);
+      expect(next.setsWonPlayerOne).toBe(1);
+      expect(next.setsWonPlayerTwo).toBe(0);
     });
   });
 
   describe('ROUND_STARTED', () => {
     it('resets round state', () => {
       const state = makeState({
-        roundGame: {
-          ...makeState().roundGame!,
+        currentRound: {
+          ...makeState().currentRound!,
           playedHands: [
             {
               cardPlayerOne: { suit: 'ESPADA', number: 1 },
@@ -192,12 +192,12 @@ describe('applyMatchEvent', () => {
       });
       const event = makeEvent('ROUND_STARTED', { roundNumber: 2, manoSeat: 'PLAYER_TWO' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.playedHands).toEqual([]);
-      expect(next.roundGame?.currentTrucoCall).toBeNull();
-      expect(next.roundGame?.winner).toBeNull();
-      expect(next.roundGame?.roundStatus).toBe('PLAYING');
-      expect(next.roundGame?.currentHand.mano).toBe('martina');
-      expect(next.roundGame?.currentTurn).toBe('martina');
+      expect(next.currentRound?.playedHands).toEqual([]);
+      expect(next.currentRound?.currentTrucoCall).toBeNull();
+      expect(next.currentRound?.winner).toBeNull();
+      expect(next.currentRound?.roundStatus).toBe('PLAYING');
+      expect(next.currentRound?.currentHand.mano).toBe('martina');
+      expect(next.currentRound?.currentTurn).toBe('martina');
     });
   });
 
@@ -206,24 +206,24 @@ describe('applyMatchEvent', () => {
       const state = makeState();
       const event = makeEvent('ROUND_ENDED', { winnerSeat: 'PLAYER_ONE' });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.winner).toBe('juancho');
-      expect(next.roundGame?.status).toBe('FINISHED');
+      expect(next.currentRound?.winner).toBe('juancho');
+      expect(next.currentRound?.status).toBe('FINISHED');
     });
   });
 
-  describe('GAME_STARTED', () => {
-    it('resets scores and roundGame', () => {
+  describe('SET_STARTED', () => {
+    it('resets scores and currentRound', () => {
       const state = makeState({ scorePlayerOne: 2, scorePlayerTwo: 1 });
-      const event = makeEvent('GAME_STARTED', { gameNumber: 2 });
+      const event = makeEvent('SET_STARTED', { setNumber: 2 });
       const next = applyMatchEvent(state, event);
       expect(next.scorePlayerOne).toBe(0);
       expect(next.scorePlayerTwo).toBe(0);
-      expect(next.roundGame).toBeNull();
+      expect(next.currentRound).toBeNull();
     });
 
     it('transitions status to IN_PROGRESS (feature 015 D6: sala de espera → tablero)', () => {
       const state = makeState({ status: 'READY' });
-      const event = makeEvent('GAME_STARTED', { gameNumber: 1 });
+      const event = makeEvent('SET_STARTED', { setNumber: 1 });
       const next = applyMatchEvent(state, event);
       expect(next.status).toBe('IN_PROGRESS');
     });
@@ -268,10 +268,10 @@ describe('applyMatchEvent', () => {
         winnerSeat: 'PLAYER_ONE',
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.playedHands).toHaveLength(1);
-      expect(next.roundGame?.playedHands[0].winner).toBe('juancho');
-      expect(next.roundGame?.currentHand.cardPlayerOne).toBeNull();
-      expect(next.roundGame?.currentHand.cardPlayerTwo).toBeNull();
+      expect(next.currentRound?.playedHands).toHaveLength(1);
+      expect(next.currentRound?.playedHands[0].winner).toBe('juancho');
+      expect(next.currentRound?.currentHand.cardPlayerOne).toBeNull();
+      expect(next.currentRound?.currentHand.cardPlayerTwo).toBeNull();
     });
   });
 
@@ -283,7 +283,7 @@ describe('applyMatchEvent', () => {
         cards: [{ suit: 'ESPADA', number: 1 }],
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.myCards).toEqual([{ suit: 'ESPADA', number: 1 }]);
+      expect(next.currentRound?.myCards).toEqual([{ suit: 'ESPADA', number: 1 }]);
     });
 
     it('ignores when seat does not match viewerSeat', () => {
@@ -293,7 +293,7 @@ describe('applyMatchEvent', () => {
         cards: [{ suit: 'COPA', number: 5 }],
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.myCards).toEqual(state.roundGame!.myCards);
+      expect(next.currentRound?.myCards).toEqual(state.currentRound!.myCards);
     });
 
     it('variante bot-vs-bot: setea ambas manos sin tocar myCards', () => {
@@ -306,39 +306,39 @@ describe('applyMatchEvent', () => {
         player_two: [{ suit: 'COPA', number: 5 }],
       });
       const next = applyMatchEvent(state, event);
-      expect(next.roundGame?.handPlayerOne).toEqual([
+      expect(next.currentRound?.handPlayerOne).toEqual([
         { suit: 'ESPADA', number: 1 },
         { suit: 'BASTO', number: 7 },
       ]);
-      expect(next.roundGame?.handPlayerTwo).toEqual([{ suit: 'COPA', number: 5 }]);
-      expect(next.roundGame?.myCards).toEqual(state.roundGame!.myCards);
+      expect(next.currentRound?.handPlayerTwo).toEqual([{ suit: 'COPA', number: 5 }]);
+      expect(next.currentRound?.myCards).toEqual(state.currentRound!.myCards);
     });
   });
 
   describe('MATCH_FINISHED', () => {
-    it('sets status, matchWinner and gamesWon', () => {
+    it('sets status, matchWinner and setsWon', () => {
       const state = makeState();
       const event = makeEvent('MATCH_FINISHED', {
         winnerSeat: 'PLAYER_ONE',
-        gamesWonPlayerOne: 2,
-        gamesWonPlayerTwo: 1,
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 1,
       });
       const next = applyMatchEvent(state, event);
       expect(next.status).toBe('FINISHED');
       expect(next.matchWinner).toBe('juancho');
-      expect(next.gamesWonPlayerOne).toBe(2);
-      expect(next.gamesWonPlayerTwo).toBe(1);
+      expect(next.setsWonPlayerOne).toBe(2);
+      expect(next.setsWonPlayerTwo).toBe(1);
     });
   });
 
   describe('MATCH_ABANDONED', () => {
-    it('sets status, matchWinner and gamesWon', () => {
+    it('sets status, matchWinner and setsWon', () => {
       const state = makeState();
       const event = makeEvent('MATCH_ABANDONED', {
         winnerSeat: 'PLAYER_ONE',
         abandonerSeat: 'PLAYER_TWO',
-        gamesWonPlayerOne: 1,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 1,
+        setsWonPlayerTwo: 0,
       });
       const next = applyMatchEvent(state, event);
       expect(next.status).toBe('FINISHED');
@@ -347,13 +347,13 @@ describe('applyMatchEvent', () => {
   });
 
   describe('MATCH_FORFEITED', () => {
-    it('sets status, matchWinner and gamesWon', () => {
+    it('sets status, matchWinner and setsWon', () => {
       const state = makeState();
       const event = makeEvent('MATCH_FORFEITED', {
         winnerSeat: 'PLAYER_ONE',
         loserSeat: 'PLAYER_TWO',
-        gamesWonPlayerOne: 1,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 1,
+        setsWonPlayerTwo: 0,
       });
       const next = applyMatchEvent(state, event);
       expect(next.status).toBe('FINISHED');
@@ -389,7 +389,7 @@ describe('applyMatchDerivedEvent', () => {
         payload: { seat: 'PLAYER_ONE', availableActions: [{ type: 'PLAY_CARD' }] },
       };
       const next = applyMatchDerivedEvent(state, event);
-      expect(next.roundGame?.availableActions).toEqual([{ type: 'PLAY_CARD' }]);
+      expect(next.currentRound?.availableActions).toEqual([{ type: 'PLAY_CARD' }]);
     });
 
     it('ignores when seat does not match viewerSeat', () => {
@@ -401,7 +401,7 @@ describe('applyMatchDerivedEvent', () => {
         payload: { seat: 'PLAYER_TWO', availableActions: [{ type: 'FOLD' }] },
       };
       const next = applyMatchDerivedEvent(state, event);
-      expect(next.roundGame?.availableActions).toEqual(state.roundGame!.availableActions);
+      expect(next.currentRound?.availableActions).toEqual(state.currentRound!.availableActions);
     });
   });
 
@@ -415,12 +415,12 @@ describe('applyMatchDerivedEvent', () => {
         payload: { seat: 'PLAYER_ONE', cards: [{ suit: 'ESPADA', number: 1 }] },
       };
       const next = applyMatchDerivedEvent(state, event);
-      expect(next.roundGame?.myCards).toEqual([{ suit: 'ESPADA', number: 1 }]);
+      expect(next.currentRound?.myCards).toEqual([{ suit: 'ESPADA', number: 1 }]);
     });
   });
 
   describe('ACTION_DEADLINE_SET', () => {
-    it('setea los tres campos del plazo juntos sobre roundGame', () => {
+    it('setea los tres campos del plazo juntos sobre currentRound', () => {
       const state = makeState();
       const event: MatchDerivedEvent = {
         matchId: 'test',
@@ -429,15 +429,15 @@ describe('applyMatchDerivedEvent', () => {
         payload: { seat: 'PLAYER_TWO', actionDeadline: 1_000_030_000, turnDurationMillis: 30_000 },
       };
       const next = applyMatchDerivedEvent(state, event);
-      expect(next.roundGame?.actionDeadline).toBe(1_000_030_000);
-      expect(next.roundGame?.turnDurationMillis).toBe(30_000);
-      expect(next.roundGame?.actionDeadlineSeat).toBe('PLAYER_TWO');
+      expect(next.currentRound?.actionDeadline).toBe(1_000_030_000);
+      expect(next.currentRound?.turnDurationMillis).toBe(30_000);
+      expect(next.currentRound?.actionDeadlineSeat).toBe('PLAYER_TWO');
     });
 
     it('reemplaza un plazo previo (reinicio del reloj)', () => {
       const state = makeState({
-        roundGame: {
-          ...makeState().roundGame!,
+        currentRound: {
+          ...makeState().currentRound!,
           actionDeadline: 1,
           turnDurationMillis: 2,
           actionDeadlineSeat: 'PLAYER_ONE',
@@ -450,27 +450,27 @@ describe('applyMatchDerivedEvent', () => {
         payload: { seat: 'PLAYER_TWO', actionDeadline: 999, turnDurationMillis: 30_000 },
       };
       const next = applyMatchDerivedEvent(state, event);
-      expect(next.roundGame?.actionDeadline).toBe(999);
-      expect(next.roundGame?.actionDeadlineSeat).toBe('PLAYER_TWO');
+      expect(next.currentRound?.actionDeadline).toBe(999);
+      expect(next.currentRound?.actionDeadlineSeat).toBe('PLAYER_TWO');
     });
 
-    it('no-op si roundGame es null', () => {
-      const state = makeState({ roundGame: null });
+    it('no-op si currentRound es null', () => {
+      const state = makeState({ currentRound: null });
       const event: MatchDerivedEvent = {
         matchId: 'test',
         eventType: 'ACTION_DEADLINE_SET',
         timestamp: 1,
         payload: { seat: 'PLAYER_ONE', actionDeadline: 1, turnDurationMillis: 2 },
       };
-      expect(applyMatchDerivedEvent(state, event).roundGame).toBeNull();
+      expect(applyMatchDerivedEvent(state, event).currentRound).toBeNull();
     });
   });
 
   describe('ACTION_DEADLINE_CLEARED', () => {
     it('limpia los tres campos del plazo', () => {
       const state = makeState({
-        roundGame: {
-          ...makeState().roundGame!,
+        currentRound: {
+          ...makeState().currentRound!,
           actionDeadline: 1,
           turnDurationMillis: 2,
           actionDeadlineSeat: 'PLAYER_ONE',
@@ -483,9 +483,9 @@ describe('applyMatchDerivedEvent', () => {
         payload: {},
       };
       const next = applyMatchDerivedEvent(state, event);
-      expect(next.roundGame?.actionDeadline).toBeNull();
-      expect(next.roundGame?.turnDurationMillis).toBeNull();
-      expect(next.roundGame?.actionDeadlineSeat).toBeNull();
+      expect(next.currentRound?.actionDeadline).toBeNull();
+      expect(next.currentRound?.turnDurationMillis).toBeNull();
+      expect(next.currentRound?.actionDeadlineSeat).toBeNull();
     });
   });
 });

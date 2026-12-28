@@ -35,7 +35,7 @@ Los botones de llamada a la acción (CTA) que exponen título y descripción deb
 
 - **Idioma del producto**: español (copy de UI, artefactos de Spec Kit, mensajes de error del front).
 - **Copy de errores**: nunca mostrar `ApiError.message` del backend; usar el catálogo de copy del front mapeado por scope + HTTP status (`getErrorCopy()`).
-- **Reglas del juego**: una partida se gana llegando exactamente a 3 puntos (pasarse pierde). Las series son mejor de 1, 3 o 5 partidas. No modificar estos valores sin aprobación del producto.
+- **Reglas del juego**: un set se gana llegando exactamente a 3 puntos (pasarse pierde). Las partidas son al mejor de 1, 3 o 5 sets. No modificar estos valores sin aprobación del producto.
 - **Mobile floor**: 360 px. Landscape mobile fuera de scope. Un único breakpoint `@media (min-width: 1024px)`.
 - **Package manager**: pnpm (v11). No usar npm ni yarn.
 - **Componentes standalone**: no usar NgModules en código nuevo.

@@ -15,9 +15,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { deriveMatchView, type MatchView } from '../../../match/utils/derive-match-view';
 import { GameBoardComponent } from '../../../match/components/game-board/game-board.component';
 import {
-  GameWonDialogComponent,
-  type GameWonDialogData,
-} from '../../../match/components/game-won-dialog/game-won-dialog.component';
+  SetWonDialogComponent,
+  type SetWonDialogData,
+} from '../../../match/components/set-won-dialog/set-won-dialog.component';
 import {
   EnvidoResultDialogComponent,
   type EnvidoResultDialogData,
@@ -37,7 +37,7 @@ import {
   isUrgent,
 } from '../../../match/utils/turn-timer';
 import type {
-  GameWonPayload,
+  SetWonPayload,
   EnvidoResolvedPayload,
   MatchEndedEvent,
   MatchWsEvent,
@@ -66,7 +66,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
   private readonly backgroundMusic = inject(BackgroundMusicService);
   private readonly cardPreload = inject(CardPreloadService);
 
-  private _gameWonSub?: Subscription;
+  private _setWonSub?: Subscription;
   private _envidoSub?: Subscription;
   private _matchEndedSub?: Subscription;
   private _eventSub?: Subscription;
@@ -101,7 +101,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
   readonly advancing = signal<boolean>(false);
   readonly advanceError = signal<string | null>(null);
 
-  /** El control de avance solo aplica mientras la serie sigue en curso. */
+  /** El control de avance solo aplica mientras la partida sigue en curso. */
   readonly canAdvance = computed<boolean>(() => {
     const v = this.matchView();
     return (
@@ -126,7 +126,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     // Latch de bot-vs-bot: en cuanto el snapshot trae alguna mano boca arriba,
     // sabemos que es una partida bot-vs-bot de la que somos dueños.
     effect(() => {
-      const round = this.spectateService.matchState()?.roundGame;
+      const round = this.spectateService.matchState()?.currentRound;
       if (round && (round.handPlayerOne !== null || round.handPlayerTwo !== null)) {
         this.isBotVsBot.set(true);
       }
@@ -137,7 +137,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     effect(() => {
       const state = this.spectateService.matchState();
       const id = this.matchId();
-      if (!state || !id || !state.roundGame || this._callHydratedMatchId === id) {
+      if (!state || !id || !state.currentRound || this._callHydratedMatchId === id) {
         return;
       }
       this._callHydratedMatchId = id;
@@ -152,7 +152,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
       // esto, al refrescar con un envido en curso no llegó el ENVIDO_CALLED en vivo
       // y handleCallDisplay no podría inferir el respondedor cuando llegue
       // ENVIDO_RESOLVED, dejando sin mostrar la respuesta (¡Quiero!/¡No quiero!).
-      if (state.roundGame.roundStatus === 'ENVIDO_IN_PROGRESS') {
+      if (state.currentRound.roundStatus === 'ENVIDO_IN_PROGRESS') {
         this.lastEnvidoCallerSeat = pending.seat;
       }
       (pending.seat === 'PLAYER_ONE' ? this.selfCallText : this.opponentCallText).set(pending.text);
@@ -209,7 +209,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
       }
     }, SpectateScreenComponent.TIMER_TICK_MS);
 
-    this._gameWonSub = this.spectateService.gameWon$.subscribe((e) => this.openGameWonDialog(e));
+    this._setWonSub = this.spectateService.setWon$.subscribe((e) => this.openSetWonDialog(e));
     this._envidoSub = this.spectateService.envidoResolved$.subscribe((e) =>
       this.openEnvidoResultDialog(e),
     );
@@ -224,7 +224,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     if (this.timerIntervalId !== null) {
       clearInterval(this.timerIntervalId);
     }
-    this._gameWonSub?.unsubscribe();
+    this._setWonSub?.unsubscribe();
     this._envidoSub?.unsubscribe();
     this._matchEndedSub?.unsubscribe();
     this._eventSub?.unsubscribe();
@@ -252,7 +252,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     // Reset al cerrar ronda/juego/partida.
     if (
       event.eventType === 'ROUND_STARTED' ||
-      event.eventType === 'GAME_STARTED' ||
+      event.eventType === 'SET_STARTED' ||
       event.eventType === 'MATCH_FINISHED' ||
       event.eventType === 'MATCH_ABANDONED' ||
       event.eventType === 'MATCH_FORFEITED'
@@ -317,32 +317,32 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     this.callDisplayTimers.clear();
   }
 
-  private openGameWonDialog(event: GameWonPayload): void {
+  private openSetWonDialog(event: SetWonPayload): void {
     const state = this.spectateService.matchState();
     if (!state) {
       this.eventQueue.resumeAck();
       return;
     }
 
-    const data: GameWonDialogData = {
+    const data: SetWonDialogData = {
       playerName: state.playerOneUsername,
       opponentName: state.playerTwoUsername ?? '',
-      playerGamesWon: state.gamesWonPlayerOne,
-      opponentGamesWon: state.gamesWonPlayerTwo,
-      gamesToPlay: state.gamesToPlay,
-      gameNumber: state.gamesWonPlayerOne + state.gamesWonPlayerTwo,
+      playerSetsWon: state.setsWonPlayerOne,
+      opponentSetsWon: state.setsWonPlayerTwo,
+      setsToPlay: state.setsToPlay,
+      setNumber: state.setsWonPlayerOne + state.setsWonPlayerTwo,
       matchFinished: false,
       localWonMatch: event.winnerSeat === 'PLAYER_ONE',
       spectatorMode: true,
     };
 
-    const ref = this.dialog.open<GameWonDialogComponent, GameWonDialogData, void>(
-      GameWonDialogComponent,
+    const ref = this.dialog.open<SetWonDialogComponent, SetWonDialogData, void>(
+      SetWonDialogComponent,
       {
         viewContainerRef: this.vcr,
         data,
-        panelClass: 't3-game-won-dialog',
-        backdropClass: 't3-game-won-backdrop',
+        panelClass: 't3-set-won-dialog',
+        backdropClass: 't3-set-won-backdrop',
         disableClose: false,
       },
     );
@@ -357,25 +357,25 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const data: GameWonDialogData = {
+    const data: SetWonDialogData = {
       playerName: state.playerOneUsername,
       opponentName: state.playerTwoUsername ?? '',
-      playerGamesWon: event.gamesWonPlayerOne,
-      opponentGamesWon: event.gamesWonPlayerTwo,
-      gamesToPlay: state.gamesToPlay,
-      gameNumber: event.gamesWonPlayerOne + event.gamesWonPlayerTwo,
+      playerSetsWon: event.setsWonPlayerOne,
+      opponentSetsWon: event.setsWonPlayerTwo,
+      setsToPlay: state.setsToPlay,
+      setNumber: event.setsWonPlayerOne + event.setsWonPlayerTwo,
       matchFinished: true,
       localWonMatch: event.winnerSeat === 'PLAYER_ONE',
       spectatorMode: true,
     };
 
-    const ref = this.dialog.open<GameWonDialogComponent, GameWonDialogData, void>(
-      GameWonDialogComponent,
+    const ref = this.dialog.open<SetWonDialogComponent, SetWonDialogData, void>(
+      SetWonDialogComponent,
       {
         viewContainerRef: this.vcr,
         data,
-        panelClass: 't3-game-won-dialog',
-        backdropClass: 't3-game-won-backdrop',
+        panelClass: 't3-set-won-dialog',
+        backdropClass: 't3-set-won-backdrop',
         disableClose: true,
       },
     );
@@ -394,12 +394,12 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     }
 
     const state = this.spectateService.matchState();
-    if (!state || !state.roundGame) {
+    if (!state || !state.currentRound) {
       this.eventQueue.resumeAck();
       return;
     }
 
-    const manoName = state.roundGame.currentHand.mano;
+    const manoName = state.currentRound.currentHand.mano;
     const isManoPlayerOne = state.playerOneUsername === manoName;
     const pieName = isManoPlayerOne ? (state.playerTwoUsername ?? '') : state.playerOneUsername;
 
@@ -444,7 +444,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
    * Dispara la próxima acción de la partida bot-vs-bot (§9.2b). El nuevo estado
    * llega por el canal de espectador, así que acá solo manejamos el ciclo de la
    * request (bloquear reentradas y reportar error). El `204` es idempotente:
-   * si la serie ya terminó, el botón ya estará oculto vía `canAdvance`.
+   * si la partida ya terminó, el botón ya estará oculto vía `canAdvance`.
    */
   onAdvance(): void {
     if (!this.canAdvance()) {

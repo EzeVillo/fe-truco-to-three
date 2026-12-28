@@ -3,7 +3,7 @@
  *
  * Verifica que los tipos TypeScript `CreateBotMatchRequest` y `CreateBotMatchResponse`
  * estén en paridad con lo documentado en `docs/CONTRATOS_API.md §9.2`, y que
- * `seriesFormatToGamesToPlay` mapee correctamente los valores del contrato.
+ * `matchFormatToSetsToPlay` mapee correctamente los valores del contrato.
  *
  * Si el contrato cambia en el backend y no se actualiza el TS (o viceversa),
  * este test falla en build time gracias a `satisfies`.
@@ -14,7 +14,7 @@ import type {
   CreateBotMatchRequest,
   CreateBotMatchResponse,
 } from '../../app/core/models/match.models';
-import { seriesFormatToGamesToPlay } from '../../app/core/models/match.models';
+import { matchFormatToSetsToPlay } from '../../app/core/models/match.models';
 
 // ─── Paridad de campos via `satisfies` (compile-time) ───────────────────────
 
@@ -22,7 +22,7 @@ import { seriesFormatToGamesToPlay } from '../../app/core/models/match.models';
 // falla a compilar → el contract test falla en build time.
 const _reqKeysCheck = {
   botId: '',
-  gamesToPlay: 1 as 1 | 3 | 5,
+  setsToPlay: 1 as 1 | 3 | 5,
 } satisfies Record<keyof CreateBotMatchRequest, CreateBotMatchRequest[keyof CreateBotMatchRequest]>;
 
 // Mismo mecanismo para la response.
@@ -37,15 +37,15 @@ const _resKeysCheck = {
 void _reqKeysCheck;
 void _resKeysCheck;
 
-// ─── Tests de mapeo seriesFormatToGamesToPlay ────────────────────────────────
+// ─── Tests de mapeo matchFormatToSetsToPlay ────────────────────────────────
 
 describe('Contract: POST /api/matches/bot §9.2', () => {
-  it('CreateBotMatchRequest contiene exactamente los campos {botId, gamesToPlay}', () => {
+  it('CreateBotMatchRequest contiene exactamente los campos {botId, setsToPlay}', () => {
     // Si aparecen campos extra o se renombra uno, el `satisfies` de arriba falla.
     // Este test refuerza la semántica en runtime.
-    const req: CreateBotMatchRequest = { botId: 'uuid', gamesToPlay: 1 };
+    const req: CreateBotMatchRequest = { botId: 'uuid', setsToPlay: 1 };
     const keys = Object.keys(req).sort();
-    expect(keys).toEqual(['botId', 'gamesToPlay']);
+    expect(keys).toEqual(['botId', 'setsToPlay']);
   });
 
   it('CreateBotMatchResponse contiene exactamente el campo {matchId}', () => {
@@ -54,28 +54,28 @@ describe('Contract: POST /api/matches/bot §9.2', () => {
     expect(keys).toEqual(['matchId']);
   });
 
-  it('seriesFormatToGamesToPlay(BEST_OF_1) === 1 (nunca 2)', () => {
-    expect(seriesFormatToGamesToPlay('BEST_OF_1')).toBe(1);
+  it('matchFormatToSetsToPlay(BEST_OF_1) === 1 (nunca 2)', () => {
+    expect(matchFormatToSetsToPlay('BEST_OF_1')).toBe(1);
   });
 
-  it('seriesFormatToGamesToPlay(BEST_OF_3) === 3 (no 2 — bug corregido)', () => {
-    expect(seriesFormatToGamesToPlay('BEST_OF_3')).toBe(3);
+  it('matchFormatToSetsToPlay(BEST_OF_3) === 3 (no 2 — bug corregido)', () => {
+    expect(matchFormatToSetsToPlay('BEST_OF_3')).toBe(3);
   });
 
-  it('seriesFormatToGamesToPlay(BEST_OF_5) === 5', () => {
-    expect(seriesFormatToGamesToPlay('BEST_OF_5')).toBe(5);
+  it('matchFormatToSetsToPlay(BEST_OF_5) === 5', () => {
+    expect(matchFormatToSetsToPlay('BEST_OF_5')).toBe(5);
   });
 
-  it('gamesToPlay solo acepta valores {1, 3, 5} — valores del contrato §9.2', () => {
+  it('setsToPlay solo acepta valores {1, 3, 5} — valores del contrato §9.2', () => {
     const validValues: Array<1 | 3 | 5> = [1, 3, 5];
     for (const v of validValues) {
-      const req: CreateBotMatchRequest = { botId: 'test', gamesToPlay: v };
-      expect([1, 3, 5]).toContain(req.gamesToPlay);
+      const req: CreateBotMatchRequest = { botId: 'test', setsToPlay: v };
+      expect([1, 3, 5]).toContain(req.setsToPlay);
     }
   });
 
   // ─── Verificación documental §9.2 ──────────────────────────────────────────
-  it('docs/CONTRATOS_API.md §9.2 describe gamesToPlay como "Partidas totales de la serie"', () => {
+  it('docs/CONTRATOS_API.md §9.2 describe setsToPlay como "Sets totales de la partida"', () => {
     const content = readContrato('08-bots.md');
 
     // Extraer sección Crear partida contra bot
@@ -92,6 +92,6 @@ describe('Contract: POST /api/matches/bot §9.2', () => {
     expect(section).toMatch(/1,\s*3,\s*5/);
 
     // Verificar que la descripción correcta está presente
-    expect(section).toContain('Partidas totales de la serie');
+    expect(section).toContain('Sets totales de la partida');
   });
 });

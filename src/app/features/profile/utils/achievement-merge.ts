@@ -29,7 +29,7 @@ export function mergeAchievements(
         unlocked: true,
         unlockedAt: match.unlockedAt,
         matchId: match.matchId,
-        gameNumber: match.gameNumber,
+        setNumber: match.setNumber,
       };
     }
     return { code, name: display.name, description: display.description, unlocked: false };

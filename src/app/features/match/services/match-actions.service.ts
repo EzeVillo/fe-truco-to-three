@@ -35,7 +35,7 @@ export class MatchActionsService {
    *    (`MatchStateService.applyDerivedEvent()`), que es cuando `availableActions`
    *    se refresca de verdad — liberarlo antes (en un transaccional como
    *    `CARD_PLAYED`) deja una ventana de flicker con acciones obsoletas;
-   *  - eventos que resetean la ronda/partida (`ROUND_STARTED`, `GAME_STARTED`,
+   *  - eventos que resetean la ronda/partida (`ROUND_STARTED`, `SET_STARTED`,
    *    `MATCH_*`) como safety net si el derivado no llega;
    *  - el re-fetch del snapshot tras un error de la request (ver `actionError$`),
    *    cuyo snapshot al aplicarse limpia el lock.

@@ -42,5 +42,5 @@ export function endReasonNote(outcome: MatchOutcome, endReason: MatchEndReason):
 
 /** Marcador "propio-rival" desde la perspectiva del usuario. */
 export function scoreLabel(entry: MatchHistoryEntry): string {
-  return `${entry.ownGamesWon}-${entry.opponentGamesWon}`;
+  return `${entry.ownSetsWon}-${entry.opponentSetsWon}`;
 }

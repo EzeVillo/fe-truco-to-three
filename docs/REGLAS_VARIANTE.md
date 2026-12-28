@@ -4,24 +4,24 @@ Este documento resume solo las reglas especiales de la variante **Truco a 3 punt
 repite las reglas base del truco argentino: mazo, jerarquía de cartas, estructura de manos,
 envido, truco y fold están documentados en `docs/REGLAS_JUEGO.md`.
 
-La regla central de esta modalidad es el **punto exacto**: un game se gana llegando exactamente
-a `3` puntos. Si un jugador supera `3`, pierde ese game.
+La regla central de esta modalidad es el **punto exacto**: un set se gana llegando exactamente
+a `3` puntos. Si un jugador supera `3`, pierde ese set.
 
 ---
 
-## 1. Objetivo del game
+## 1. Objetivo del set
 
-- Cada game se gana al acumular exactamente `3` puntos.
-- Si un jugador suma puntos y queda por encima de `3`, el game lo gana el rival.
-- Al terminar un game, el score interno vuelve a `0-0` y puede comenzar otro game dentro del
+- Cada set se gana al acumular exactamente `3` puntos.
+- Si un jugador suma puntos y queda por encima de `3`, el set lo gana el rival.
+- Al terminar un set, el score interno vuelve a `0-0` y puede comenzar otro set dentro del
   match.
 
 ## 2. Formato del match
 
-- Un match se juega al mejor de `1`, `3` o `5` games.
-- `gamesToPlay = 1`: partida única.
-- `gamesToPlay = 3`: gana el primero que consiga `2` games.
-- `gamesToPlay = 5`: gana el primero que consiga `3` games.
+- Un match se juega al mejor de `1`, `3` o `5` sets.
+- `setsToPlay = 1`: partida única.
+- `setsToPlay = 3`: gana el primero que consiga `2` sets.
+- `setsToPlay = 5`: gana el primero que consiga `3` sets.
 - Cuando se necesita un default, el formato esperado es **mejor de 3**.
 
 ## 3. Falta envido adaptada a 3 puntos
@@ -34,7 +34,7 @@ puntos que le faltan al rival para llegar exactamente a `3`.
 | `FALTA_ENVIDO` | Los que le faltan al rival para llegar a `3`   | `1`                    |
 
 Si la resolución de la falta envido hace que un jugador supere `3`, aplica la regla de punto
-exacto: ese jugador pierde el game.
+exacto: ese jugador pierde el set.
 
 ## 4. Quiero y me voy al mazo
 
@@ -43,7 +43,7 @@ mazo**:
 
 - Los puntos del nivel vigente del truco se otorgan al rival.
 - La round termina inmediatamente.
-- Si esos puntos hacen que el rival supere `3`, el rival pierde el game por punto exacto.
+- Si esos puntos hacen que el rival supere `3`, el rival pierde el set por punto exacto.
 - Esta opción no está disponible si el jugador que responde ya no tiene cartas en la mano.
 
 ## 5. Cierre automático por ancho de espada

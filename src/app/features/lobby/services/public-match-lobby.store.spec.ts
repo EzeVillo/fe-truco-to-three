@@ -10,7 +10,7 @@ function makeItem(matchId: string, host = 'alguien') {
   return {
     matchId,
     host,
-    gamesToPlay: 3 as const,
+    setsToPlay: 3 as const,
     totalSlots: 2,
     occupiedSlots: 1,
     status: 'WAITING_FOR_PLAYERS' as const,

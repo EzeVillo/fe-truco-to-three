@@ -217,8 +217,8 @@ describe('BotsConfigPageComponent', () => {
     expect(fixture.componentInstance.canCreate()).toBe(true);
   });
 
-  // T009 — US2: BEST_OF_3 → gamesToPlay: 3 (nunca 2)
-  it('(e) POST dispara con body correcto (BEST_OF_3 → gamesToPlay: 3) y navega a /match/:matchId', async () => {
+  // T009 — US2: BEST_OF_3 → setsToPlay: 3 (nunca 2)
+  it('(e) POST dispara con body correcto (BEST_OF_3 → setsToPlay: 3) y navega a /match/:matchId', async () => {
     const createSpy = vi.fn().mockReturnValue(of({ matchId: 'm-99' } as CreateBotMatchResponse));
     setup({ getBots: () => of(catalog(BOTS)), createBotMatch: createSpy });
 
@@ -231,13 +231,13 @@ describe('BotsConfigPageComponent', () => {
     fixture.componentInstance.onChangeFormat('BEST_OF_3');
     fixture.componentInstance.onCreate();
 
-    // BEST_OF_3 → gamesToPlay: 3 (no 2)
-    expect(createSpy).toHaveBeenCalledWith({ botId: 'b2', gamesToPlay: 3 });
+    // BEST_OF_3 → setsToPlay: 3 (no 2)
+    expect(createSpy).toHaveBeenCalledWith({ botId: 'b2', setsToPlay: 3 });
     expect(navSpy).toHaveBeenCalledWith(['/match', 'm-99']);
   });
 
-  // T009 — US2: BEST_OF_1 → gamesToPlay: 1
-  it('BEST_OF_1 → gamesToPlay: 1', () => {
+  // T009 — US2: BEST_OF_1 → setsToPlay: 1
+  it('BEST_OF_1 → setsToPlay: 1', () => {
     const createSpy = vi.fn().mockReturnValue(of({ matchId: 'm-1' } as CreateBotMatchResponse));
     setup({ getBots: () => of(catalog(BOTS)), createBotMatch: createSpy });
 
@@ -250,11 +250,11 @@ describe('BotsConfigPageComponent', () => {
     fixture.componentInstance.onChangeFormat('BEST_OF_1');
     fixture.componentInstance.onCreate();
 
-    expect(createSpy).toHaveBeenCalledWith({ botId: 'b1', gamesToPlay: 1 });
+    expect(createSpy).toHaveBeenCalledWith({ botId: 'b1', setsToPlay: 1 });
   });
 
-  // T009 — US2: BEST_OF_5 → gamesToPlay: 5
-  it('BEST_OF_5 → gamesToPlay: 5', () => {
+  // T009 — US2: BEST_OF_5 → setsToPlay: 5
+  it('BEST_OF_5 → setsToPlay: 5', () => {
     const createSpy = vi.fn().mockReturnValue(of({ matchId: 'm-5' } as CreateBotMatchResponse));
     setup({ getBots: () => of(catalog(BOTS)), createBotMatch: createSpy });
 
@@ -267,7 +267,7 @@ describe('BotsConfigPageComponent', () => {
     fixture.componentInstance.onChangeFormat('BEST_OF_5');
     fixture.componentInstance.onCreate();
 
-    expect(createSpy).toHaveBeenCalledWith({ botId: 'b3', gamesToPlay: 5 });
+    expect(createSpy).toHaveBeenCalledWith({ botId: 'b3', setsToPlay: 5 });
   });
 
   it('(f) error 404 al crear: recarga catálogo y resetea selección', () => {
@@ -312,14 +312,14 @@ describe('BotsConfigPageComponent', () => {
     expect(fixture.componentInstance.creatingMatch()).toBe(false);
   });
 
-  // T009 — US2: InvalidGamesToPlayException (422) no expone ApiError.message crudo
-  it('error 422 InvalidGamesToPlayException: muestra copy del catálogo, no ApiError.message', () => {
+  // T009 — US2: InvalidSetsToPlayException (422) no expone ApiError.message crudo
+  it('error 422 InvalidSetsToPlayException: muestra copy del catálogo, no ApiError.message', () => {
     const createSpy = vi.fn().mockReturnValue(
       throwError(
         () =>
           new HttpErrorResponse({
             status: 422,
-            error: { code: 'InvalidGamesToPlayException', message: 'raw backend message' },
+            error: { code: 'InvalidSetsToPlayException', message: 'raw backend message' },
           }),
       ),
     );

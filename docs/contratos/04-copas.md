@@ -15,7 +15,7 @@ Request:
 ```json
 {
   "numberOfPlayers": 4,
-  "gamesToPlay": 3,
+  "setsToPlay": 3,
   "visibility": "PRIVATE"
 }
 ```
@@ -25,7 +25,7 @@ Reglas para `numberOfPlayers`:
 - Valores permitidos: entre `4` y `8`
 - El creador se une automáticamente
 
-Reglas para `gamesToPlay`:
+Reglas para `setsToPlay`:
 
 - Valores permitidos: `1`, `3`, `5`
 - Define la cantidad de partidas por cruce (bout)
@@ -98,7 +98,7 @@ Response `200`:
     {
       "cupId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
       "host": "juancho",
-      "gamesToPlay": 3,
+      "setsToPlay": 3,
       "totalSlots": 8,
       "occupiedSlots": 5,
       "status": "WAITING_FOR_PLAYERS",

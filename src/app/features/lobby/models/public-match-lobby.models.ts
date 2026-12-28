@@ -16,7 +16,7 @@ import type { MatchStatus } from '../../../core/models/enums';
 export interface PublicMatchLobbyItem {
   matchId: string;
   host: string;
-  gamesToPlay: 1 | 3 | 5;
+  setsToPlay: 1 | 3 | 5;
   totalSlots: number;
   occupiedSlots: number;
   status: MatchStatus; // en el lobby siempre 'WAITING_FOR_PLAYERS'

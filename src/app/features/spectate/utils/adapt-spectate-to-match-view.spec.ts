@@ -8,15 +8,15 @@ function makeState(overrides: Partial<SpectateMatchState> = {}): SpectateMatchSt
     status: 'IN_PROGRESS',
     scorePlayerOne: 1,
     scorePlayerTwo: 0,
-    gamesWonPlayerOne: 0,
-    gamesWonPlayerTwo: 0,
+    setsWonPlayerOne: 0,
+    setsWonPlayerTwo: 0,
     matchWinner: null,
     stateVersion: 3,
     currentRound: null,
     spectatorCount: 2,
     playerOneUsername: 'alice',
     playerTwoUsername: 'bob',
-    gamesToPlay: 3,
+    setsToPlay: 3,
     ...overrides,
   };
 }
@@ -48,7 +48,7 @@ describe('adaptSpectateToMatchState', () => {
       },
     });
     const result = adaptSpectateToMatchState(state);
-    expect(result.roundGame?.myCards).toEqual([]);
+    expect(result.currentRound?.myCards).toEqual([]);
   });
 
   it('availableActions siempre vacío', () => {
@@ -72,12 +72,12 @@ describe('adaptSpectateToMatchState', () => {
       },
     });
     const result = adaptSpectateToMatchState(state);
-    expect(result.roundGame?.availableActions).toEqual([]);
+    expect(result.currentRound?.availableActions).toEqual([]);
   });
 
-  it('currentRound: null → roundGame: null', () => {
+  it('currentRound: null → currentRound: null', () => {
     const result = adaptSpectateToMatchState(makeState({ currentRound: null }));
-    expect(result.roundGame).toBeNull();
+    expect(result.currentRound).toBeNull();
   });
 
   it('copia roster y scores directamente', () => {
@@ -86,9 +86,9 @@ describe('adaptSpectateToMatchState', () => {
       playerTwoUsername: 'bob',
       scorePlayerOne: 2,
       scorePlayerTwo: 1,
-      gamesWonPlayerOne: 1,
-      gamesWonPlayerTwo: 0,
-      gamesToPlay: 5,
+      setsWonPlayerOne: 1,
+      setsWonPlayerTwo: 0,
+      setsToPlay: 5,
       matchWinner: null,
     });
     const result = adaptSpectateToMatchState(state);
@@ -96,9 +96,9 @@ describe('adaptSpectateToMatchState', () => {
     expect(result.playerTwoUsername).toBe('bob');
     expect(result.scorePlayerOne).toBe(2);
     expect(result.scorePlayerTwo).toBe(1);
-    expect(result.gamesWonPlayerOne).toBe(1);
-    expect(result.gamesWonPlayerTwo).toBe(0);
-    expect(result.gamesToPlay).toBe(5);
+    expect(result.setsWonPlayerOne).toBe(1);
+    expect(result.setsWonPlayerTwo).toBe(0);
+    expect(result.setsToPlay).toBe(5);
   });
 
   it('playerTwoUsername nullable se preserva', () => {

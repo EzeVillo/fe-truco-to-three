@@ -11,7 +11,7 @@ Request:
 ```json
 {
   "numberOfPlayers": 4,
-  "gamesToPlay": 3,
+  "setsToPlay": 3,
   "visibility": "PRIVATE"
 }
 ```
@@ -21,11 +21,11 @@ Reglas para `numberOfPlayers`:
 - Valores permitidos: entre `3` y `8`
 - El `playerId` del creador se genera internamente (igual que en matches)
 
-Reglas para `gamesToPlay`:
+Reglas para `setsToPlay`:
 
 - Valores permitidos: `1`, `3`, `5`
 - Define la cantidad de partidas por fixture del liga
-- `gamesToWin` interno se calcula como `gamesToPlay / 2 + 1`
+- `setsToWin` interno se calcula como `setsToPlay / 2 + 1`
 
 Response `200`:
 
@@ -87,7 +87,7 @@ Response `200`:
     {
       "leagueId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
       "host": "juancho",
-      "gamesToPlay": 3,
+      "setsToPlay": 3,
       "totalSlots": 4,
       "occupiedSlots": 2,
       "status": "WAITING_FOR_PLAYERS",

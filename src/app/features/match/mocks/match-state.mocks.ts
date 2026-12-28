@@ -6,13 +6,13 @@ export const mockMatchViewerPlayerOne: MatchState = {
   viewerSeat: 'PLAYER_ONE',
   playerOneUsername: 'juancho',
   playerTwoUsername: 'martina',
-  gamesToPlay: 3,
+  setsToPlay: 3,
   scorePlayerOne: 1,
   scorePlayerTwo: 0,
-  gamesWonPlayerOne: 0,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 0,
+  setsWonPlayerTwo: 0,
   matchWinner: null,
-  roundGame: {
+  currentRound: {
     status: 'IN_PROGRESS',
     currentTurn: 'juancho',
     myCards: [
@@ -54,13 +54,13 @@ export const mockMatchViewerPlayerTwo: MatchState = {
   viewerSeat: 'PLAYER_TWO',
   playerOneUsername: 'juancho',
   playerTwoUsername: 'martina',
-  gamesToPlay: 3,
+  setsToPlay: 3,
   scorePlayerOne: 1,
   scorePlayerTwo: 0,
-  gamesWonPlayerOne: 0,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 0,
+  setsWonPlayerTwo: 0,
   matchWinner: null,
-  roundGame: {
+  currentRound: {
     status: 'IN_PROGRESS',
     currentTurn: 'juancho',
     myCards: [
@@ -97,13 +97,13 @@ export const mockMatchEmptyTable: MatchState = {
   viewerSeat: 'PLAYER_ONE',
   playerOneUsername: 'juancho',
   playerTwoUsername: 'martina',
-  gamesToPlay: 1,
+  setsToPlay: 1,
   scorePlayerOne: 0,
   scorePlayerTwo: 0,
-  gamesWonPlayerOne: 0,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 0,
+  setsWonPlayerTwo: 0,
   matchWinner: null,
-  roundGame: {
+  currentRound: {
     status: 'IN_PROGRESS',
     currentTurn: 'juancho',
     myCards: [
@@ -135,13 +135,13 @@ export const mockMatchAsymmetricHand: MatchState = {
   viewerSeat: 'PLAYER_ONE',
   playerOneUsername: 'juancho',
   playerTwoUsername: 'martina',
-  gamesToPlay: 5,
+  setsToPlay: 5,
   scorePlayerOne: 2,
   scorePlayerTwo: 1,
-  gamesWonPlayerOne: 1,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 1,
+  setsWonPlayerTwo: 0,
   matchWinner: null,
-  roundGame: {
+  currentRound: {
     status: 'IN_PROGRESS',
     currentTurn: 'martina',
     myCards: [{ suit: 'ESPADA', number: 1 }],

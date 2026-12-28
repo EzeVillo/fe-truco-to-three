@@ -3,6 +3,7 @@
     <use
       class="tally__match"
       [class.tally__match--pending]="slot > points()"
+      [class.tally__match--busted]="points() > 3"
       [attr.href]="source() + '#fosforo-' + slot"
     />
   }

@@ -35,13 +35,13 @@ export function adaptSpectateToMatchState(state: SpectateMatchState): MatchState
     viewerSeat: 'PLAYER_ONE',
     playerOneUsername: state.playerOneUsername,
     playerTwoUsername: state.playerTwoUsername,
-    gamesToPlay: state.gamesToPlay,
+    setsToPlay: state.setsToPlay,
     scorePlayerOne: state.scorePlayerOne,
     scorePlayerTwo: state.scorePlayerTwo,
-    gamesWonPlayerOne: state.gamesWonPlayerOne,
-    gamesWonPlayerTwo: state.gamesWonPlayerTwo,
+    setsWonPlayerOne: state.setsWonPlayerOne,
+    setsWonPlayerTwo: state.setsWonPlayerTwo,
     matchWinner: state.matchWinner,
-    roundGame: state.currentRound ? adaptRound(state.currentRound) : null,
+    currentRound: state.currentRound ? adaptRound(state.currentRound) : null,
     // El espectador nunca ve la sala de espera (solo matches IN_PROGRESS): sin lobby.
     lobby: null,
   };

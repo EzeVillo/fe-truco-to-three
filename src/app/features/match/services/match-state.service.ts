@@ -9,9 +9,9 @@ import type {
   MatchWsEvent,
   MatchDerivedEvent,
   MatchEndedEvent,
-  GameWonPayload,
+  SetWonPayload,
   EnvidoResolvedPayload,
-  GameScoreChangedPayload,
+  SetScoreChangedPayload,
   AvailableActionsUpdatedPayload,
 } from '../models/match-ws-events';
 import { applyMatchEvent, applyMatchDerivedEvent } from '../reducers/match-event.reducer';
@@ -56,7 +56,7 @@ function isRematchEvent(event: MatchWsEvent): boolean {
  * llega sin un `stateVersion` que encaje en la secuencia, así que si pasara por la
  * reconciliación normal caería en la rama de "hueco" y dispararía un re-fetch
  * espurio: el tablero parpadea (se ve como una recarga) y la cola ack-gated se
- * limpia, tragándose los modales de envido/game pendientes. Se ignora fuera de
+ * limpia, tragándose los modales de envido/set pendientes. Se ignora fuera de
  * banda, igual que los eventos del temporizador (feature 026).
  */
 function isSpectatorCountEvent(event: MatchWsEvent): boolean {
@@ -84,7 +84,7 @@ export class MatchStateService {
   readonly serverClockOffsetMs = this._serverClockOffsetMs.asReadonly();
   readonly matchEvent$ = new Subject<MatchWsEvent>();
   readonly matchEnded$ = new Subject<MatchEndedEvent>();
-  readonly gameWon$ = new Subject<GameWonPayload>();
+  readonly setWon$ = new Subject<SetWonPayload>();
   readonly envidoResolved$ = new Subject<EnvidoResolvedPayload>();
   /** Canal dedicado para eventos REMATCH_*. Fuera de la cola ack-gated y de stateVersion. */
   readonly rematch$ = new Subject<MatchWsEvent>();
@@ -93,7 +93,7 @@ export class MatchStateService {
    * del anfitrión / timeout → `MATCH_CANCELLED`). La pantalla muestra un aviso y
    * navega al lobby. Feature 015 (research D7).
    */
-  readonly preGameClosed$ = new Subject<{ reason: 'CANCELLED' }>();
+  readonly preMatchClosed$ = new Subject<{ reason: 'CANCELLED' }>();
 
   private lastApplied = 0;
   private lastSeenVersion = 0;
@@ -257,10 +257,10 @@ export class MatchStateService {
     this.spectatorCountStore.reset();
     this.matchEvent$.complete();
     this.matchEnded$.complete();
-    this.gameWon$.complete();
+    this.setWon$.complete();
     this.envidoResolved$.complete();
     this.rematch$.complete();
-    this.preGameClosed$.complete();
+    this.preMatchClosed$.complete();
     this.currentMatchId = null;
   }
 
@@ -271,7 +271,7 @@ export class MatchStateService {
    *
    * A diferencia de `fetchSnapshot` (init/reconexión), NO toca `lastApplied`/
    * `lastSeenVersion` ni reemplaza el estado completo: así una respuesta que
-   * llega tarde no puede revertir un `MATCH_FORFEITED`/`GAME_STARTED` ya aplicado
+   * llega tarde no puede revertir un `MATCH_FORFEITED`/`SET_STARTED` ya aplicado
    * (carrera detectada en feature 015). Best-effort: si falla, no rompe nada.
    */
   refresh(): void {
@@ -340,7 +340,7 @@ export class MatchStateService {
         this.matchActions.clearActionPending();
         this.drainBuffers();
         this.loading.set(false);
-        this.refreshPreGameRosterIfNeeded();
+        this.refreshPreMatchRosterIfNeeded();
 
         // If match already finished, emit match ended
         if (snapshot.status === 'FINISHED') {
@@ -427,7 +427,7 @@ export class MatchStateService {
     // (availableActions → []), así el lock no queda trabado si el derivado no llega.
     if (
       event.eventType === 'ROUND_STARTED' ||
-      event.eventType === 'GAME_STARTED' ||
+      event.eventType === 'SET_STARTED' ||
       event.eventType === 'MATCH_FINISHED' ||
       event.eventType === 'MATCH_ABANDONED' ||
       event.eventType === 'MATCH_FORFEITED'
@@ -444,12 +444,12 @@ export class MatchStateService {
       this.emitMatchEnded(event);
     }
 
-    if (event.eventType === 'GAME_SCORE_CHANGED') {
-      const payload = event.payload as GameScoreChangedPayload;
-      if (payload.gamesWonPlayerOne > current.gamesWonPlayerOne) {
-        this.gameWon$.next({ winnerSeat: 'PLAYER_ONE' });
-      } else if (payload.gamesWonPlayerTwo > current.gamesWonPlayerTwo) {
-        this.gameWon$.next({ winnerSeat: 'PLAYER_TWO' });
+    if (event.eventType === 'SET_SCORE_CHANGED') {
+      const payload = event.payload as SetScoreChangedPayload;
+      if (payload.setsWonPlayerOne > current.setsWonPlayerOne) {
+        this.setWon$.next({ winnerSeat: 'PLAYER_ONE' });
+      } else if (payload.setsWonPlayerTwo > current.setsWonPlayerTwo) {
+        this.setWon$.next({ winnerSeat: 'PLAYER_TWO' });
       }
     }
 
@@ -458,9 +458,9 @@ export class MatchStateService {
     }
 
     // En partidas PÚBLICAS el rival entra por autostart y el host nunca pasa por
-    // READY: el `GAME_STARTED` no trae el roster, así que `playerTwoUsername`
+    // READY: el `SET_STARTED` no trae el roster, así que `playerTwoUsername`
     // quedaría null. Completamos las identidades faltantes (seguro: son inmutables).
-    if (event.eventType === 'GAME_STARTED') {
+    if (event.eventType === 'SET_STARTED') {
       this.ensureRosterNames();
     }
 
@@ -474,7 +474,7 @@ export class MatchStateService {
     }
 
     if (event.eventType === 'MATCH_CANCELLED') {
-      this.preGameClosed$.next({ reason: 'CANCELLED' });
+      this.preMatchClosed$.next({ reason: 'CANCELLED' });
     }
   }
 
@@ -511,7 +511,7 @@ export class MatchStateService {
     this.fetchSnapshot(this.currentMatchId);
   }
 
-  private refreshPreGameRosterIfNeeded(): void {
+  private refreshPreMatchRosterIfNeeded(): void {
     const current = this.state();
     if (current?.status === 'READY' && current.playerTwoUsername === null) {
       this.refresh();
@@ -527,7 +527,7 @@ export class MatchStateService {
    * usernames son identidades inmutables durante la partida, por lo que parchearlos
    * es seguro ante carreras (a diferencia de `refresh()`, que toca `status` y por
    * eso se limita al pre-juego). Necesario en partidas PÚBLICAS: el rival entra por
-   * autostart, el host no pasa por READY y el `GAME_STARTED` no trae el roster, con
+   * autostart, el host no pasa por READY y el `SET_STARTED` no trae el roster, con
    * lo que `playerTwoUsername` queda null y se propaga al marcador y a los modales.
    */
   private ensureRosterNames(): void {
@@ -570,8 +570,8 @@ export class MatchStateService {
     }
     const payload = event.payload as {
       winnerSeat: 'PLAYER_ONE' | 'PLAYER_TWO';
-      gamesWonPlayerOne: number;
-      gamesWonPlayerTwo: number;
+      setsWonPlayerOne: number;
+      setsWonPlayerTwo: number;
     };
     const reason: MatchEndedEvent['reason'] =
       event.eventType === 'MATCH_FINISHED'
@@ -583,8 +583,8 @@ export class MatchStateService {
     this.matchEndedEmitted = true;
     this.matchEnded$.next({
       winnerSeat: payload.winnerSeat,
-      gamesWonPlayerOne: payload.gamesWonPlayerOne,
-      gamesWonPlayerTwo: payload.gamesWonPlayerTwo,
+      setsWonPlayerOne: payload.setsWonPlayerOne,
+      setsWonPlayerTwo: payload.setsWonPlayerTwo,
       reason,
     });
   }
@@ -601,8 +601,8 @@ export class MatchStateService {
     this.matchEndedEmitted = true;
     this.matchEnded$.next({
       winnerSeat,
-      gamesWonPlayerOne: state.gamesWonPlayerOne,
-      gamesWonPlayerTwo: state.gamesWonPlayerTwo,
+      setsWonPlayerOne: state.setsWonPlayerOne,
+      setsWonPlayerTwo: state.setsWonPlayerTwo,
       reason: 'FINISHED',
     });
   }

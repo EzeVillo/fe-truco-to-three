@@ -21,7 +21,7 @@ import { readContrato } from './_docs';
 const _itemCheck: PublicMatchLobbyItem = {
   matchId: '',
   host: '',
-  gamesToPlay: 3,
+  setsToPlay: 3,
   totalSlots: 2,
   occupiedSlots: 1,
   status: 'WAITING_FOR_PLAYERS',
@@ -49,38 +49,30 @@ describe('Contract: Lobby público de matches', () => {
     const item: PublicMatchLobbyItem = {
       matchId: 'uuid',
       host: 'juancho',
-      gamesToPlay: 3,
+      setsToPlay: 3,
       totalSlots: 2,
       occupiedSlots: 1,
       status: 'WAITING_FOR_PLAYERS',
       joinCode: 'ABC12345',
     };
     expect(Object.keys(item).sort()).toEqual(
-      [
-        'gamesToPlay',
-        'host',
-        'joinCode',
-        'matchId',
-        'occupiedSlots',
-        'status',
-        'totalSlots',
-      ].sort(),
+      ['setsToPlay', 'host', 'joinCode', 'matchId', 'occupiedSlots', 'status', 'totalSlots'].sort(),
     );
   });
 
-  it('gamesToPlay solo admite {1,3,5}', () => {
+  it('setsToPlay solo admite {1,3,5}', () => {
     const valid: Array<1 | 3 | 5> = [1, 3, 5];
     for (const v of valid) {
       const item: PublicMatchLobbyItem = {
         matchId: 'u',
         host: 'h',
-        gamesToPlay: v,
+        setsToPlay: v,
         totalSlots: 2,
         occupiedSlots: 1,
         status: 'WAITING_FOR_PLAYERS',
         joinCode: null,
       };
-      expect([1, 3, 5]).toContain(item.gamesToPlay);
+      expect([1, 3, 5]).toContain(item.setsToPlay);
     }
   });
 
@@ -107,7 +99,7 @@ describe('Contract: Lobby público de matches', () => {
     for (const field of [
       'matchId',
       'host',
-      'gamesToPlay',
+      'setsToPlay',
       'totalSlots',
       'occupiedSlots',
       'status',

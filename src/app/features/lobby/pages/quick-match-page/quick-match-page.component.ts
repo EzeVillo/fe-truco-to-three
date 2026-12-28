@@ -12,16 +12,16 @@ import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
-  DEFAULT_SERIES_FORMAT,
-  SERIES_FORMAT_LABELS,
-  seriesFormatToGamesToPlay,
+  DEFAULT_MATCH_FORMAT,
+  MATCH_FORMAT_LABELS,
+  matchFormatToSetsToPlay,
 } from '../../../../core/models/match.models';
-import type { QuickMatchResponse, SeriesFormat } from '../../../../core/models/match.models';
+import type { QuickMatchResponse, MatchFormat } from '../../../../core/models/match.models';
 import { WebSocketService } from '../../../../core/services/websocket.service';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
 import type { MatchWsEvent } from '../../../match/models/match-ws-events';
-import { SeriesFormatSelectorComponent } from '../../components/series-format-selector/series-format-selector.component';
+import { MatchFormatSelectorComponent } from '../../components/match-format-selector/match-format-selector.component';
 import { MatchesApiService } from '../../services/matches-api.service';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 
@@ -30,7 +30,7 @@ type QuickMatchUiState = 'idle' | 'submitting' | 'searching' | 'cancelling' | 'm
 @Component({
   selector: 'app-quick-match-page',
   standalone: true,
-  imports: [BackButtonComponent, MatProgressSpinnerModule, SeriesFormatSelectorComponent],
+  imports: [BackButtonComponent, MatProgressSpinnerModule, MatchFormatSelectorComponent],
   templateUrl: './quick-match-page.component.html',
   styleUrl: './quick-match-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,12 +41,12 @@ export class QuickMatchPageComponent {
   private readonly webSocket = inject(WebSocketService);
   private readonly navigationLock = inject(NavigationLockService);
 
-  readonly seriesFormat = signal<SeriesFormat>(DEFAULT_SERIES_FORMAT);
+  readonly matchFormat = signal<MatchFormat>(DEFAULT_MATCH_FORMAT);
   readonly state = signal<QuickMatchUiState>('idle');
   readonly enqueuedAt = signal<string | null>(null);
   readonly error = signal<string | null>(null);
 
-  readonly selectedFormatLabel = computed(() => SERIES_FORMAT_LABELS[this.seriesFormat()]);
+  readonly selectedFormatLabel = computed(() => MATCH_FORMAT_LABELS[this.matchFormat()]);
   readonly canSearch = computed(() => {
     const current = this.state();
     return current === 'idle' || current === 'error';
@@ -70,8 +70,8 @@ export class QuickMatchPageComponent {
     inject(DestroyRef).onDestroy(() => this.navigationLock.set(false));
   }
 
-  onChangeFormat(format: SeriesFormat): void {
-    this.seriesFormat.set(format);
+  onChangeFormat(format: MatchFormat): void {
+    this.matchFormat.set(format);
     this.error.set(null);
   }
 
@@ -85,7 +85,7 @@ export class QuickMatchPageComponent {
 
     this.api
       .enterQuickMatch({
-        gamesToPlay: seriesFormatToGamesToPlay(this.seriesFormat()),
+        setsToPlay: matchFormatToSetsToPlay(this.matchFormat()),
       })
       .subscribe({
         next: (response) => this.handleQuickMatchResponse(response),
@@ -149,7 +149,7 @@ export class QuickMatchPageComponent {
       return;
     }
 
-    if (event.eventType !== 'GAME_STARTED' || !event.matchId) {
+    if (event.eventType !== 'SET_STARTED' || !event.matchId) {
       return;
     }
 

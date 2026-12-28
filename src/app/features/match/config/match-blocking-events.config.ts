@@ -2,7 +2,7 @@ import type { MatchEventType } from '../models/match-ws-events';
 
 export const BLOCKING_MATCH_EVENT_TYPES: ReadonlySet<MatchEventType> = new Set<MatchEventType>([
   'ENVIDO_RESOLVED',
-  'GAME_SCORE_CHANGED',
+  'SET_SCORE_CHANGED',
   'MATCH_FINISHED',
   'MATCH_ABANDONED',
   'MATCH_FORFEITED',

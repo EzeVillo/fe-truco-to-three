@@ -13,13 +13,13 @@ const REQUIRED_TOP_LEVEL_KEYS: (keyof MatchState)[] = [
   'viewerSeat',
   'playerOneUsername',
   'playerTwoUsername',
-  'gamesToPlay',
+  'setsToPlay',
   'scorePlayerOne',
   'scorePlayerTwo',
-  'gamesWonPlayerOne',
-  'gamesWonPlayerTwo',
+  'setsWonPlayerOne',
+  'setsWonPlayerTwo',
   'matchWinner',
-  'roundGame',
+  'currentRound',
   'lobby',
 ];
 
@@ -55,17 +55,17 @@ describe('match-state-shape contract', () => {
         assertHasAllKeys(fixture.value, REQUIRED_TOP_LEVEL_KEYS);
       });
 
-      it('has valid gamesToPlay value', () => {
-        expect([1, 3, 5]).toContain(fixture.value.gamesToPlay);
+      it('has valid setsToPlay value', () => {
+        expect([1, 3, 5]).toContain(fixture.value.setsToPlay);
       });
 
       it('has valid viewerSeat value', () => {
         expect(['PLAYER_ONE', 'PLAYER_TWO']).toContain(fixture.value.viewerSeat);
       });
 
-      if (fixture.value.roundGame !== null) {
-        it('has all RoundState keys when roundGame is present', () => {
-          assertHasAllKeys(fixture.value.roundGame!, REQUIRED_ROUND_STATE_KEYS);
+      if (fixture.value.currentRound !== null) {
+        it('has all RoundState keys when currentRound is present', () => {
+          assertHasAllKeys(fixture.value.currentRound!, REQUIRED_ROUND_STATE_KEYS);
         });
       }
     });

@@ -9,7 +9,7 @@ const _achievementUnlocked = {
     achievementCode: 'WIN_RETRUCO_FROM_0_0_TO_3',
     unlockedAt: 1772768158123,
     matchId: '8b9c5936-9a1f-45ec-a587-24306689f6f7',
-    gameNumber: 1,
+    setNumber: 1,
   },
 } satisfies ProfileWsEvent;
 
@@ -30,8 +30,8 @@ describe('Contract: Profile WS achievements', () => {
     expect(Object.keys(_achievementUnlocked).sort()).toEqual(['eventType', 'payload', 'timestamp']);
     expect(Object.keys(_achievementUnlocked.payload).sort()).toEqual([
       'achievementCode',
-      'gameNumber',
       'matchId',
+      'setNumber',
       'unlockedAt',
     ]);
   });

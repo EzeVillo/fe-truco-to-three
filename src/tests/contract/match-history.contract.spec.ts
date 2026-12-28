@@ -11,8 +11,8 @@ const _history = {
       opponentIsBot: false,
       outcome: 'WON',
       endReason: 'FINISHED',
-      ownGamesWon: 3,
-      opponentGamesWon: 1,
+      ownSetsWon: 3,
+      opponentSetsWon: 1,
       endedAt: 1772768158123,
     },
     {
@@ -21,8 +21,8 @@ const _history = {
       opponentIsBot: true,
       outcome: 'LOST',
       endReason: 'ABANDONED',
-      ownGamesWon: 1,
-      opponentGamesWon: 3,
+      ownSetsWon: 1,
+      opponentSetsWon: 3,
       endedAt: 1772768000000,
     },
   ],
@@ -45,11 +45,11 @@ describe('Contract: Historial de partidas', () => {
       'endReason',
       'endedAt',
       'matchId',
-      'opponentGamesWon',
       'opponentIsBot',
       'opponentName',
+      'opponentSetsWon',
       'outcome',
-      'ownGamesWon',
+      'ownSetsWon',
     ]);
   });
 
@@ -60,8 +60,8 @@ describe('Contract: Historial de partidas', () => {
       'opponentIsBot',
       'outcome',
       'endReason',
-      'ownGamesWon',
-      'opponentGamesWon',
+      'ownSetsWon',
+      'opponentSetsWon',
       'endedAt',
     ]) {
       expect(content, `falta ${field}`).toContain(field);

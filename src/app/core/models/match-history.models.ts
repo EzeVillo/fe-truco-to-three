@@ -10,8 +10,8 @@ export interface MatchHistoryEntry {
   opponentIsBot: boolean;
   outcome: MatchOutcome;
   endReason: MatchEndReason;
-  ownGamesWon: number;
-  opponentGamesWon: number;
+  ownSetsWon: number;
+  opponentSetsWon: number;
   endedAt: number;
 }
 

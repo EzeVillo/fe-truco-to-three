@@ -10,8 +10,8 @@ queda lugar para un cuarto.
 - **Colores**: verde del paño, madera (`--t3-wood-*`) y blanco de la carta (`--t3-card-white`) para
   la acción principal. El rojo de la cabeza es sólo de los fósforos; los errores usan `--t3-danger`.
 - **Tipografía**: Truculenta (`--t3-font-display`) para la marca y los títulos; Asap para el resto.
-- **Puntaje**: los fósforos cuentan los puntos de la partida en curso. Las partidas ganadas de la
-  serie van en texto, para que no se confundan los dos marcadores.
+- **Puntaje**: los fósforos cuentan los puntos del set en curso. Los sets ganados de la
+  partida van en texto, para que no se confundan los dos marcadores.
 
 ## Archivos
 

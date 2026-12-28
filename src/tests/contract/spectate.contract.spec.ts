@@ -6,7 +6,11 @@
  * (o viceversa), este archivo falla a compilar.
  */
 import { describe, it, expect } from 'vitest';
-import type { SpectateMatchState, SpectateRoundState, SpectatableMatch } from '../../app/core/models/spectate.models';
+import type {
+  SpectateMatchState,
+  SpectateRoundState,
+  SpectatableMatch,
+} from '../../app/core/models/spectate.models';
 import type { FriendSummary } from '../../app/core/models/social.models';
 
 // ─── Paridad de SpectateMatchState (§4.15) via satisfies ─────────────────────
@@ -16,19 +20,16 @@ const _spectateMatchStateCheck = {
   status: 'IN_PROGRESS' as const,
   scorePlayerOne: 0,
   scorePlayerTwo: 0,
-  gamesWonPlayerOne: 0,
-  gamesWonPlayerTwo: 0,
+  setsWonPlayerOne: 0,
+  setsWonPlayerTwo: 0,
   matchWinner: null,
   stateVersion: 0,
   currentRound: null,
   spectatorCount: 0,
   playerOneUsername: '',
   playerTwoUsername: null,
-  gamesToPlay: 3 as 1 | 3 | 5,
-} satisfies Record<
-  keyof SpectateMatchState,
-  SpectateMatchState[keyof SpectateMatchState]
->;
+  setsToPlay: 3 as 1 | 3 | 5,
+} satisfies Record<keyof SpectateMatchState, SpectateMatchState[keyof SpectateMatchState]>;
 
 void _spectateMatchStateCheck;
 
@@ -62,22 +63,31 @@ describe('Contract: GET /api/matches/{matchId}/spectate §4.15', () => {
       status: 'IN_PROGRESS',
       scorePlayerOne: 0,
       scorePlayerTwo: 0,
-      gamesWonPlayerOne: 0,
-      gamesWonPlayerTwo: 0,
+      setsWonPlayerOne: 0,
+      setsWonPlayerTwo: 0,
       matchWinner: null,
       stateVersion: 1,
       currentRound: null,
       spectatorCount: 1,
       playerOneUsername: 'alice',
       playerTwoUsername: 'bob',
-      gamesToPlay: 3,
+      setsToPlay: 3,
     };
 
     const requiredFields: (keyof SpectateMatchState)[] = [
-      'matchId', 'status', 'scorePlayerOne', 'scorePlayerTwo',
-      'gamesWonPlayerOne', 'gamesWonPlayerTwo', 'matchWinner',
-      'stateVersion', 'currentRound', 'spectatorCount',
-      'playerOneUsername', 'playerTwoUsername', 'gamesToPlay',
+      'matchId',
+      'status',
+      'scorePlayerOne',
+      'scorePlayerTwo',
+      'setsWonPlayerOne',
+      'setsWonPlayerTwo',
+      'matchWinner',
+      'stateVersion',
+      'currentRound',
+      'spectatorCount',
+      'playerOneUsername',
+      'playerTwoUsername',
+      'setsToPlay',
     ];
     for (const field of requiredFields) {
       expect(state).toHaveProperty(field);
@@ -90,15 +100,15 @@ describe('Contract: GET /api/matches/{matchId}/spectate §4.15', () => {
       status: 'IN_PROGRESS',
       scorePlayerOne: 0,
       scorePlayerTwo: 0,
-      gamesWonPlayerOne: 0,
-      gamesWonPlayerTwo: 0,
+      setsWonPlayerOne: 0,
+      setsWonPlayerTwo: 0,
       matchWinner: null,
       stateVersion: 1,
       currentRound: null,
       spectatorCount: 1,
       playerOneUsername: 'alice',
       playerTwoUsername: 'bob',
-      gamesToPlay: 3,
+      setsToPlay: 3,
     };
 
     expect(state).not.toHaveProperty('myCards');
@@ -111,31 +121,38 @@ describe('Contract: GET /api/matches/{matchId}/spectate §4.15', () => {
       status: 'IN_PROGRESS',
       scorePlayerOne: 0,
       scorePlayerTwo: 0,
-      gamesWonPlayerOne: 0,
-      gamesWonPlayerTwo: 0,
+      setsWonPlayerOne: 0,
+      setsWonPlayerTwo: 0,
       matchWinner: null,
       stateVersion: 1,
       currentRound: null,
       spectatorCount: 0,
       playerOneUsername: 'alice',
       playerTwoUsername: null,
-      gamesToPlay: 1,
+      setsToPlay: 1,
     };
     expect(state.playerTwoUsername).toBeNull();
   });
 
-  it('gamesToPlay acepta exactamente {1, 3, 5}', () => {
+  it('setsToPlay acepta exactamente {1, 3, 5}', () => {
     const values: (1 | 3 | 5)[] = [1, 3, 5];
     for (const v of values) {
       const state: SpectateMatchState = {
-        matchId: 'x', status: 'IN_PROGRESS',
-        scorePlayerOne: 0, scorePlayerTwo: 0,
-        gamesWonPlayerOne: 0, gamesWonPlayerTwo: 0,
-        matchWinner: null, stateVersion: 0, currentRound: null,
-        spectatorCount: 0, playerOneUsername: 'a', playerTwoUsername: 'b',
-        gamesToPlay: v,
+        matchId: 'x',
+        status: 'IN_PROGRESS',
+        scorePlayerOne: 0,
+        scorePlayerTwo: 0,
+        setsWonPlayerOne: 0,
+        setsWonPlayerTwo: 0,
+        matchWinner: null,
+        stateVersion: 0,
+        currentRound: null,
+        spectatorCount: 0,
+        playerOneUsername: 'a',
+        playerTwoUsername: 'b',
+        setsToPlay: v,
       };
-      expect(state.gamesToPlay).toBe(v);
+      expect(state.setsToPlay).toBe(v);
     }
   });
 });

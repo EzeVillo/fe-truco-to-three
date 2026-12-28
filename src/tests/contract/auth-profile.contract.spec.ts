@@ -34,7 +34,7 @@ const _profile = {
       achievementCode: 'WIN_RETRUCO_FROM_0_0_TO_3',
       unlockedAt: 1772768158123,
       matchId: '550e8400-e29b-41d4-a716-446655440001',
-      gameNumber: 1,
+      setNumber: 1,
     },
   ],
   stats: {

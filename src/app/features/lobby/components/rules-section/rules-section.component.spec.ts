@@ -22,7 +22,7 @@ describe('RulesSectionComponent', () => {
     expect(text).toContain('Punto exacto');
     expect(text).toContain('exactamente a 3 puntos');
     expect(text).toContain('supera 3, pierde');
-    expect(text).not.toContain('Al terminar un game');
+    expect(text).not.toContain('Al terminar un set');
     expect(text).not.toContain('Formato del match');
   });
 

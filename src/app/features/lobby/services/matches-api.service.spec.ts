@@ -20,7 +20,7 @@ describe('MatchesApiService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('enterQuickMatch(): POST /matches/quick con gamesToPlay', () => {
+  it('enterQuickMatch(): POST /matches/quick con setsToPlay', () => {
     const response: QuickMatchResponse = {
       status: 'SEARCHING',
       matchId: null,
@@ -28,11 +28,11 @@ describe('MatchesApiService', () => {
     };
     let result: QuickMatchResponse | null = null;
 
-    service.enterQuickMatch({ gamesToPlay: 3 }).subscribe((r) => (result = r));
+    service.enterQuickMatch({ setsToPlay: 3 }).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/matches/quick`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ gamesToPlay: 3 });
+    expect(req.request.body).toEqual({ setsToPlay: 3 });
     req.flush(response);
 
     expect(result).toEqual(response);

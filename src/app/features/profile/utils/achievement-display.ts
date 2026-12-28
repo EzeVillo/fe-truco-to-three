@@ -11,8 +11,8 @@ export function getAchievementDisplay(code: string): AchievementDefinition {
   return ACHIEVEMENT_CATALOG[code] ?? { ...UNKNOWN_ACHIEVEMENT, code };
 }
 
-export function getAchievementContext(payload: { matchId: string; gameNumber: number }): string {
-  return `Game ${payload.gameNumber} · Partida ${payload.matchId}`;
+export function getAchievementContext(payload: { matchId: string; setNumber: number }): string {
+  return `Set ${payload.setNumber} · Partida ${payload.matchId}`;
 }
 
 export function formatUnlockedAt(unlockedAt: number): string {

@@ -39,59 +39,59 @@ describe('BotsApiService', () => {
     expect(result).toEqual(catalog);
   });
 
-  it('createBotMatch(): POST /matches/bot con gamesToPlay: 1', () => {
+  it('createBotMatch(): POST /matches/bot con setsToPlay: 1', () => {
     const response: CreateBotMatchResponse = { matchId: 'm-001' };
     let result: CreateBotMatchResponse | null = null;
 
-    service.createBotMatch({ botId: 'b1', gamesToPlay: 1 }).subscribe((r) => (result = r));
+    service.createBotMatch({ botId: 'b1', setsToPlay: 1 }).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/matches/bot`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ botId: 'b1', gamesToPlay: 1 });
+    expect(req.request.body).toEqual({ botId: 'b1', setsToPlay: 1 });
     req.flush(response);
 
     expect(result).toEqual(response);
   });
 
-  it('createBotMatch(): POST /matches/bot con gamesToPlay: 3 (BEST_OF_3 → 3, nunca 2)', () => {
+  it('createBotMatch(): POST /matches/bot con setsToPlay: 3 (BEST_OF_3 → 3, nunca 2)', () => {
     const response: CreateBotMatchResponse = { matchId: 'm-003' };
     let result: CreateBotMatchResponse | null = null;
 
-    service.createBotMatch({ botId: 'b2', gamesToPlay: 3 }).subscribe((r) => (result = r));
+    service.createBotMatch({ botId: 'b2', setsToPlay: 3 }).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/matches/bot`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ botId: 'b2', gamesToPlay: 3 });
+    expect(req.request.body).toEqual({ botId: 'b2', setsToPlay: 3 });
     req.flush(response);
 
     expect(result).toEqual(response);
   });
 
-  it('createBotMatch(): POST /matches/bot con gamesToPlay: 5', () => {
+  it('createBotMatch(): POST /matches/bot con setsToPlay: 5', () => {
     const response: CreateBotMatchResponse = { matchId: 'm-005' };
     let result: CreateBotMatchResponse | null = null;
 
-    service.createBotMatch({ botId: 'b3', gamesToPlay: 5 }).subscribe((r) => (result = r));
+    service.createBotMatch({ botId: 'b3', setsToPlay: 5 }).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/matches/bot`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ botId: 'b3', gamesToPlay: 5 });
+    expect(req.request.body).toEqual({ botId: 'b3', setsToPlay: 5 });
     req.flush(response);
 
     expect(result).toEqual(response);
   });
 
-  it('createBotVsBotMatch(): POST /matches/bot-vs-bot con ambos bots y gamesToPlay', () => {
+  it('createBotVsBotMatch(): POST /matches/bot-vs-bot con ambos bots y setsToPlay', () => {
     const response: CreateBotVsBotMatchResponse = { matchId: 'duel-1' };
     let result: CreateBotVsBotMatchResponse | null = null;
 
     service
-      .createBotVsBotMatch({ botOneId: 'b1', botTwoId: 'b2', gamesToPlay: 3 })
+      .createBotVsBotMatch({ botOneId: 'b1', botTwoId: 'b2', setsToPlay: 3 })
       .subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/matches/bot-vs-bot`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ botOneId: 'b1', botTwoId: 'b2', gamesToPlay: 3 });
+    expect(req.request.body).toEqual({ botOneId: 'b1', botTwoId: 'b2', setsToPlay: 3 });
     req.flush(response);
 
     expect(result).toEqual(response);

@@ -9,20 +9,20 @@ import {
 
 describe('deriveStatusText', () => {
   it('returns "Esperando inicio" when status is not IN_PROGRESS', () => {
-    const state = { ...mockMatchViewerPlayerOne, status: 'FINISHED' as const, roundGame: null };
+    const state = { ...mockMatchViewerPlayerOne, status: 'FINISHED' as const, currentRound: null };
     expect(deriveStatusText(state)).toBe('Esperando inicio');
   });
 
-  it('returns "Esperando inicio" when roundGame is null', () => {
-    const state = { ...mockMatchViewerPlayerOne, roundGame: null };
+  it('returns "Esperando inicio" when currentRound is null', () => {
+    const state = { ...mockMatchViewerPlayerOne, currentRound: null };
     expect(deriveStatusText(state)).toBe('Esperando inicio');
   });
 
   it('returns "Fin de la mano" when roundStatus is FINISHED', () => {
     const state = {
       ...mockMatchViewerPlayerOne,
-      roundGame: {
-        ...mockMatchViewerPlayerOne.roundGame!,
+      currentRound: {
+        ...mockMatchViewerPlayerOne.currentRound!,
         roundStatus: 'FINISHED' as const,
       },
     };
@@ -44,8 +44,8 @@ describe('deriveStatusText', () => {
   it('returns only hand text when currentTurn is null', () => {
     const state = {
       ...mockMatchViewerPlayerOne,
-      roundGame: {
-        ...mockMatchViewerPlayerOne.roundGame!,
+      currentRound: {
+        ...mockMatchViewerPlayerOne.currentRound!,
         currentTurn: null,
       },
     };

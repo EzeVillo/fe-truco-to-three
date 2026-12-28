@@ -37,7 +37,7 @@ Once the server is running, open your browser and navigate to `http://localhost:
 ## Partida rápida
 
 - El lobby ofrece **Partida rápida** en `http://localhost:4200/lobby/quick-match`.
-- El jugador elige una serie **Mejor de 1**, **Mejor de 3** o **Mejor de 5**; el default es **Mejor de 3**.
+- El jugador elige una partida al **Mejor de 1**, **Mejor de 3** o **Mejor de 5**; el default es **Mejor de 3**.
 - Si hay rival disponible, la app navega directo a la partida. Si no, muestra el estado de búsqueda y permite cancelar.
 
 ## Reglas de la variante

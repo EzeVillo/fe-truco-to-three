@@ -21,7 +21,7 @@ import { MATCH_STATUS } from '../../app/core/models/enums';
 // ─── Paridad de campos via `satisfies` (compile-time) ───────────────────────
 
 const _createReqCheck = {
-  gamesToPlay: 3 as 1 | 3 | 5,
+  setsToPlay: 3 as 1 | 3 | 5,
   visibility: 'PRIVATE',
 } satisfies Record<keyof CreateMatchRequest, CreateMatchRequest[keyof CreateMatchRequest]>;
 
@@ -41,9 +41,9 @@ void _createResCheck;
 void _joinResCheck;
 
 describe('Contract: Partida privada por código', () => {
-  it('CreateMatchRequest contiene exactamente {gamesToPlay, visibility} (§4.1)', () => {
-    const req: CreateMatchRequest = { gamesToPlay: 3, visibility: 'PRIVATE' };
-    expect(Object.keys(req).sort()).toEqual(['gamesToPlay', 'visibility']);
+  it('CreateMatchRequest contiene exactamente {setsToPlay, visibility} (§4.1)', () => {
+    const req: CreateMatchRequest = { setsToPlay: 3, visibility: 'PRIVATE' };
+    expect(Object.keys(req).sort()).toEqual(['setsToPlay', 'visibility']);
   });
 
   it('CreateMatchResponse contiene exactamente {matchId, joinCode, visibility} (§4.1)', () => {
@@ -56,11 +56,11 @@ describe('Contract: Partida privada por código', () => {
     expect(Object.keys(res).sort()).toEqual(['targetId', 'targetType']);
   });
 
-  it('gamesToPlay solo admite {1,3,5} (§4.1, nunca 2)', () => {
+  it('setsToPlay solo admite {1,3,5} (§4.1, nunca 2)', () => {
     const valid: Array<1 | 3 | 5> = [1, 3, 5];
     for (const v of valid) {
-      const req: CreateMatchRequest = { gamesToPlay: v, visibility: 'PRIVATE' };
-      expect([1, 3, 5]).toContain(req.gamesToPlay);
+      const req: CreateMatchRequest = { setsToPlay: v, visibility: 'PRIVATE' };
+      expect([1, 3, 5]).toContain(req.setsToPlay);
     }
   });
 
@@ -69,10 +69,10 @@ describe('Contract: Partida privada por código', () => {
   });
 
   // ─── Verificación documental ────────────────────────────────────────────
-  it('docs §4.1 documenta POST /api/matches con gamesToPlay {1,3,5} y visibility', () => {
+  it('docs §4.1 documenta POST /api/matches con setsToPlay {1,3,5} y visibility', () => {
     const content = readContrato('02-matches.md');
     const section = content.match(/##\s*Crear partida([\s\S]*?)(?=\n##\s)/)?.[1] ?? '';
-    expect(section).toContain('gamesToPlay');
+    expect(section).toContain('setsToPlay');
     expect(section).toMatch(/`1`,\s*`3`,\s*`5`/);
     expect(section).toContain('visibility');
   });

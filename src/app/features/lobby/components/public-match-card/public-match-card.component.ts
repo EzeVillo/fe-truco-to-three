@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { PublicMatchLobbyItem } from '../../models/public-match-lobby.models';
 
-const GAMES_TO_PLAY_LABELS: Record<1 | 3 | 5, string> = {
+const SETS_TO_PLAY_LABELS: Record<1 | 3 | 5, string> = {
   1: 'Mejor de 1',
   3: 'Mejor de 3',
   5: 'Mejor de 5',
@@ -27,7 +27,7 @@ export class PublicMatchCardComponent {
   /** Emite cuando el usuario toca la acción (unirse o ir a su partida). */
   readonly act = output<PublicMatchLobbyItem>();
 
-  readonly formatLabel = computed(() => GAMES_TO_PLAY_LABELS[this.item().gamesToPlay]);
+  readonly formatLabel = computed(() => SETS_TO_PLAY_LABELS[this.item().setsToPlay]);
   readonly slots = computed(() => `${this.item().occupiedSlots}/${this.item().totalSlots}`);
   /** Sin joinCode (item solo conocido por WS) no se puede unir; salvo que sea la propia. */
   readonly canAct = computed(() => this.own() || this.item().joinCode !== null);

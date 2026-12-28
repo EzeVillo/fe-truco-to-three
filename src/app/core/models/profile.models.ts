@@ -9,7 +9,7 @@ export interface UnlockedAchievement {
   achievementCode: string;
   unlockedAt: number;
   matchId: string;
-  gameNumber: number;
+  setNumber: number;
 }
 
 export interface PlayerProfile {
@@ -38,7 +38,7 @@ export interface AchievementView {
   unlocked: boolean;
   unlockedAt?: number;
   matchId?: string;
-  gameNumber?: number;
+  setNumber?: number;
 }
 
 interface WsEventBase<TType extends string, TPayload> {

@@ -16,7 +16,7 @@ import type {
 } from '../../../../core/models/profile.models';
 import type { CampaignResponse } from '../../../../core/models/campaign.models';
 
-const RETRUCO = 'WIN_GAME_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
+const RETRUCO = 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO';
 const FOLD = 'FOLD_BEFORE_ANY_CARD_IS_PLAYED';
 const ANCHO = 'WIN_HAND_UNCONTESTED_WITH_ANCHO_DE_ESPADA';
 
@@ -34,7 +34,7 @@ const PROFILE_WITH_ACHIEVEMENTS: PlayerProfile = {
       achievementCode: RETRUCO,
       unlockedAt: 1772768158123,
       matchId: 'match-1',
-      gameNumber: 1,
+      setNumber: 1,
     },
   ],
   stats: { matchesPlayed: 3, matchesWon: 2, matchesLost: 1, winRate: 67 },
@@ -164,7 +164,7 @@ describe('ProfilePageComponent', () => {
     expect(text).toContain('67%');
     expect(text).toContain('One Shot I');
     expect(text).not.toContain('Partida match-1');
-    expect(text).not.toContain('Game 1');
+    expect(text).not.toContain('Set 1');
   });
 
   it('en el perfil propio muestra la seccion de campaña con puntos, ranking y agregados', () => {
@@ -352,7 +352,7 @@ describe('ProfilePageComponent', () => {
       achievementCode: FOLD,
       unlockedAt: 9999999999999,
       matchId: 'm',
-      gameNumber: 2,
+      setNumber: 2,
     });
     fixture.detectChanges();
 
@@ -375,7 +375,7 @@ describe('ProfilePageComponent', () => {
       achievementCode: FOLD,
       unlockedAt: 9999999999999,
       matchId: 'm',
-      gameNumber: 2,
+      setNumber: 2,
     });
     fixture.detectChanges();
 

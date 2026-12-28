@@ -16,7 +16,7 @@ describe('TallyComponent', () => {
     expect(el.querySelector('.tally__burnt')).toBeNull();
   });
 
-  it('al pasarse de 3 agrega el fósforo quemado', () => {
+  it('al pasarse de 3 cruza el fósforo quemado', () => {
     const el = render(4);
     expect(el.querySelectorAll('.tally__match--pending').length).toBe(0);
     expect(el.querySelector('.tally__burnt')).toBeTruthy();

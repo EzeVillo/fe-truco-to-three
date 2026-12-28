@@ -13,16 +13,16 @@ import { Title } from '@angular/platform-browser';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BotCardComponent } from '../../components/bot-card/bot-card.component';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
-import { SeriesFormatSelectorComponent } from '../../components/series-format-selector/series-format-selector.component';
+import { MatchFormatSelectorComponent } from '../../components/match-format-selector/match-format-selector.component';
 import { BotsApiService } from '../../services/bots-api.service';
 import { CampaignApiService } from '../../../campaign/services/campaign-api.service';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import type { Bot } from '../../../../core/models/bot.models';
 import {
-  DEFAULT_SERIES_FORMAT,
-  seriesFormatToGamesToPlay,
+  DEFAULT_MATCH_FORMAT,
+  matchFormatToSetsToPlay,
 } from '../../../../core/models/match.models';
-import type { SeriesFormat } from '../../../../core/models/match.models';
+import type { MatchFormat } from '../../../../core/models/match.models';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -31,7 +31,7 @@ const REQUIRED_BOT_COUNT = 2;
 
 /**
  * Configuración de una partida bot-vs-bot (§9.2b): se eligen DOS bots distintos
- * y un formato de serie. Al crear, el usuario queda dueño/ocupado y se lo lleva a
+ * y un formato de partida. Al crear, el usuario queda dueño/ocupado y se lo lleva a
  * espectar la partida. Espejo de BotsConfigPageComponent pero con doble selección.
  */
 @Component({
@@ -39,7 +39,7 @@ const REQUIRED_BOT_COUNT = 2;
   standalone: true,
   imports: [
     BotCardComponent,
-    SeriesFormatSelectorComponent,
+    MatchFormatSelectorComponent,
     MatProgressSpinnerModule,
     BackButtonComponent,
   ],
@@ -66,7 +66,7 @@ export class BotVsBotConfigPageComponent implements OnInit {
   readonly catalogError = signal<string | null>(null);
   /** Ids de los bots elegidos (máximo dos, siempre distintos). */
   readonly selectedBotIds = signal<readonly string[]>([]);
-  readonly seriesFormat = signal<SeriesFormat>(DEFAULT_SERIES_FORMAT);
+  readonly matchFormat = signal<MatchFormat>(DEFAULT_MATCH_FORMAT);
   readonly creatingMatch = signal<boolean>(false);
   readonly createMatchError = signal<string | null>(null);
 
@@ -154,8 +154,8 @@ export class BotVsBotConfigPageComponent implements OnInit {
     this.selectedBotIds.set([...current, botId]);
   }
 
-  onChangeFormat(format: SeriesFormat): void {
-    this.seriesFormat.set(format);
+  onChangeFormat(format: MatchFormat): void {
+    this.matchFormat.set(format);
   }
 
   goBack(): void {
@@ -178,7 +178,7 @@ export class BotVsBotConfigPageComponent implements OnInit {
       .createBotVsBotMatch({
         botOneId,
         botTwoId,
-        gamesToPlay: seriesFormatToGamesToPlay(this.seriesFormat()),
+        setsToPlay: matchFormatToSetsToPlay(this.matchFormat()),
       })
       .subscribe({
         next: ({ matchId }) => {

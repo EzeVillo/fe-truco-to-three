@@ -13,7 +13,7 @@ import { MatchEventQueueService } from '../../services/match-event-queue.service
 import { RematchStateService } from '../../services/rematch-state.service';
 import { MatchCallAudioService } from '../../services/match-call-audio.service';
 import { BackgroundMusicService } from '../../services/background-music.service';
-import { GameWonDialogComponent } from '../../components/game-won-dialog/game-won-dialog.component';
+import { SetWonDialogComponent } from '../../components/set-won-dialog/set-won-dialog.component';
 import { EnvidoResultDialogComponent } from '../../components/envido-result-dialog/envido-result-dialog.component';
 import {
   RematchDialogComponent,
@@ -52,7 +52,7 @@ describe('MatchScreenComponent', () => {
       imports: [
         MatchScreenComponent,
         MatDialogModule,
-        GameWonDialogComponent,
+        SetWonDialogComponent,
         EnvidoResultDialogComponent,
       ],
       providers: [
@@ -101,7 +101,7 @@ describe('MatchScreenComponent', () => {
       matchId: 'lobby-match',
       status: 'WAITING_FOR_PLAYERS',
       playerTwoUsername: null,
-      roundGame: null,
+      currentRound: null,
       lobby: {
         visibility: 'PUBLIC',
         joinCode: 'CODE99',
@@ -157,7 +157,7 @@ describe('MatchScreenComponent', () => {
       ...mockMatchViewerPlayerOne,
       status: 'WAITING_FOR_PLAYERS',
       playerTwoUsername: null,
-      roundGame: null,
+      currentRound: null,
     });
     matchStateService.error.set(false);
     fixture.detectChanges();
@@ -172,7 +172,7 @@ describe('MatchScreenComponent', () => {
     matchStateService.state.set({
       ...mockMatchViewerPlayerOne,
       status: 'READY',
-      roundGame: null,
+      currentRound: null,
     });
     matchStateService.error.set(false);
     fixture.detectChanges();
@@ -457,7 +457,7 @@ describe('MatchScreenComponent', () => {
       expect(fixture.componentInstance.opponentCallText()).toBeNull();
     });
 
-    it('limpia call texts ante GAME_STARTED', () => {
+    it('limpia call texts ante SET_STARTED', () => {
       setupComponent({ matchId: 'test-match' });
       matchStateService.state.set(mockMatchViewerPlayerOne);
       fixture.detectChanges();
@@ -467,9 +467,9 @@ describe('MatchScreenComponent', () => {
 
       matchStateService.matchEvent$.next({
         matchId: 'test-match',
-        eventType: 'GAME_STARTED',
+        eventType: 'SET_STARTED',
         timestamp: Date.now(),
-        payload: { gameNumber: 2 },
+        payload: { setNumber: 2 },
         stateVersion: 4,
       });
 
@@ -489,7 +489,7 @@ describe('MatchScreenComponent', () => {
         matchId: 'test-match',
         eventType: 'MATCH_FINISHED',
         timestamp: Date.now(),
-        payload: { winnerSeat: 'PLAYER_ONE', gamesWonPlayerOne: 1, gamesWonPlayerTwo: 0 },
+        payload: { winnerSeat: 'PLAYER_ONE', setsWonPlayerOne: 1, setsWonPlayerTwo: 0 },
         stateVersion: 4,
       });
 
@@ -512,8 +512,8 @@ describe('MatchScreenComponent', () => {
         payload: {
           winnerSeat: 'PLAYER_ONE',
           abandonerSeat: 'PLAYER_TWO',
-          gamesWonPlayerOne: 0,
-          gamesWonPlayerTwo: 0,
+          setsWonPlayerOne: 0,
+          setsWonPlayerTwo: 0,
         },
         stateVersion: 4,
       });
@@ -537,8 +537,8 @@ describe('MatchScreenComponent', () => {
         payload: {
           winnerSeat: 'PLAYER_ONE',
           loserSeat: 'PLAYER_TWO',
-          gamesWonPlayerOne: 0,
-          gamesWonPlayerTwo: 0,
+          setsWonPlayerOne: 0,
+          setsWonPlayerTwo: 0,
         },
         stateVersion: 4,
       });
@@ -693,8 +693,8 @@ describe('MatchScreenComponent', () => {
       setupComponent({ matchId: 'test-match' });
       matchStateService.state.set({
         ...mockMatchViewerPlayerOne,
-        roundGame: {
-          ...mockMatchViewerPlayerOne.roundGame!,
+        currentRound: {
+          ...mockMatchViewerPlayerOne.currentRound!,
           roundStatus: 'ENVIDO_IN_PROGRESS',
           currentEnvidoCall: 'ENVIDO',
           currentEnvidoCaller: 'martina',
@@ -789,7 +789,7 @@ describe('MatchScreenComponent', () => {
     });
   });
 
-  it('opens GameWonDialog on gameWon$ when local player wins', () => {
+  it('opens SetWonDialog on setWon$ when local player wins', () => {
     setupComponent({ matchId: 'test-match' });
     matchStateService.loading.set(false);
     matchStateService.state.set(mockMatchViewerPlayerOne);
@@ -797,18 +797,18 @@ describe('MatchScreenComponent', () => {
 
     const dialogSpy = vi.spyOn(fixture.componentInstance['dialog'], 'open');
 
-    matchStateService.gameWon$.next({ winnerSeat: 'PLAYER_ONE' });
+    matchStateService.setWon$.next({ winnerSeat: 'PLAYER_ONE' });
 
     expect(dialogSpy).toHaveBeenCalledOnce();
     const call = dialogSpy.mock.calls[0];
-    expect(call[0]).toBe(GameWonDialogComponent);
+    expect(call[0]).toBe(SetWonDialogComponent);
     expect(call[1]?.['data']).toMatchObject({
       matchFinished: false,
       localWonMatch: true,
     });
   });
 
-  it('opens GameWonDialog on gameWon$ when local player loses', () => {
+  it('opens SetWonDialog on setWon$ when local player loses', () => {
     setupComponent({ matchId: 'test-match' });
     matchStateService.loading.set(false);
     matchStateService.state.set(mockMatchViewerPlayerOne);
@@ -816,11 +816,11 @@ describe('MatchScreenComponent', () => {
 
     const dialogSpy = vi.spyOn(fixture.componentInstance['dialog'], 'open');
 
-    matchStateService.gameWon$.next({ winnerSeat: 'PLAYER_TWO' });
+    matchStateService.setWon$.next({ winnerSeat: 'PLAYER_TWO' });
 
     expect(dialogSpy).toHaveBeenCalledOnce();
     const call = dialogSpy.mock.calls[0];
-    expect(call[0]).toBe(GameWonDialogComponent);
+    expect(call[0]).toBe(SetWonDialogComponent);
     expect(call[1]?.['data']).toMatchObject({
       matchFinished: false,
       localWonMatch: false,
@@ -944,7 +944,7 @@ describe('MatchScreenComponent', () => {
       expect(resumeSpy).toHaveBeenCalledOnce();
     });
 
-    it('GameWonDialog: abre modal y llama resumeAck recién en afterClosed', () => {
+    it('SetWonDialog: abre modal y llama resumeAck recién en afterClosed', () => {
       setupComponent({ matchId: 'test-match' });
       matchStateService.loading.set(false);
       matchStateService.state.set(mockMatchViewerPlayerOne);
@@ -961,10 +961,10 @@ describe('MatchScreenComponent', () => {
           >,
         );
 
-      matchStateService.gameWon$.next({ winnerSeat: 'PLAYER_ONE' });
+      matchStateService.setWon$.next({ winnerSeat: 'PLAYER_ONE' });
 
       expect(dialogSpy).toHaveBeenCalledOnce();
-      expect(dialogSpy.mock.calls[0][0]).toBe(GameWonDialogComponent);
+      expect(dialogSpy.mock.calls[0][0]).toBe(SetWonDialogComponent);
       expect(resumeSpy).not.toHaveBeenCalled();
 
       afterClosed$.next();
@@ -997,8 +997,8 @@ describe('MatchScreenComponent', () => {
 
       matchStateService.matchEnded$.next({
         winnerSeat: 'PLAYER_ONE',
-        gamesWonPlayerOne: 2,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 0,
         reason: 'FINISHED',
       });
       fixture.detectChanges();
@@ -1042,8 +1042,8 @@ describe('MatchScreenComponent', () => {
 
       matchStateService.matchEnded$.next({
         winnerSeat: 'PLAYER_ONE',
-        gamesWonPlayerOne: 2,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 0,
         reason: 'FINISHED',
       });
       fixture.detectChanges();
@@ -1118,8 +1118,8 @@ describe('MatchScreenComponent', () => {
       // Fin de partida → modal de resultado → al cerrarlo se abre el de revancha.
       matchStateService.matchEnded$.next({
         winnerSeat: 'PLAYER_ONE',
-        gamesWonPlayerOne: 2,
-        gamesWonPlayerTwo: 0,
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 0,
         reason: 'FINISHED',
       });
       fixture.detectChanges();

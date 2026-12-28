@@ -66,7 +66,7 @@ function resolveResponderSeat(round: RoundState, viewerSeat: ViewerSeat): Viewer
  * fuerza exacta del canto pendiente, así que el bubble es exacto en ambos casos.
  */
 export function derivePendingCall(state: MatchState): PendingCallDisplay | null {
-  const round = state.roundGame;
+  const round = state.currentRound;
   if (!round) {
     return null;
   }

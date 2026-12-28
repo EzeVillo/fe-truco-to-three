@@ -113,7 +113,7 @@
   }
 
   &__spinner {
-    --mdc-circular-progress-active-indicator-color: var(--t3-cta-text-on);
+    --mat-progress-spinner-active-indicator-color: var(--t3-cta-text-on);
   }
 
   @media (min-width: 1024px) {

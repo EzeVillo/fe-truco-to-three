@@ -91,7 +91,12 @@
   }
 
   &__spinner {
-    --mdc-circular-progress-active-indicator-color: var(--t3-cta-text-on);
+    --mat-progress-spinner-active-indicator-color: var(--t3-wood-500);
+
+    // Sobre el CTA claro el acento de madera no contrasta.
+    .t3-btn--primary & {
+      --mat-progress-spinner-active-indicator-color: var(--t3-cta-text-on);
+    }
   }
 
   @media (min-width: 1024px) {

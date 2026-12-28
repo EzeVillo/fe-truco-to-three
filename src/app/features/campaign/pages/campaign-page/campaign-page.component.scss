@@ -346,7 +346,11 @@
   }
 
   &__row-spinner {
-    --mdc-circular-progress-active-indicator-color: var(--t3-wood-500);
+    --mat-progress-spinner-active-indicator-color: var(--t3-wood-500);
+
+    // 16 px + margen = los 24 px del ícono que reemplaza: el botón no cambia de ancho
+    // y el círculo gira centrado donde estaba el joystick.
+    margin: var(--t3-gap-xs);
   }
 
   @media (min-width: 1024px) {

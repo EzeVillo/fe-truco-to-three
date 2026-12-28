@@ -21,7 +21,9 @@
           </p>
 
           @if (enqueuedAt()) {
-            <p class="quick-match__meta">Búsqueda activa desde {{ enqueuedAt() }}</p>
+            <p class="quick-match__meta">
+              Búsqueda activa desde las {{ enqueuedAt() | date: 'HH:mm' }}
+            </p>
           }
 
           @if (error()) {

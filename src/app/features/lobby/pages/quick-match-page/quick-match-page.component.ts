@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -31,7 +32,7 @@ type QuickMatchUiState = 'idle' | 'submitting' | 'searching' | 'cancelling' | 'm
 @Component({
   selector: 'app-quick-match-page',
   standalone: true,
-  imports: [BackButtonComponent, MatProgressSpinnerModule, MatchFormatSelectorComponent],
+  imports: [DatePipe, BackButtonComponent, MatProgressSpinnerModule, MatchFormatSelectorComponent],
   templateUrl: './quick-match-page.component.html',
   styleUrl: './quick-match-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

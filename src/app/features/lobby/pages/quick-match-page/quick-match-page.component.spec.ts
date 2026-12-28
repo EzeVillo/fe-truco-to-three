@@ -87,7 +87,7 @@ describe('QuickMatchPageComponent', () => {
     expect(apiMock.enterQuickMatch).toHaveBeenCalledWith({ setsToPlay: 5 });
   });
 
-  it('renderiza estado SEARCHING con enqueuedAt y formato elegido', () => {
+  it('renderiza estado SEARCHING con el formato elegido', () => {
     const { fixture, component, apiMock } = setup();
     apiMock.enterQuickMatch.mockReturnValue(
       of({ status: 'SEARCHING', matchId: null, enqueuedAt: '2026-05-20T10:00:00Z' }),
@@ -99,7 +99,20 @@ describe('QuickMatchPageComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Buscando rival');
     expect(text).toContain('Mejor de 3');
-    expect(text).toContain('2026-05-20T10:00:00Z');
+  });
+
+  it('muestra la hora de inicio de la búsqueda en hora local, sin la fecha ISO', () => {
+    const { fixture, component, apiMock } = setup();
+    // Sin zona: es hora local, así el test da igual en cualquier huso.
+    const enqueuedAt = new Date('2026-05-20T20:34:57').toISOString();
+    apiMock.enterQuickMatch.mockReturnValue(of({ status: 'SEARCHING', matchId: null, enqueuedAt }));
+
+    component.onSearch();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Búsqueda activa desde las 20:34');
+    expect(text).not.toContain(enqueuedAt);
   });
 
   it('retoma la búsqueda al reconectar, porque el backend la canceló al caerse el socket', () => {

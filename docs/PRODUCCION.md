@@ -51,8 +51,7 @@ La retirada de los cuatro sitios se documenta en
 
 Completar login, invitaciones, recargas en rutas profundas, eventos de partida,
 cartas, audio, manifest y actualización de PWA. La comprobación WebSocket sin
-sesión no demuestra esos flujos. Las pruebas del repo son automatizadas;
-el agente no abre el navegador ni levanta el dev server.
+sesión no demuestra esos flujos.
 
 La API conserva su gateway, su rate limiter y su origen Java en Render. No usar
 el `onrender.com` directo como fallback. La clave privada del gateway sigue

@@ -1,35 +1,51 @@
 <section class="lobby">
   <div class="lobby__inner">
-    <h1 class="lobby__title">Modos de juego</h1>
+    <h1 class="lobby__title">¿Contra quién jugás?</h1>
 
-    <button type="button" class="lobby__cta" appNavPending (click)="goToCampaign()">
-      <span class="lobby__cta-title">Modo campaña</span>
-      <span class="lobby__cta-subtitle">Escalá el ranking de 100 bots hasta el puesto #1</span>
-    </button>
+    <div class="lobby__groups">
+      <section class="lobby__group" aria-labelledby="lobby-bots">
+        <h2 id="lobby-bots" class="lobby__group-title">Contra bots</h2>
 
-    <button type="button" class="lobby__cta" appNavPending (click)="goToBots()">
-      <span class="lobby__cta-title">Jugar contra bots</span>
-      <span class="lobby__cta-subtitle">Elegí tu oponente y a cuántos sets jugar</span>
-    </button>
+        <button
+          type="button"
+          class="lobby__option lobby__option--main"
+          appNavPending
+          (click)="goToBots()"
+        >
+          <span class="lobby__option-title">Jugar contra bots</span>
+          <span class="lobby__option-detail">Elegí tu oponente y a cuántos sets jugar</span>
+        </button>
 
-    <button type="button" class="lobby__cta" appNavPending (click)="goToBotsDuel()">
-      <span class="lobby__cta-title">Mirar dos bots</span>
-      <span class="lobby__cta-subtitle">Armá un duelo entre bots y mirá la partida en vivo</span>
-    </button>
+        <button type="button" class="lobby__option" appNavPending (click)="goToCampaign()">
+          <span class="lobby__option-title">Modo campaña</span>
+          <span class="lobby__option-detail">Escalá el ranking de 100 bots hasta el puesto #1</span>
+        </button>
 
-    <button type="button" class="lobby__cta" appNavPending (click)="goToQuickMatch()">
-      <span class="lobby__cta-title">Partida rápida</span>
-      <span class="lobby__cta-subtitle">Buscá rival automáticamente y jugá online</span>
-    </button>
+        <button type="button" class="lobby__option" appNavPending (click)="goToBotsDuel()">
+          <span class="lobby__option-title">Mirar dos bots</span>
+          <span class="lobby__option-detail">Armá un duelo entre bots y miralo en vivo</span>
+        </button>
+      </section>
 
-    <button type="button" class="lobby__cta" appNavPending (click)="goToOnline()">
-      <span class="lobby__cta-title">Jugar online</span>
-      <span class="lobby__cta-subtitle">Creá una partida privada o unite con un código</span>
-    </button>
+      <section class="lobby__group" aria-labelledby="lobby-people">
+        <h2 id="lobby-people" class="lobby__group-title">Con otra persona</h2>
 
-    <button type="button" class="lobby__cta" appNavPending (click)="goToRules()">
-      <span class="lobby__cta-title">Reglas de la variante</span>
-      <span class="lobby__cta-subtitle">Consultá qué cambia en Truco a 3 puntos</span>
-    </button>
+        <button type="button" class="lobby__option" appNavPending (click)="goToQuickMatch()">
+          <span class="lobby__option-title">Partida rápida</span>
+          <span class="lobby__option-detail">Te buscamos rival automáticamente</span>
+        </button>
+
+        <button type="button" class="lobby__option" appNavPending (click)="goToOnline()">
+          <span class="lobby__option-title">Jugar online</span>
+          <span class="lobby__option-detail">
+            Sumate a una partida abierta, creá la tuya o entrá con un código
+          </span>
+        </button>
+      </section>
+    </div>
+
+    <a class="lobby__rules" routerLink="/reglas" data-ui-click>
+      ¿Primera vez? Mirá qué cambia en Truco a 3
+    </a>
   </div>
 </section>

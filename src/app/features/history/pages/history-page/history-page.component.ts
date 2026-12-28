@@ -1,3 +1,4 @@
+import { MatIconModule } from '@angular/material/icon';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,7 +18,7 @@ import { BackButtonComponent } from '../../../../shared/components/back-button';
 @Component({
   selector: 'app-history-page',
   standalone: true,
-  imports: [BackButtonComponent],
+  imports: [MatIconModule, BackButtonComponent],
   templateUrl: './history-page.component.html',
   styleUrl: './history-page.component.scss',
 })

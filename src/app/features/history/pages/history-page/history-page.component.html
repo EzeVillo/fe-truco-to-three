@@ -32,9 +32,21 @@
             <div class="history-page__match-top">
               <span class="history-page__opponent">
                 @if (entry.opponentIsBot) {
-                  <span class="history-page__rival-badge" aria-label="Rival bot">🤖</span>
+                  <mat-icon
+                    class="history-page__rival-badge"
+                    role="img"
+                    aria-label="Rival bot"
+                    aria-hidden="false"
+                    >smart_toy</mat-icon
+                  >
                 } @else {
-                  <span class="history-page__rival-badge" aria-label="Rival humano">👤</span>
+                  <mat-icon
+                    class="history-page__rival-badge"
+                    role="img"
+                    aria-label="Rival humano"
+                    aria-hidden="false"
+                    >person</mat-icon
+                  >
                 }
                 {{ entry.opponentName }}
               </span>

@@ -16,7 +16,7 @@
   <div class="global-header__center">
     @if (showSpectatorBadge()) {
       <span class="global-header__spectator-badge" aria-label="Espectadores mirando la partida">
-        <span aria-hidden="true">👁</span> {{ spectatorCount() }}
+        <mat-icon aria-hidden="true">visibility</mat-icon> {{ spectatorCount() }}
       </span>
     }
   </div>
@@ -33,7 +33,9 @@
           aria-controls="global-header-sound"
           (click)="toggleSound()"
         >
-          <span aria-hidden="true">{{ effectsVolume.enabled() ? '🔊' : '🔇' }}</span>
+          <mat-icon aria-hidden="true">{{
+            effectsVolume.enabled() ? 'volume_up' : 'volume_off'
+          }}</mat-icon>
         </button>
 
         @if (soundOpen()) {
@@ -53,7 +55,9 @@
                 "
                 (click)="toggleEffects()"
               >
-                <span aria-hidden="true">{{ effectsVolume.enabled() ? '🔊' : '🔇' }}</span>
+                <mat-icon aria-hidden="true">{{
+                  effectsVolume.enabled() ? 'volume_up' : 'volume_off'
+                }}</mat-icon>
               </button>
               <input
                 type="range"
@@ -79,7 +83,9 @@
                   [class.global-header__music-toggle--muted]="!backgroundMusic.enabled()"
                   (click)="toggleMusic()"
                 >
-                  <span aria-hidden="true">🎵</span>
+                  <mat-icon aria-hidden="true">{{
+                    backgroundMusic.enabled() ? 'music_note' : 'music_off'
+                  }}</mat-icon>
                 </button>
                 <input
                   type="range"

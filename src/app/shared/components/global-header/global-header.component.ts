@@ -1,3 +1,4 @@
+import { MatIconModule } from '@angular/material/icon';
 import {
   ApplicationRef,
   Component,
@@ -30,7 +31,7 @@ import { ChatStore } from '../../../features/chat/services/chat.store';
 @Component({
   selector: 'app-global-header',
   standalone: true,
-  imports: [RouterLink],
+  imports: [MatIconModule, RouterLink],
   templateUrl: './global-header.component.html',
   styleUrl: './global-header.component.scss',
 })
@@ -102,7 +103,7 @@ export class GlobalHeaderComponent {
 
   /** Conteo de espectadores de la partida en curso (jugador o espectador). */
   readonly spectatorCount = this.spectatorCountStore.count;
-  /** El badge `👁 N` se muestra dentro de una partida y sólo cuando hay ≥ 1 espectador. */
+  /** El contador de espectadores se muestra dentro de una partida y sólo cuando hay ≥ 1 espectador. */
   readonly showSpectatorBadge = computed(
     () => (this.inMatch() || this.isSpectating()) && this.spectatorCount() > 0,
   );

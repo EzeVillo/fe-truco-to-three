@@ -1,19 +1,13 @@
-<svg
-  class="tally"
-  [class.tally--detailed]="detailed()"
-  [attr.viewBox]="viewBox()"
-  aria-hidden="true"
-  focusable="false"
->
+<svg class="tally" viewBox="4 6 316 300" aria-hidden="true" focusable="false">
   @for (slot of slots; track slot) {
     <use
       class="tally__match"
       [class.tally__match--pending]="slot > points()"
       [class.tally__match--busted]="points() > 3"
-      [attr.href]="source() + '#fosforo-' + slot"
+      [attr.href]="'icon.svg#fosforo-' + slot"
     />
   }
   @if (points() > 3) {
-    <use class="tally__burnt" [attr.href]="source() + '#fosforo-quemado'" />
+    <use class="tally__burnt" href="icon.svg#fosforo-quemado" />
   }
 </svg>

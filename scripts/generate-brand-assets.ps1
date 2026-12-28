@@ -1,5 +1,5 @@
-# Exporta a PNG los dibujos de public/logo.svg y public/icon.svg, que son los originales.
-# Sólo entiende lo que esos archivos usan: <g transform="translate() rotate()"> y <path>.
+# Exporta a PNG los dibujos de public/icon.svg y docs/branding/caja-abierta.svg, que son los originales.
+# Sólo entiende lo que esos archivos usan: <g transform="translate() rotate() scale()"> y <path>.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $publicDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'public'
@@ -15,12 +15,16 @@ function Add-Paths($context, $node) {
       $n = [regex]::Matches($child.transform, '-?[\d.]+') | ForEach-Object { [double]::Parse($_.Value, $inv) }
       $context.PushTransform([System.Windows.Media.TranslateTransform]::new($n[0], $n[1]))
       $context.PushTransform([System.Windows.Media.RotateTransform]::new($n[2]))
+      $k = if ($n.Count -gt 3) { $n[3] } else { 1 }
+      $context.PushTransform([System.Windows.Media.ScaleTransform]::new($k, $k))
       Add-Paths $context $child
-      $context.Pop(); $context.Pop()
+      $context.Pop(); $context.Pop(); $context.Pop()
     } elseif ($child.LocalName -eq 'path') {
       $fill = if ($child.fill -ne 'none') { New-Brush $child.fill }
       $pen = if ($child.stroke) { [System.Windows.Media.Pen]::new((New-Brush $child.stroke), [double]::Parse($child.'stroke-width', $inv)) }
-      $context.DrawGeometry($fill, $pen, [System.Windows.Media.Geometry]::Parse($child.d))
+      if ($pen) { $pen.LineJoin = 'Round' }
+      # F1: el mismo relleno que usa SVG (nonzero).
+      $context.DrawGeometry($fill, $pen, [System.Windows.Media.Geometry]::Parse("F1 $($child.d)"))
     }
   }
 }
@@ -50,4 +54,4 @@ Export-Png 'icon.svg' 'icon.png' 256 256 1 ''
 foreach ($size in 180, 192, 512) {
   Export-Png 'icon.svg' "icons/icon-$size.png" $size $size 0.78 '#062618'
 }
-Export-Png 'logo.svg' 'og-image.png' 1200 630 0.82 '#0a3a26'
+Export-Png '../docs/branding/caja-abierta.svg' 'og-image.png' 1200 630 0.9 '#062618'

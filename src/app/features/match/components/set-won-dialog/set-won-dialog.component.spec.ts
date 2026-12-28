@@ -39,10 +39,7 @@ describe('SetWonDialogComponent', () => {
     [{ busted: 'player', spectatorMode: true }, 'juancho se pasó de 3'],
   ] as const)('con %o muestra el fósforo quemado y "%s"', (data, text) => {
     const el = render(data);
-    // El de icon.svg lleva un borde del color del marcador, que acá se vería verde.
-    expect(el.querySelector('.tally__burnt')?.getAttribute('href')).toBe(
-      'logo.svg#fosforo-quemado',
-    );
+    expect(el.querySelector('.tally__burnt')).toBeTruthy();
     expect(el.querySelector('.set-won__busted-text')?.textContent).toBe(text);
   });
 

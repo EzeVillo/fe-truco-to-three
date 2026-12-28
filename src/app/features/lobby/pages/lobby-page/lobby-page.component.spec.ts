@@ -42,6 +42,24 @@ describe('LobbyPageComponent', () => {
     expect(main[0].nativeElement.textContent).toContain('Jugar contra bots');
   });
 
+  it('separa mirar bots de los modos en los que se juega', () => {
+    const fixture = TestBed.createComponent(LobbyPageComponent);
+    fixture.detectChanges();
+
+    const groups = fixture.debugElement.queryAll(By.css('.lobby__group')).map((group) => ({
+      title: group.query(By.css('.lobby__group-title')).nativeElement.textContent.trim(),
+      options: group
+        .queryAll(By.css('.lobby__option-title'))
+        .map((option) => option.nativeElement.textContent.trim()),
+    }));
+
+    expect(groups).toEqual([
+      { title: 'Contra bots', options: ['Jugar contra bots', 'Modo campaña'] },
+      { title: 'Con otra persona', options: ['Partida rápida', 'Jugar online'] },
+      { title: 'Para mirar', options: ['Mirar dos bots'] },
+    ]);
+  });
+
   it('enlaza a las reglas de la variante', () => {
     const fixture = TestBed.createComponent(LobbyPageComponent);
     fixture.detectChanges();

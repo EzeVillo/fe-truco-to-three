@@ -20,11 +20,6 @@
           <span class="lobby__option-title">Modo campaña</span>
           <span class="lobby__option-detail">Escalá el ranking de 100 bots hasta el puesto #1</span>
         </button>
-
-        <button type="button" class="lobby__option" appNavPending (click)="goToBotsDuel()">
-          <span class="lobby__option-title">Mirar dos bots</span>
-          <span class="lobby__option-detail">Armá un duelo entre bots y miralo en vivo</span>
-        </button>
       </section>
 
       <section class="lobby__group" aria-labelledby="lobby-people">
@@ -40,6 +35,15 @@
           <span class="lobby__option-detail">
             Sumate a una partida abierta, creá la tuya o entrá con un código
           </span>
+        </button>
+      </section>
+
+      <section class="lobby__group lobby__group--watch" aria-labelledby="lobby-watch">
+        <h2 id="lobby-watch" class="lobby__group-title">Para mirar</h2>
+
+        <button type="button" class="lobby__option" appNavPending (click)="goToBotsDuel()">
+          <span class="lobby__option-title">Mirar dos bots</span>
+          <span class="lobby__option-detail">Armá un duelo entre bots y miralo en vivo</span>
         </button>
       </section>
     </div>

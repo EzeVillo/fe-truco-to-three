@@ -2,17 +2,13 @@
   <div class="global-header__left">
     @if (busy()) {
       <span class="global-header__brand global-header__brand--disabled" aria-disabled="true">
-        <img src="icon.png" alt="" class="global-header__brand-logo" />
-        <span class="global-header__brand-text"
-          >Truco<span class="global-header__brand-accent">a 3</span></span
-        >
+        <img src="icon.svg" alt="" class="global-header__brand-logo" />
+        <span class="global-header__brand-text">Truco a 3</span>
       </span>
     } @else {
       <a class="global-header__brand" [routerLink]="authStore.isAuthenticated() ? '/lobby' : '/'">
-        <img src="icon.png" alt="" class="global-header__brand-logo" />
-        <span class="global-header__brand-text"
-          >Truco<span class="global-header__brand-accent">a 3</span></span
-        >
+        <img src="icon.svg" alt="" class="global-header__brand-logo" />
+        <span class="global-header__brand-text">Truco a 3</span>
       </a>
     }
   </div>

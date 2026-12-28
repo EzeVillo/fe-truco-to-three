@@ -58,7 +58,7 @@
     margin: 0;
     font-size: 0.95rem;
     font-weight: 700;
-    color: var(--t3-gold-500);
+    color: var(--t3-wood-500);
   }
 
   &__section-hint {
@@ -182,17 +182,17 @@
   @media (hover: hover) {
     &:hover {
       background: var(--t3-btn-neutral-bg-hover);
-      border-color: var(--t3-gold-400);
+      border-color: var(--t3-wood-400);
     }
   }
 
   &:active {
     background: var(--t3-btn-neutral-bg-hover);
-    border-color: var(--t3-gold-500);
+    border-color: var(--t3-wood-500);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 
@@ -207,7 +207,7 @@
   background: var(--t3-cta-bg);
   border-color: transparent;
   color: var(--t3-cta-text-on);
-  box-shadow: var(--t3-shadow-gold);
+  box-shadow: var(--t3-shadow-cta);
 
   @media (hover: hover) {
     &:hover:not(:disabled, [disabled]) {
@@ -220,7 +220,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 

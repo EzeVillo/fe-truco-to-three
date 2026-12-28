@@ -108,6 +108,38 @@ describe('MatchStatusPanelComponent', () => {
     }
   });
 
+  it('muestra los puntos de cada jugador con fósforos', () => {
+    fixture.componentRef.setInput('view', createMockView());
+    fixture.detectChanges();
+
+    const [self, opponent] = fixture.nativeElement.querySelectorAll('.status-panel__score');
+    expect(self.getAttribute('aria-label')).toBe('juancho: 1 de 3 puntos');
+    expect(self.querySelectorAll('.tally__match--pending').length).toBe(2);
+    expect(opponent.getAttribute('aria-label')).toBe('martina: 0 de 3 puntos');
+    expect(opponent.querySelectorAll('.tally__match--pending').length).toBe(3);
+  });
+
+  it('avisa cuando un jugador se pasó de 3', () => {
+    const view = createMockView();
+    view.self.score = 4;
+    fixture.componentRef.setInput('view', view);
+    fixture.detectChanges();
+
+    const self = fixture.nativeElement.querySelector('.status-panel__score');
+    expect(self.getAttribute('aria-label')).toBe('juancho: 4 puntos, se pasó de 3');
+    expect(self.querySelector('.tally__burnt')).toBeTruthy();
+  });
+
+  it('dice en texto las partidas ganadas de la serie', () => {
+    const view = createMockView();
+    view.self.gamesWon = 1;
+    fixture.componentRef.setInput('view', view);
+    fixture.detectChanges();
+
+    const series = fixture.nativeElement.querySelector('.status-panel__series');
+    expect(series.textContent.trim()).toBe('Partidas ganadas 1 a 0 · Mejor de 3');
+  });
+
   describe('temporizador de turno (013-turn-timer)', () => {
     it('no renderiza el anillo y muestra los turn-dots cuando no hay plazo activo', () => {
       fixture.componentRef.setInput('view', createMockView(null));

@@ -5,14 +5,13 @@
     [class.guest-cta__button--primary]="variant === 'primary'"
     [disabled]="loading() || disabled || navigationLock.locked()"
     (click)="playAsGuest()"
-    aria-label="Jugar como invitado"
+    [attr.aria-label]="label"
   >
     @if (loading()) {
       <mat-spinner diameter="18" class="loading-spinner"></mat-spinner>
       <span>Ingresando...</span>
     } @else {
-      <span class="guest-cta__icon" aria-hidden="true">▶</span>
-      <span>Jugar como invitado</span>
+      <span>{{ label }}</span>
     }
   </button>
 

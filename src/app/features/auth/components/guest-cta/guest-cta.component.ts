@@ -23,10 +23,12 @@ export class GuestCtaComponent {
   @Input() disabled = false;
 
   /**
-   * Estilo visual del botón. `outline` (default) es el dorado sobre fondo transparente usado
-   * como acción secundaria; `primary` lo pinta lleno (amarillo) para destacarlo como CTA principal.
+   * Estilo visual del botón. `outline` (default) es la acción secundaria, sin relleno;
+   * `primary` lo pinta lleno para destacarlo como CTA principal.
    */
   @Input() variant: 'outline' | 'primary' = 'outline';
+
+  @Input() label = 'Jugar como invitado';
 
   /** Notifica al contenedor cuando cambia el estado de carga (para deshabilitar otros botones). */
   @Output() loadingChange = new EventEmitter<boolean>();

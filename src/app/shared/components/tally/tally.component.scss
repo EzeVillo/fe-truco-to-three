@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.tally {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  // Lugar del punto que falta: se insinúa para que se vea que el máximo es 3.
+  &__match--pending {
+    opacity: 0.16;
+  }
+}

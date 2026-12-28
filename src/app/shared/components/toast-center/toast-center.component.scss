@@ -80,7 +80,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--t3-gold-400);
+      outline: 2px solid var(--t3-wood-400);
       outline-offset: 2px;
     }
   }
@@ -92,7 +92,7 @@
     padding-right: 32px;
 
     strong {
-      color: var(--t3-gold-500);
+      color: var(--t3-wood-500);
     }
 
     p {
@@ -114,7 +114,7 @@
     border: 1px solid var(--t3-card-border);
     border-radius: var(--t3-radius-md);
     background: transparent;
-    color: var(--t3-gold-500);
+    color: var(--t3-wood-500);
     font: inherit;
     font-weight: 600;
     font-size: 0.9rem;
@@ -126,12 +126,12 @@
 
     @media (hover: hover) {
       &:hover {
-        border-color: var(--t3-gold-400);
+        border-color: var(--t3-wood-400);
       }
     }
 
     &:focus-visible {
-      outline: 2px solid var(--t3-gold-400);
+      outline: 2px solid var(--t3-wood-400);
       outline-offset: 2px;
     }
   }
@@ -180,7 +180,7 @@
     height: 24px;
     padding: 0 var(--t3-gap-xs);
     border-radius: 999px;
-    background: var(--t3-gold-500);
+    background: var(--t3-wood-500);
     color: var(--t3-cta-text-on);
     font-size: 0.75rem;
     font-weight: 700;

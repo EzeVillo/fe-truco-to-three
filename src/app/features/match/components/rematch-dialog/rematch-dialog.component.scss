@@ -11,7 +11,7 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--t3-gold-400);
+    color: var(--t3-wood-400);
     letter-spacing: 0.02em;
   }
 
@@ -46,14 +46,14 @@
   }
 
   &__spinner {
-    --mdc-circular-progress-active-indicator-color: var(--t3-gold-400);
+    --mdc-circular-progress-active-indicator-color: var(--t3-wood-400);
   }
 
   &__confirmed {
     margin: 0;
     font-size: 1.2rem;
     font-weight: 700;
-    color: var(--t3-gold-400);
+    color: var(--t3-wood-400);
   }
 
   &__error {
@@ -124,7 +124,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 
@@ -138,23 +138,23 @@
 
 .t3-btn--neutral {
   background: transparent;
-  border-color: var(--t3-gold-400);
-  color: var(--t3-gold-400);
+  border-color: var(--t3-wood-400);
+  color: var(--t3-wood-400);
 
   @media (hover: hover) {
     &:hover {
-      background: var(--t3-gold-400);
+      background: var(--t3-wood-400);
       color: var(--t3-cta-text-on);
     }
   }
 
   &:active {
-    background: var(--t3-gold-400);
+    background: var(--t3-wood-400);
     color: var(--t3-cta-text-on);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 }

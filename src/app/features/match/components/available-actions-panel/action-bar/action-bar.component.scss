@@ -40,13 +40,13 @@
 
 @media (hover: hover) {
   .action-bar__btn--enabled:hover {
-    background-color: var(--t3-gold-bg-subtle);
+    background-color: var(--t3-wood-bg-subtle);
     color: var(--t3-white);
   }
 }
 
 .action-bar__btn--enabled:active {
-  background-color: var(--t3-gold-bg-hover);
+  background-color: var(--t3-wood-bg-hover);
 }
 
 .action-bar__divider {

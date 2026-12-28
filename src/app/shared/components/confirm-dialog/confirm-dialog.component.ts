@@ -18,7 +18,7 @@ export interface ConfirmDialogData {
   /**
    * Variante visual de la acción de confirmación.
    * - 'destructive': estilo rojo (t3-btn--destructive).
-   * - 'primary': estilo dorado (t3-btn--primary). Default.
+   * - 'primary': acción principal (t3-btn--primary). Default.
    */
   variant?: 'destructive' | 'primary';
 }

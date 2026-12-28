@@ -16,15 +16,19 @@
   </h2>
 
   <div class="game-won__series">
-    <span class="game-won__series-label">Games</span>
+    <span class="game-won__series-label">Partidas ganadas</span>
 
     <div class="game-won__scoreboard">
       <div class="game-won__player">
         <span class="game-won__player-name" [title]="data.playerName">{{ data.playerName }}</span>
         <span
           class="game-won__player-games"
-          [class.game-won__player-games--win]="!data.spectatorMode && data.playerGamesWon >= data.opponentGamesWon"
-          [class.game-won__player-games--lose]="!data.spectatorMode && data.playerGamesWon < data.opponentGamesWon"
+          [class.game-won__player-games--win]="
+            !data.spectatorMode && data.playerGamesWon >= data.opponentGamesWon
+          "
+          [class.game-won__player-games--lose]="
+            !data.spectatorMode && data.playerGamesWon < data.opponentGamesWon
+          "
           [class.game-won__player-games--spectator]="data.spectatorMode"
         >
           {{ data.playerGamesWon }}
@@ -39,8 +43,12 @@
         }}</span>
         <span
           class="game-won__player-games"
-          [class.game-won__player-games--win]="!data.spectatorMode && data.opponentGamesWon > data.playerGamesWon"
-          [class.game-won__player-games--lose]="!data.spectatorMode && data.opponentGamesWon <= data.playerGamesWon"
+          [class.game-won__player-games--win]="
+            !data.spectatorMode && data.opponentGamesWon > data.playerGamesWon
+          "
+          [class.game-won__player-games--lose]="
+            !data.spectatorMode && data.opponentGamesWon <= data.playerGamesWon
+          "
           [class.game-won__player-games--spectator]="data.spectatorMode"
         >
           {{ data.opponentGamesWon }}

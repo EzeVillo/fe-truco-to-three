@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <defs>
+    <g id="fosforo-quemado" transform="translate(52 142) rotate(19)">
+      <path d="M0 -15 L112 -14 L112 15 L3 16 Z" fill="#ecd3a2"/>
+      <path d="M1 4 L112 4 L112 15 L3 16 Z" fill="#c59b62"/>
+      <path d="M94 -15 L172 -10 L198 -22 L218 -10 L214 8 L196 20 L172 10 L104 16 L112 4 L98 -4 Z" fill="#8f847b"/>
+    </g>
+  </defs>
+  <path d="M64 0 L256 0 C300 0 320 20 320 64 L320 256 C320 300 300 320 256 320 L64 320 C20 320 0 300 0 256 L0 64 C0 20 20 0 64 0 Z" fill="#062618"/>
+  <g id="fosforo-1" transform="translate(43 239) rotate(-61)">
+    <path d="M0 -15 L174 -14 L174 4 L1 4 Z" fill="#ecd3a2"/>
+    <path d="M1 4 L174 4 L174 15 L3 16 Z" fill="#c59b62"/>
+    <path d="M160 -19 C172 -26 188 -28 200 -25 C216 -21 224 -11 223 2 C222 17 210 26 194 26 C181 26 170 23 161 18 C165 6 165 -8 160 -19 Z" fill="#d2341f"/>
+  </g>
+  <g id="fosforo-2" transform="translate(178 47) rotate(58.5)">
+    <path d="M0 -16 L172 -14 L172 4 L-1 5 Z" fill="#ecd3a2"/>
+    <path d="M-1 5 L172 4 L172 15 L2 15 Z" fill="#c59b62"/>
+    <path d="M160 -18 C174 -23 184 -28 198 -26 C213 -24 221 -13 221 0 C221 15 211 24 197 26 C183 27 172 21 158 19 C163 7 164 -7 160 -18 Z" fill="#d2341f"/>
+  </g>
+  <g id="fosforo-3" transform="translate(272 273) rotate(181)">
+    <path d="M-1 -16 L174 -15 L174 -4 L0 -5 Z" fill="#c59b62"/>
+    <path d="M0 -5 L174 -4 L174 15 L3 15 Z" fill="#ecd3a2"/>
+    <path d="M160 -19 C174 -25 187 -27 201 -25 C216 -22 224 -11 223 2 C222 16 210 26 195 26 C182 25 173 20 161 18 C158 6 156 -8 160 -19 Z" fill="#d2341f"/>
+  </g>
+</svg>

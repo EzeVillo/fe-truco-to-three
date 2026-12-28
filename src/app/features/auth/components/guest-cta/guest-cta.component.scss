@@ -1,4 +1,4 @@
-// GuestCtaComponent — botón outline dorado.
+// GuestCtaComponent — botón para entrar sin cuenta.
 // Consume design tokens globales (ver src/styles.scss).
 
 .guest-cta {
@@ -9,9 +9,9 @@
   &__button {
     width: 100%;
     height: 44px;
-    border: 1px solid rgba(232, 183, 58, 0.55);
+    border: 1px solid var(--t3-wood-border-hover);
     background: transparent;
-    color: var(--t3-gold-500);
+    color: var(--t3-wood-500);
     border-radius: var(--t3-radius-md);
     font-size: 0.95rem;
     font-weight: 600;
@@ -28,8 +28,8 @@
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: var(--t3-gold-bg-subtle);
-        border-color: var(--t3-gold-500);
+        background: var(--t3-wood-bg-subtle);
+        border-color: var(--t3-wood-500);
       }
     }
 
@@ -38,12 +38,12 @@
       cursor: not-allowed;
     }
 
-    // Variante destacada: CTA principal pintado (amarillo lleno).
+    // Variante destacada: CTA principal, pintado.
     &--primary {
       border-color: transparent;
       background: var(--t3-cta-bg);
       color: var(--t3-cta-text-on);
-      box-shadow: var(--t3-shadow-gold);
+      box-shadow: var(--t3-shadow-cta);
 
       @media (hover: hover) {
         &:hover:not(:disabled) {
@@ -58,11 +58,6 @@
     }
   }
 
-  &__icon {
-    font-size: 0.75rem;
-    line-height: 1;
-  }
-
   &__error {
     color: var(--t3-danger);
     font-size: 0.82rem;
@@ -75,6 +70,6 @@
   display: inline-block;
 
   ::ng-deep circle {
-    stroke: var(--t3-gold-500) !important;
+    stroke: var(--t3-wood-500) !important;
   }
 }

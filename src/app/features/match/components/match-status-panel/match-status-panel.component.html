@@ -24,13 +24,16 @@
       </div>
 
       <div class="status-panel__score-col">
-        <span class="status-panel__score" [appScoreFlash]="view().self.score">{{
-          view().self.score
-        }}</span>
-        <span class="status-panel__divider">—</span>
-        <span class="status-panel__score" [appScoreFlash]="view().opponent.score">{{
-          view().opponent.score
-        }}</span>
+        @for (seat of [view().self, view().opponent]; track seat.seat) {
+          <span
+            class="status-panel__score"
+            role="img"
+            [attr.aria-label]="scoreLabel(seat)"
+            [appScoreFlash]="seat.score"
+          >
+            <app-tally [points]="seat.score" />
+          </span>
+        }
       </div>
 
       <div class="status-panel__player-col status-panel__player-col--right">
@@ -59,25 +62,6 @@
       </div>
     </div>
 
-    <div class="status-panel__series-row">
-      <div
-        class="status-panel__squares"
-        [attr.aria-label]="
-          view().seriesLabel +
-          ': ganaste ' +
-          view().self.gamesWon +
-          ', rival ' +
-          view().opponent.gamesWon
-        "
-      >
-        @for (slot of seriesSlots(); track $index) {
-          <span
-            class="status-panel__square"
-            [class.won-self]="slot === 'self'"
-            [class.won-opponent]="slot === 'opponent'"
-          ></span>
-        }
-      </div>
-    </div>
+    <p class="status-panel__series">{{ seriesText() }}</p>
   </div>
 </div>

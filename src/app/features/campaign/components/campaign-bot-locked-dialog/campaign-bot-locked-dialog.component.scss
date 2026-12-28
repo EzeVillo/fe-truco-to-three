@@ -14,15 +14,15 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: var(--t3-gold-bg-subtle);
-    border: 1px solid var(--t3-gold-500);
+    background: var(--t3-wood-bg-subtle);
+    border: 1px solid var(--t3-wood-500);
   }
 
   &__icon {
     font-size: 28px;
     width: 28px;
     height: 28px;
-    color: var(--t3-gold-400);
+    color: var(--t3-wood-400);
   }
 
   &__title {
@@ -73,17 +73,17 @@
   @media (hover: hover) {
     &:hover {
       background: var(--t3-btn-neutral-bg-hover);
-      border-color: var(--t3-gold-400);
+      border-color: var(--t3-wood-400);
     }
   }
 
   &:active {
     background: var(--t3-btn-neutral-bg-hover);
-    border-color: var(--t3-gold-500);
+    border-color: var(--t3-wood-500);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 }

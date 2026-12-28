@@ -164,7 +164,7 @@
     color: var(--t3-text-muted);
 
     &--active {
-      color: var(--t3-gold-400);
+      color: var(--t3-wood-400);
     }
   }
 
@@ -247,12 +247,12 @@
   @media (hover: hover) {
     &:hover {
       background: var(--t3-btn-neutral-bg-hover);
-      border-color: var(--t3-gold-400);
+      border-color: var(--t3-wood-400);
     }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 
@@ -266,7 +266,7 @@
   background: var(--t3-cta-bg);
   border-color: transparent;
   color: var(--t3-cta-text-on);
-  box-shadow: var(--t3-shadow-gold);
+  box-shadow: var(--t3-shadow-cta);
 
   @media (hover: hover) {
     &:hover:not(:disabled, [disabled]) {
@@ -275,7 +275,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 
@@ -300,7 +300,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 

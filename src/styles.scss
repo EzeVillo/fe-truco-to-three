@@ -22,9 +22,10 @@
   --t3-green-800: #0a3a26;
   --t3-green-700: #0d4a31;
   --t3-green-600: #155a3d;
-  --t3-gold-500: #e8b73a;
-  --t3-gold-400: #f0c54a;
-  --t3-gold-300: #f5d57a;
+  --t3-wood-500: #ecd3a2; // palito de fósforo: acentos, foco y selección
+  --t3-wood-400: #f1dfba;
+  --t3-wood-300: #f6ead0;
+  --t3-card-white: #f7f5ee; // blanco de la carta: acción principal
   --t3-text: #e6e9e5;
   --t3-text-muted: #9aa89d;
   --t3-text-dim: rgba(154, 168, 157, 0.55);
@@ -37,26 +38,31 @@
 
   // -- Tokens complementarios -------------------------------------------------
   --t3-white: #ffffff; // blanco puro (avatares, texto sobre fondo verde oscuro)
-  --t3-text-on-gold: #1a1a1a; // texto oscuro sobre fondos dorados
-  --t3-gold-bg-subtle: rgba(232, 183, 58, 0.08); // fondo sutil dorado (hover outline)
-  --t3-gold-bg-hover: rgba(232, 183, 58, 0.16); // fondo dorado más intenso en hover
-  --t3-gold-border-hover: rgba(232, 183, 58, 0.4); // borde dorado en hover
+  --t3-text-on-light: #1a1a1a; // texto oscuro sobre blanco carta o madera
+  --t3-wood-bg-subtle: rgba(236, 211, 162, 0.08); // fondo sutil (hover outline)
+  --t3-wood-bg-hover: rgba(236, 211, 162, 0.16); // fondo más intenso en hover
+  --t3-wood-border-hover: rgba(236, 211, 162, 0.4); // borde en hover
   --t3-accent-blue: #5a9eff; // azul para iconos de acciones secundarias (ej. mirar)
   --t3-tabs-bg: rgba(0, 0, 0, 0.18); // fondo de tabs/toggles de selección
   --t3-divider-line: rgba(255, 255, 255, 0.08); // línea divisora sutil sobre fondo oscuro
   // Temporizador de turno (feature 013-turn-timer)
-  --t3-timer-track: rgba(232, 183, 58, 0.18); // pista del anillo (tiempo consumido)
-  --t3-timer-progress: #e8b73a; // tiempo restante (dorado, = gold-500)
+  --t3-timer-track: rgba(236, 211, 162, 0.18); // pista del anillo (tiempo consumido)
+  --t3-timer-progress: #ecd3a2; // tiempo restante (= wood-500)
   --t3-timer-urgent: #f08a8a; // énfasis de urgencia ≤ 5 s (= danger)
+
+  // -- Tipografía --------------------------------------------------------------
+  // Truculenta para títulos y marca; Asap (tema de Material) para todo lo demás.
+  --t3-font-display: 'Truculenta', 'Asap', sans-serif;
 
   // -- Superficies ------------------------------------------------------------
   --t3-bg: var(--t3-green-800);
   --t3-bg-deep: var(--t3-green-900);
   --t3-card-bg: rgba(8, 44, 28, 0.85);
-  --t3-card-border: rgba(232, 183, 58, 0.18);
+  --t3-card-border: rgba(247, 245, 238, 0.16);
   --t3-input-bg: rgba(0, 0, 0, 0.22);
   --t3-input-border: rgba(255, 255, 255, 0.12);
-  --t3-input-border-focus: rgba(232, 183, 58, 0.6);
+  --t3-input-border-focus: rgba(236, 211, 162, 0.7);
+  --t3-input-ring-focus: 0 0 0 3px rgba(236, 211, 162, 0.16);
 
   // -- Layout / espaciado -----------------------------------------------------
   --t3-min-width: 360px; // ancho mínimo soportado
@@ -71,32 +77,32 @@
 
   // -- Sombras ----------------------------------------------------------------
   --t3-shadow-card: 0 12px 40px rgba(0, 0, 0, 0.45);
-  --t3-shadow-gold: 0 4px 14px rgba(232, 183, 58, 0.25);
+  --t3-shadow-cta: 0 2px 0 rgba(0, 0, 0, 0.3); // canto de carta apoyada, sin resplandor
 
   // -- Botones / CTAs (capa semántica) ----------------------------------------
-  --t3-cta-bg: var(--t3-gold-500);
-  --t3-cta-bg-hover: var(--t3-gold-400);
-  --t3-cta-text-on: var(--t3-text-on-gold);
-  --t3-cta-disabled-bg: rgba(232, 183, 58, 0.25);
+  --t3-cta-bg: var(--t3-card-white);
+  --t3-cta-bg-hover: var(--t3-white);
+  --t3-cta-text-on: var(--t3-text-on-light);
+  --t3-cta-disabled-bg: rgba(247, 245, 238, 0.25);
   --t3-cta-disabled-text: rgba(26, 26, 26, 0.55);
 
   // -- Botones neutros / secundarios ------------------------------------------
   --t3-btn-neutral-border: var(--t3-card-border);
-  --t3-btn-neutral-text: var(--t3-gold-500);
-  --t3-btn-neutral-bg-hover: var(--t3-gold-bg-subtle);
+  --t3-btn-neutral-text: var(--t3-card-white);
+  --t3-btn-neutral-bg-hover: var(--t3-wood-bg-subtle);
 
   // -- Segmented control ------------------------------------------------------
   --t3-segmented-bg: var(--t3-tabs-bg);
-  --t3-segmented-active-bg: var(--t3-gold-500);
-  --t3-segmented-active-text: var(--t3-text-on-gold);
+  --t3-segmented-active-bg: var(--t3-card-white);
+  --t3-segmented-active-text: var(--t3-text-on-light);
   --t3-segmented-inactive-text: var(--t3-text-muted);
 
   // -- Match screen tokens ----------------------------------------------------
   --t3-table-felt: #083a22;
   --t3-card-slot-border: rgba(255, 255, 255, 0.14);
   --t3-card-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  // Glow dorado de la carta ganadora de cada mano (animaciones de match).
-  --t3-card-win-glow: 0 0 0 2px var(--t3-gold-500), 0 0 12px rgba(232, 183, 58, 0.55);
+  // Borde de la carta ganadora de cada mano (animaciones de match).
+  --t3-card-win-glow: 0 0 0 2px var(--t3-wood-500), 0 0 12px rgba(236, 211, 162, 0.55);
 
   // -- Motion (curvas/duraciones) ---------------------------------------------
   // Curvas fuertes estilo "design eng": entradas/salidas con ease-out marcado,
@@ -157,7 +163,7 @@ html {
         primary: mat.$green-palette,
         tertiary: mat.$yellow-palette,
       ),
-      typography: Roboto,
+      typography: Asap,
       density: 0,
     )
   );
@@ -169,7 +175,6 @@ body {
   color: var(--t3-text);
   font:
     var(--mat-sys-body-medium),
-    'Inter',
     system-ui,
     -apple-system,
     sans-serif;
@@ -185,6 +190,11 @@ body {
   // Elimina el zoom por doble-tap (y el delay de 300ms) en táctil.
   // Mantiene el pinch-to-zoom para accesibilidad.
   touch-action: manipulation;
+}
+
+h1,
+h2 {
+  font-family: var(--t3-font-display);
 }
 
 // =============================================================================
@@ -303,7 +313,7 @@ router-outlet {
 .public-lobby-snackbar {
   --mdc-snackbar-container-color: var(--t3-green-700);
   --mdc-snackbar-supporting-text-color: var(--t3-text);
-  --mat-snack-bar-button-color: var(--t3-gold-400);
+  --mat-snack-bar-button-color: var(--t3-wood-400);
 }
 
 // =============================================================================

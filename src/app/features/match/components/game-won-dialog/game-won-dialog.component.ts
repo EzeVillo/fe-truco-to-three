@@ -65,18 +65,18 @@ export class GameWonDialogComponent {
     if (this.data.spectatorMode) {
       return this.data.matchFinished
         ? `Ganó ${this.winnerName}`
-        : `Game para ${this.winnerName}`;
+        : `Partida para ${this.winnerName}`;
     }
     if (this.isMatchWon) {
-      return '¡Ganaste el match!';
+      return '¡Ganaste!';
     }
     if (this.isMatchLost) {
-      return '¡Perdiste el match!';
+      return '¡Perdiste!';
     }
     if (this.isGameOnlyWon) {
-      return '¡Game ganado!';
+      return '¡Partida ganada!';
     }
-    return 'Game perdido';
+    return 'Partida perdida';
   }
 
   /** Texto de contexto según el estado de la serie, o `null` si no corresponde. */

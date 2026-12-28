@@ -14,7 +14,7 @@
     letter-spacing: 0.02em;
 
     &--won {
-      color: var(--t3-gold-400);
+      color: var(--t3-wood-400);
     }
 
     &--lost {
@@ -28,7 +28,7 @@
     align-items: center;
     gap: var(--t3-gap-xs);
     margin: var(--t3-gap-xs) 0;
-    color: var(--t3-gold-400);
+    color: var(--t3-wood-400);
 
     &--lost {
       color: var(--t3-text-muted);
@@ -131,7 +131,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 

@@ -11,11 +11,11 @@
     margin: 0;
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--t3-gold-400);
+    color: var(--t3-wood-400);
     letter-spacing: 0.02em;
 
     &--match-won {
-      color: var(--t3-gold-400);
+      color: var(--t3-wood-400);
     }
 
     &--match-lost {
@@ -102,7 +102,7 @@
     color: var(--t3-text-muted);
 
     &--match-won {
-      color: var(--t3-gold-400);
+      color: var(--t3-wood-400);
     }
 
     &--match-lost {
@@ -165,7 +165,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 

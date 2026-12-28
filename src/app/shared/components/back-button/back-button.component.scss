@@ -27,12 +27,12 @@
   @media (hover: hover) {
     &:hover {
       background: var(--t3-btn-neutral-bg-hover);
-      border-color: var(--t3-gold-400);
+      border-color: var(--t3-wood-400);
     }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 

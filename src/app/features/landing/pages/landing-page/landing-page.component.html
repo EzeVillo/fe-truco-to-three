@@ -1,58 +1,31 @@
 <div class="landing">
   <section class="landing__hero">
-    <img src="icon2.png" alt="Logo de Truco a 3" class="landing__logo" />
-
-    <h1 class="landing__headline">
-      Jugá truco a<br />
-      <span class="landing__accent">3 puntos exactos</span>
-    </h1>
-
-    <p class="landing__tagline">
-      La variante donde pasarse de 3 hace perder. Online, 1&nbsp;vs&nbsp;1, con series de 1, 3 o 5
-      partidas.
-    </p>
-
-    <div class="landing__ctas">
-      <a routerLink="/register" class="t3-btn t3-btn--primary" data-ui-click appNavPending
-        >Crear cuenta gratis</a
-      >
-      <a routerLink="/login" class="t3-btn t3-btn--neutral" data-ui-click appNavPending
-        >Iniciar sesión</a
-      >
+    <div class="landing__score">
+      <app-tally [points]="2" [detailed]="true" />
+      <p class="landing__score-label">Vas 2</p>
     </div>
 
-    <div class="landing__divider" aria-hidden="true">o</div>
+    <div class="landing__pitch">
+      <h1 class="landing__headline">Vas 2 y te cantan truco. Si querés y ganás, perdiste.</h1>
 
-    <div class="landing__guest-cta">
-      <app-guest-cta></app-guest-cta>
+      <p class="landing__explain">
+        En Truco a 3 se gana con 3 justos. El truco querido vale 2, y con 4 te pasaste.
+      </p>
+
+      <div class="landing__play">
+        <app-guest-cta variant="primary" label="Jugar ahora" />
+        <p class="landing__note">Entrás como invitado, sin crear una cuenta.</p>
+      </div>
+
+      <div class="landing__links">
+        <a routerLink="/login" class="landing__link" data-ui-click appNavPending>Ya tengo cuenta</a>
+        <a routerLink="/register" class="landing__link" data-ui-click appNavPending>Crear cuenta</a>
+        <a routerLink="/reglas" class="landing__link" data-ui-click appNavPending>Ver las reglas</a>
+      </div>
     </div>
-
-    <a routerLink="/reglas" class="landing__rules-link" data-ui-click appNavPending>
-      Ver las reglas de la variante →
-    </a>
   </section>
 
-  <section class="landing__features" aria-label="Características del juego">
-    <article class="landing__feature-card">
-      <span class="landing__feature-icon" aria-hidden="true">🎯</span>
-      <h2 class="landing__feature-title">Punto exacto</h2>
-      <p class="landing__feature-body">
-        Llegá exactamente a 3 o perdés el game. Cada decisión importa.
-      </p>
-    </article>
-
-    <article class="landing__feature-card">
-      <span class="landing__feature-icon" aria-hidden="true">🃏</span>
-      <h2 class="landing__feature-title">1 vs 1 online</h2>
-      <p class="landing__feature-body">
-        Jugá contra otros jugadores en tiempo real o practicá contra bots.
-      </p>
-    </article>
-
-    <article class="landing__feature-card">
-      <span class="landing__feature-icon" aria-hidden="true">🏆</span>
-      <h2 class="landing__feature-title">Series de 1, 3 o 5</h2>
-      <p class="landing__feature-body">Elegí el formato: partida única, mejor de 3 o mejor de 5.</p>
-    </article>
-  </section>
+  <p class="landing__modes">
+    Jugás 1 contra 1, con otra persona o contra bots. A una partida, al mejor de 3 o al mejor de 5.
+  </p>
 </div>

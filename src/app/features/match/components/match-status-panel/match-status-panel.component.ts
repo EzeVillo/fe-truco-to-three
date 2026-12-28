@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { MatchView } from '../../utils/derive-match-view';
+import type { MatchView, SeatView } from '../../utils/derive-match-view';
+import { TallyComponent } from '../../../../shared/components/tally/tally.component';
 import { ScoreFlashDirective } from '../../directives/score-flash.directive';
 
 @Component({
   selector: 'app-match-status-panel',
   standalone: true,
-  imports: [ScoreFlashDirective],
+  imports: [ScoreFlashDirective, TallyComponent],
   templateUrl: './match-status-panel.component.html',
   styleUrl: './match-status-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,35 +20,23 @@ export class MatchStatusPanelComponent {
   /** El plazo está en zona de urgencia (≤ 5 s). */
   readonly timerIsUrgent = input<boolean>(false);
 
-  readonly totalGamesWon = computed(
-    () => this.view().self.gamesWon + this.view().opponent.gamesWon,
-  );
-
   /** El reloj de turno corre sobre el asiento propio. */
   readonly selfTimerActive = computed(() => this.view().self.hasActiveDeadline);
 
   /** El reloj de turno corre sobre el asiento del rival. */
   readonly opponentTimerActive = computed(() => this.view().opponent.hasActiveDeadline);
 
-  /**
-   * Slots de la serie en formato "tug of war": las victorias propias se llenan
-   * desde la izquierda (dorado) y las del rival desde la derecha (rojo apagado).
-   * Los slots centrales quedan vacíos (games aún no jugados). No representa el
-   * orden cronológico real porque el backend solo expone conteos, no historial.
-   */
-  readonly seriesSlots = computed<('self' | 'opponent' | 'empty')[]>(() => {
+  /** Partidas ganadas de la serie, en texto: los fósforos cuentan sólo los puntos de esta partida. */
+  readonly seriesText = computed(() => {
     const v = this.view();
-    const total = v.gamesToPlay;
-    const selfWon = v.self.gamesWon;
-    const oppWon = v.opponent.gamesWon;
-    return Array.from({ length: total }, (_, i) => {
-      if (i < selfWon) {
-        return 'self';
-      }
-      if (i >= total - oppWon) {
-        return 'opponent';
-      }
-      return 'empty';
-    });
+    return v.gamesToPlay === 1
+      ? 'Partida única'
+      : `Partidas ganadas ${v.self.gamesWon} a ${v.opponent.gamesWon} · ${v.seriesLabel}`;
   });
+
+  scoreLabel(seat: SeatView): string {
+    return seat.score > 3
+      ? `${seat.username}: ${seat.score} puntos, se pasó de 3`
+      : `${seat.username}: ${seat.score} de 3 puntos`;
+  }
 }

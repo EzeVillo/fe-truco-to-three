@@ -39,7 +39,7 @@ app-card-view.played-cards-area__item--opponent {
   }
 }
 
-// Glow dorado de la carta que ganó su mano. La clase se agrega cuando la mano se
+// Borde claro de la carta que ganó su mano. La clase se agrega cuando la mano se
 // resuelve (sobre un elemento ya presente), así la transición lo hace aparecer.
 app-card-view.played-cards-area__item--winner {
   box-shadow: var(--t3-card-win-glow);

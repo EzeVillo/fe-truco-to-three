@@ -1,0 +1,12 @@
+<svg class="tally" [attr.viewBox]="viewBox()" aria-hidden="true" focusable="false">
+  @for (slot of slots; track slot) {
+    <use
+      class="tally__match"
+      [class.tally__match--pending]="slot > points()"
+      [attr.href]="source() + '#fosforo-' + slot"
+    />
+  }
+  @if (points() > 3) {
+    <use class="tally__burnt" href="icon.svg#fosforo-quemado" />
+  }
+</svg>

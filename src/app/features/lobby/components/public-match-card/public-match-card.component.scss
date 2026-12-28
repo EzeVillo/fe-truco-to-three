@@ -35,8 +35,8 @@
     letter-spacing: 0.04em;
     padding: 1px 6px;
     border-radius: var(--t3-radius-sm);
-    background: var(--t3-gold-bg-subtle);
-    color: var(--t3-gold-500);
+    background: var(--t3-wood-bg-subtle);
+    color: var(--t3-wood-500);
   }
 
   &__meta {
@@ -83,7 +83,7 @@
   background: var(--t3-cta-bg);
   border-color: transparent;
   color: var(--t3-cta-text-on);
-  box-shadow: var(--t3-shadow-gold);
+  box-shadow: var(--t3-shadow-cta);
 
   @media (hover: hover) {
     &:hover:not(:disabled, [disabled]) {
@@ -92,7 +92,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 

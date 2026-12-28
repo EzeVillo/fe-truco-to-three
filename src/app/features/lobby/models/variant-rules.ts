@@ -20,7 +20,7 @@ export const VARIANT_RULE_SECTIONS: readonly VariantRuleSection[] = [
     id: 'objective',
     title: 'Punto exacto',
     summary:
-      'Cada game se gana llegando exactamente a 3 puntos. Si un jugador supera 3, pierde ese game.',
+      'Cada partida se gana llegando exactamente a 3 puntos. Si un jugador supera 3, pierde esa partida.',
     items: [],
   },
   {

@@ -24,7 +24,7 @@
   margin: 0;
   font-size: 5rem;
   font-weight: 900;
-  color: var(--t3-gold-400);
+  color: var(--t3-wood-400);
   line-height: 1;
   letter-spacing: -0.04em;
 }
@@ -61,7 +61,7 @@
 .t3-btn--primary {
   background: var(--t3-cta-bg);
   color: var(--t3-cta-text-on);
-  box-shadow: var(--t3-shadow-gold);
+  box-shadow: var(--t3-shadow-cta);
 
   @media (hover: hover) {
     &:hover {
@@ -74,7 +74,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--t3-gold-400);
+    outline: 2px solid var(--t3-wood-400);
     outline-offset: 2px;
   }
 }

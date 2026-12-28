@@ -1,7 +1,7 @@
 {
-  "name": "Truco a 3 — La variante de punto exacto",
+  "name": "Truco a 3",
   "short_name": "Truco a 3",
-  "description": "Jugá truco online en su variante a 3 puntos exactos. Partidas 1 vs 1 contra jugadores reales o bots.",
+  "description": "Jugá al truco online a 3 puntos justos: si te pasás, perdés. 1 contra 1, con gente o contra bots.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,7 @@
 const rulesUrl = 'https://truco.ezevillo.com/reglas';
-const rulesTitle = 'Reglas de Truco a 3 puntos exactos';
+const rulesTitle = 'Cómo se juega al Truco a 3';
 const rulesDescription =
-  'Aprendé a jugar Truco a 3. Conocé las reglas del punto exacto, el envido y el truco, y qué pasa si te pasás de 3 puntos.';
+  'Se gana con 3 justos: si te pasás, perdés. Cómo cambian el envido y el truco cuando sumar de más te hace perder.';
 
 export default {
   // Existing files are served directly before this handler is invoked.

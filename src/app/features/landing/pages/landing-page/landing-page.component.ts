@@ -14,6 +14,6 @@ import { NavPendingDirective } from '../../../../shared/directives/nav-pending.d
 })
 export class LandingPageComponent {
   constructor() {
-    inject(Title).setTitle('Truco a 3 — La variante de punto exacto');
+    inject(Title).setTitle('Truco a 3: si te pasás, perdés');
   }
 }

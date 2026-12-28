@@ -15,6 +15,13 @@
     {{ titleText }}
   </h2>
 
+  @if (bustedText) {
+    <div class="set-won__busted">
+      <app-tally class="set-won__busted-tally" [points]="4" />
+      <p class="set-won__busted-text">{{ bustedText }}</p>
+    </div>
+  }
+
   <div class="set-won__sets">
     <span class="set-won__sets-label">Sets ganados</span>
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
+import { TallyComponent } from '../../../../shared/components/tally/tally.component';
 
 export interface SetWonDialogData {
   /** Nombre del jugador local (o PLAYER_ONE en modo espectador). */
@@ -13,20 +14,33 @@ export interface SetWonDialogData {
   opponentSetsWon: number;
   /** Total de sets de la partida (1, 3 o 5). */
   setsToPlay: 1 | 3 | 5;
-  /** Número de el set que acaba de terminar. */
+  /** Número del set que acaba de terminar. */
   setNumber: number;
   /** `true` si la partida ya terminó con este set. */
   matchFinished: boolean;
   /** `true` si el jugador local (o PLAYER_ONE) ganó. */
   localWonMatch: boolean;
+  /** Quién perdió el set por pasarse de 3, si terminó así. */
+  busted?: 'player' | 'opponent';
   /** Modo espectador: texto y colores neutros, sin "ganaste/perdiste". */
   spectatorMode?: boolean;
+}
+
+/** Un puntaje mayor a 3 significa que ese lado se pasó y perdió el set. */
+export function bustedSide(
+  playerPoints: number,
+  opponentPoints: number,
+): SetWonDialogData['busted'] {
+  if (playerPoints > 3) {
+    return 'player';
+  }
+  return opponentPoints > 3 ? 'opponent' : undefined;
 }
 
 @Component({
   selector: 'app-set-won-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule],
+  imports: [CommonModule, MatDialogModule, TallyComponent],
   templateUrl: './set-won-dialog.component.html',
   styleUrl: './set-won-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +89,18 @@ export class SetWonDialogComponent {
       return '¡Ganaste el set!';
     }
     return 'Perdiste el set';
+  }
+
+  /** Explica el fósforo quemado, o `null` si nadie se pasó. */
+  get bustedText(): string | null {
+    if (!this.data.busted) {
+      return null;
+    }
+    if (this.data.busted === 'player' && !this.data.spectatorMode) {
+      return 'Te pasaste de 3';
+    }
+    const name = this.data.busted === 'player' ? this.data.playerName : this.data.opponentName;
+    return `${name} se pasó de 3`;
   }
 
   /** Texto de contexto según el estado de la partida, o `null` si no corresponde. */

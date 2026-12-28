@@ -15,6 +15,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { deriveMatchView, type MatchView } from '../../../match/utils/derive-match-view';
 import { GameBoardComponent } from '../../../match/components/game-board/game-board.component';
 import {
+  bustedSide,
   SetWonDialogComponent,
   type SetWonDialogData,
 } from '../../../match/components/set-won-dialog/set-won-dialog.component';
@@ -333,6 +334,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
       setNumber: state.setsWonPlayerOne + state.setsWonPlayerTwo,
       matchFinished: false,
       localWonMatch: event.winnerSeat === 'PLAYER_ONE',
+      busted: bustedSide(state.scorePlayerOne, state.scorePlayerTwo),
       spectatorMode: true,
     };
 
@@ -366,6 +368,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
       setNumber: event.setsWonPlayerOne + event.setsWonPlayerTwo,
       matchFinished: true,
       localWonMatch: event.winnerSeat === 'PLAYER_ONE',
+      busted: bustedSide(state.scorePlayerOne, state.scorePlayerTwo),
       spectatorMode: true,
     };
 

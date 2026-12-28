@@ -42,17 +42,6 @@
     }
   }
 
-  &__score-label {
-    margin: var(--t3-gap-xs) 0 0;
-    color: var(--t3-text-muted);
-    text-align: center;
-
-    @media (min-width: 1024px) {
-      margin-top: var(--t3-gap-sm);
-      font-size: 1.1rem;
-    }
-  }
-
   &__pitch {
     min-width: 0;
     max-width: 620px;

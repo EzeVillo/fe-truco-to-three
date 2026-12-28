@@ -235,14 +235,14 @@
   flex-shrink: 0;
 }
 
-// 46px entran en los 3rem de la fila: no agregan alto al panel.
+// 42px entran en los 3rem de la fila y dejan aire para el texto de los sets.
 .status-panel__score {
   display: block;
-  width: 46px;
+  width: 42px;
 }
 
 .status-panel__sets {
-  margin: 0;
+  margin: -3px 0 3px; // se separa del borde sin sumar alto al panel
   font-size: 0.6875rem;
   line-height: 1;
   color: var(--t3-text);
@@ -281,6 +281,7 @@
   }
 
   .status-panel__sets {
+    margin: 0;
     font-size: 0.8125rem;
     line-height: 1.4;
   }

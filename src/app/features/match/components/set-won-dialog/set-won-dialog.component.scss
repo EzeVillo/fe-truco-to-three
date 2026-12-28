@@ -27,6 +27,23 @@
     }
   }
 
+  &__busted {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--t3-gap-sm);
+  }
+
+  &__busted-tally {
+    width: 104px;
+  }
+
+  &__busted-text {
+    margin: 0;
+    font-weight: 600;
+    color: var(--t3-text);
+  }
+
   &__sets {
     display: flex;
     flex-direction: column;

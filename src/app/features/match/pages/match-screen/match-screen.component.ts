@@ -29,6 +29,7 @@ import { ChatStore } from '../../../chat/services/chat.store';
 import { MatchesApiService } from '../../../lobby/services/matches-api.service';
 import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
 import {
+  bustedSide,
   SetWonDialogComponent,
   type SetWonDialogData,
 } from '../../components/set-won-dialog/set-won-dialog.component';
@@ -833,6 +834,9 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       setNumber: state.setsWonPlayerOne + state.setsWonPlayerTwo,
       matchFinished: false,
       localWonMatch: event.winnerSeat === viewerSeat,
+      busted: isPlayerOne
+        ? bustedSide(state.scorePlayerOne, state.scorePlayerTwo)
+        : bustedSide(state.scorePlayerTwo, state.scorePlayerOne),
     };
 
     this.playOutcomeAudio('SET', data.localWonMatch);
@@ -926,6 +930,9 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
       setNumber: event.setsWonPlayerOne + event.setsWonPlayerTwo,
       matchFinished: true,
       localWonMatch: event.winnerSeat === viewerSeat,
+      busted: isPlayerOne
+        ? bustedSide(state.scorePlayerOne, state.scorePlayerTwo)
+        : bustedSide(state.scorePlayerTwo, state.scorePlayerOne),
     };
   }
 

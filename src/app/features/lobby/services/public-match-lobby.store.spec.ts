@@ -23,6 +23,7 @@ describe('PublicMatchLobbyStore', () => {
   let connected$: Subject<boolean>;
   let listSpy: ReturnType<typeof vi.fn>;
   let connectSpy: ReturnType<typeof vi.fn>;
+  let wsMock: { isConnected: boolean };
   let store: PublicMatchLobbyStore;
 
   beforeEach(() => {
@@ -33,15 +34,16 @@ describe('PublicMatchLobbyStore', () => {
         of({ items: [makeItem('a')], nextCursor: null } satisfies PublicMatchesPage),
     );
     connectSpy = vi.fn();
+    wsMock = Object.assign(
+      { isConnected: false },
+      { connect: connectSpy, connected: connected$, subscribe: () => events$ },
+    );
 
     TestBed.configureTestingModule({
       providers: [
         PublicMatchLobbyStore,
         { provide: MatchesApiService, useValue: { listPublicMatches: listSpy } },
-        {
-          provide: WebSocketService,
-          useValue: { connect: connectSpy, connected: connected$, subscribe: () => events$ },
-        },
+        { provide: WebSocketService, useValue: wsMock },
       ],
     });
     store = TestBed.inject(PublicMatchLobbyStore);
@@ -81,6 +83,15 @@ describe('PublicMatchLobbyStore', () => {
     });
     expect(store.items()).toHaveLength(1);
     expect(store.items()[0].occupiedSlots).toBe(2);
+  });
+
+  it('si entró con el WS ya conectado, la primera conexión que ve es una reconexión', () => {
+    wsMock.isConnected = true;
+    store.start();
+    expect(listSpy).toHaveBeenCalledTimes(1);
+
+    connected$.next(true);
+    expect(listSpy).toHaveBeenCalledTimes(2);
   });
 
   it('re-bootstrapea al reconectar el WS (no en la primera conexión)', () => {

@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import type { Subscription } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
   DEFAULT_MATCH_FORMAT,
@@ -41,6 +42,8 @@ export class QuickMatchPageComponent {
   private readonly webSocket = inject(WebSocketService);
   private readonly navigationLock = inject(NavigationLockService);
 
+  private resumeSub: Subscription | null = null;
+
   readonly matchFormat = signal<MatchFormat>(DEFAULT_MATCH_FORMAT);
   readonly state = signal<QuickMatchUiState>('idle');
   readonly enqueuedAt = signal<string | null>(null);
@@ -63,6 +66,13 @@ export class QuickMatchPageComponent {
       .subscribe<MatchWsEvent>('/user/queue/match')
       .pipe(takeUntilDestroyed())
       .subscribe((event) => this.onMatchEvent(event));
+
+    this.webSocket.connected.pipe(takeUntilDestroyed()).subscribe((isConnected) => {
+      if (isConnected && this.state() === 'searching') {
+        this.resumeSearch();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.resumeSub?.unsubscribe());
 
     // Bloquea el logo del header durante el envío/cancelación (POST en vuelo).
     // La espera larga ('searching') ya la cubre la presencia del backend.
@@ -105,6 +115,7 @@ export class QuickMatchPageComponent {
       return;
     }
 
+    this.resumeSub?.unsubscribe();
     this.state.set('cancelling');
     this.error.set(null);
 
@@ -131,6 +142,24 @@ export class QuickMatchPageComponent {
     }
 
     void this.router.navigateByUrl('/lobby');
+  }
+
+  /**
+   * El backend saca de la cola a quien se desconecta. Al reconectar volvemos a
+   * entrar; si seguíamos en la cola, el pedido devuelve la búsqueda vigente.
+   */
+  private resumeSearch(): void {
+    this.resumeSub?.unsubscribe();
+    this.resumeSub = this.api
+      .enterQuickMatch({ setsToPlay: matchFormatToSetsToPlay(this.matchFormat()) })
+      .subscribe({
+        next: (response) => this.handleQuickMatchResponse(response),
+        error: (err: unknown) => {
+          console.error('[QuickMatchPage] error retomando la búsqueda', err);
+          this.error.set(getErrorCopy('QUICK_MATCH', err));
+          this.state.set('error');
+        },
+      });
   }
 
   private handleQuickMatchResponse(response: QuickMatchResponse): void {

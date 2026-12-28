@@ -15,8 +15,10 @@ function setup() {
     enterQuickMatch: vi.fn(),
     cancelQuickMatch: vi.fn(),
   };
+  const connected$ = new Subject<boolean>();
   const webSocketMock = {
     connect: vi.fn(),
+    connected: connected$.asObservable(),
     subscribe: vi.fn(() => matchEvents$.asObservable()),
   };
 
@@ -41,6 +43,7 @@ function setup() {
     apiMock,
     webSocketMock,
     matchEvents$,
+    connected$,
     navigateSpy,
     navigateByUrlSpy,
   };
@@ -97,6 +100,24 @@ describe('QuickMatchPageComponent', () => {
     expect(text).toContain('Buscando rival');
     expect(text).toContain('Mejor de 3');
     expect(text).toContain('2026-05-20T10:00:00Z');
+  });
+
+  it('retoma la búsqueda al reconectar, porque el backend la canceló al caerse el socket', () => {
+    const { component, apiMock, connected$, navigateSpy } = setup();
+    apiMock.enterQuickMatch.mockReturnValue(
+      of({ status: 'SEARCHING', matchId: null, enqueuedAt: '2026-05-20T10:00:00Z' }),
+    );
+    connected$.next(true);
+    expect(apiMock.enterQuickMatch).not.toHaveBeenCalled(); // sin búsqueda en curso no hace nada
+
+    component.onSearch();
+    apiMock.enterQuickMatch.mockReturnValue(
+      of({ status: 'MATCHED', matchId: 'm9', enqueuedAt: '2026-05-20T10:01:00Z' }),
+    );
+    connected$.next(true);
+
+    expect(apiMock.enterQuickMatch).toHaveBeenCalledTimes(2);
+    expect(navigateSpy).toHaveBeenCalledWith(['/match', 'm9']);
   });
 
   it('cancela búsqueda y vuelve a idle', () => {

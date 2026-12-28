@@ -109,6 +109,8 @@ El `jwtInterceptor` lee `AuthStore.token()` y añade `Authorization: Bearer <jwt
 
 Método clave: `subscribe<T>(destination: string): Observable<T>` — funciona tanto si ya está conectado como si no (espera la conexión internamente).
 
+**Volver a la app (celular)**: al salir del navegador el sistema suspende la página y mata el socket, a veces sin emitir `close` (iOS), y el broker no ofrece heartbeats. `WebSocketService` detecta la suspensión y reemplaza el socket al volver. Los eventos perdidos **no se reenvían**: todo consumidor con estado debe re-pedirlo por REST cuando `connected` emite `true`. Como `connected` no repite el valor al suscribirse, inicializar el "ya estaba conectado" con `isConnected`; si no, la primera reconexión se confunde con la conexión inicial. Escenarios cubiertos en `websocket-resume.spec.ts`.
+
 Suscripciones disponibles en el backend:
 - `/user/queue/match` — eventos de partida
 - `/user/queue/league` — eventos de liga

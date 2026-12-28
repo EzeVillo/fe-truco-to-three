@@ -220,7 +220,10 @@ export class MatchStateService {
     // Fetch initial state
     this.fetchSnapshot(matchId);
 
-    // Watch for reconnections
+    // Watch for reconnections. Lo habitual es entrar con el socket ya abierto (lo
+    // conecta la presencia al iniciar la app): sin este valor inicial, la primera
+    // reconexión pasaría por conexión inicial y no se recuperaría lo perdido.
+    this.wasConnected = this.wsService.isConnected;
     const connSub = this.wsService.connected.subscribe((isConnected) => {
       if (!this.wasConnected && isConnected && this.currentMatchId) {
         // First connection - no-op, bootstrap handles it

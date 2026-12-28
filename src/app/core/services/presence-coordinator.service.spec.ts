@@ -66,8 +66,11 @@ function setup(presence: UserPresenceResponse = freePresence(), routerUrl = '/lo
   const apiMock = {
     getPresence: vi.fn().mockReturnValue(of(presence)),
   };
+  const connected$ = new Subject<boolean>();
   const wsMock = {
     connect: vi.fn(),
+    connected: connected$.asObservable(),
+    isConnected: false,
     subscribe: vi.fn().mockReturnValue(presenceEvents$.asObservable()),
   };
   const routerMock = {
@@ -97,7 +100,7 @@ function setup(presence: UserPresenceResponse = freePresence(), routerUrl = '/lo
   const store = TestBed.inject(AuthStore);
   const service = TestBed.inject(PresenceCoordinatorService);
 
-  return { service, store, apiMock, wsMock, routerMock, presenceEvents$ };
+  return { service, store, apiMock, wsMock, routerMock, presenceEvents$, connected$ };
 }
 
 function login(store: InstanceType<typeof AuthStore>): void {
@@ -123,6 +126,34 @@ describe('PresenceCoordinatorService', () => {
 
     expect(apiMock.getPresence).not.toHaveBeenCalled();
     expect(wsMock.connect).not.toHaveBeenCalled();
+  });
+
+  it('al reconectar vuelve a pedir la presencia y navega a lo que cambió mientras tanto', () => {
+    const { service, store, apiMock, routerMock, connected$ } = setup();
+    login(store);
+    service.start();
+
+    connected$.next(true); // primera conexión: ya la cubre el bootstrap
+    expect(apiMock.getPresence).toHaveBeenCalledTimes(1);
+
+    apiMock.getPresence.mockReturnValue(of(busyMatch('match-42')));
+    connected$.next(true);
+
+    expect(apiMock.getPresence).toHaveBeenCalledTimes(2);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/match/match-42');
+  });
+
+  it('si falla el pedido al reconectar conserva la presencia y no muestra la overlay', () => {
+    const { service, store, apiMock, connected$ } = setup(busyMatch('match-42'));
+    login(store);
+    service.start();
+    connected$.next(true);
+
+    apiMock.getPresence.mockReturnValue(throwError(() => new Error('sin red')));
+    connected$.next(true);
+
+    expect(service.presence()?.match?.id).toBe('match-42');
+    expect(service.bootstrapOverlayVisible()).toBe(false);
   });
 
   it('bootstrap autenticado navega a /match/:id cuando hay partida activa', () => {

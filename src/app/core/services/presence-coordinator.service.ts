@@ -36,6 +36,8 @@ export class PresenceCoordinatorService {
   private active = false;
   private bootstrapSub: Subscription | null = null;
   private presenceSub: Subscription | null = null;
+  private reconnectSub: Subscription | null = null;
+  private refreshSub: Subscription | null = null;
   private lastDestinationKey: string | null = null;
 
   /** Última presencia conocida (bootstrap REST o PRESENCE_UPDATED). null hasta el primer fetch. */
@@ -107,6 +109,10 @@ export class PresenceCoordinatorService {
     this.bootstrapSub = null;
     this.presenceSub?.unsubscribe();
     this.presenceSub = null;
+    this.reconnectSub?.unsubscribe();
+    this.reconnectSub = null;
+    this.refreshSub?.unsubscribe();
+    this.refreshSub = null;
     this.active = false;
     this.lastDestinationKey = null;
     this._presence.set(null);
@@ -140,7 +146,32 @@ export class PresenceCoordinatorService {
       });
   }
 
+  /**
+   * Al reconectar, vuelve a pedir la presencia: los `PRESENCE_UPDATED` emitidos
+   * mientras el socket estuvo caído no se reenvían. Silencioso (sin overlay) y
+   * best-effort: si falla, queda la última presencia conocida.
+   */
+  private refreshOnReconnect(): void {
+    let sawConnection = this.webSocket.isConnected;
+    this.reconnectSub?.unsubscribe();
+    this.reconnectSub = this.webSocket.connected.subscribe((isConnected) => {
+      if (!isConnected) {
+        return;
+      }
+      if (!sawConnection) {
+        sawConnection = true;
+        return;
+      }
+      this.refreshSub?.unsubscribe();
+      this.refreshSub = this.api
+        .getPresence()
+        .pipe(catchError(() => EMPTY))
+        .subscribe((presence) => this.handlePresence(presence));
+    });
+  }
+
   private subscribeToPresence(): void {
+    this.refreshOnReconnect();
     this.webSocket.connect();
     this.presenceSub?.unsubscribe();
     this.presenceSub = this.webSocket

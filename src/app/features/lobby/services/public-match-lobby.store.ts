@@ -68,7 +68,9 @@ export class PublicMatchLobbyStore {
   /** Conecta el WS y arranca el bootstrap + reconciliación. */
   start(): void {
     // Al reconectar el WS, re-bootstrapeamos para volver a un estado consistente
-    // (cubre la pérdida de deltas durante la desconexión).
+    // (cubre la pérdida de deltas durante la desconexión). Si el socket ya estaba
+    // abierto al entrar, la próxima conexión ya es una reconexión.
+    this.sawFirstConnection = this.webSocket.isConnected;
     this.connectionSub = this.webSocket.connected.subscribe((isConnected) => {
       if (!isConnected) {
         return;

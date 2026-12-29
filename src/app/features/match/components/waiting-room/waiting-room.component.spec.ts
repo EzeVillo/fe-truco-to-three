@@ -125,7 +125,7 @@ describe('WaitingRoomComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Cuando ambos confirmen');
   });
 
-  it('muestra que el rival ya esta listo cuando llega su confirmacion', () => {
+  it('muestra que el rival ya está listo cuando llega su confirmacion', () => {
     setup();
     const fixture = TestBed.createComponent(WaitingRoomComponent);
     fixture.componentRef.setInput('isHost', true);
@@ -137,11 +137,11 @@ describe('WaitingRoomComponent', () => {
     fixture.componentRef.setInput('rivalReady', true);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('El rival ya esta listo.');
+    expect(fixture.nativeElement.textContent).toContain('El rival ya está listo.');
     expect(fixture.nativeElement.textContent).toContain('Listo');
   });
 
-  it('cuando el visor ya esta listo deshabilita el boton y espera al rival', () => {
+  it('cuando el visor ya está listo deshabilita el boton y espera al rival', () => {
     setup();
     const fixture = TestBed.createComponent(WaitingRoomComponent);
     fixture.componentRef.setInput('isHost', false);

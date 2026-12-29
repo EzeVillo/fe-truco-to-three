@@ -254,7 +254,9 @@ Response `200`:
   `IN_PROGRESS`; nunca `FINISHED`/`CANCELLED`). Trae `id` y `status`.
 - `league` / `cup`: torneo en espera o en progreso. Traen `id`, `status` y `currentMatchId`. El
   `currentMatchId` solo es no-null cuando el torneo está `IN_PROGRESS`, y coincide con `match.id`
-  (la partida del torneo aparece en **ambos** dominios).
+  (la partida del torneo aparece en **ambos** dominios). Quien quedó afuera de una copa, o ya jugó
+  todas sus fechas de una liga, sigue figurando ahí hasta que termina; si mientras tanto se anota en
+  otra, se informa la nueva.
 - `rematch`: sesión de revancha abierta. Trae `id` (de la sesión) y `originMatchId` (partida de
   origen).
 - `quickMatch`: busqueda Quick Match activa en la cola runtime. Trae `status = SEARCHING` y

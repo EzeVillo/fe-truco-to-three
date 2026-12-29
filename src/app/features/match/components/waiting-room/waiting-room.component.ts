@@ -98,7 +98,7 @@ export class WaitingRoomComponent {
       return 'Esperando a que el rival confirme.';
     }
     if (this.opponentReady()) {
-      return 'El rival ya esta listo.';
+      return 'El rival ya está listo.';
     }
     return 'Cuando ambos confirmen, empieza la partida.';
   }

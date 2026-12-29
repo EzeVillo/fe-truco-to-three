@@ -1,31 +1,38 @@
-# FeTrucoToThree
+# Truco a 3 puntos
 
-El despliegue preparado para `https://truco.ezevillo.com/` usa Cloudflare Workers
-con archivos estáticos, independiente del portfolio. Ver [Migración y producción](docs/PRODUCCION.md) para configurar
-el proxy, publicar sin afectar la raíz y coordinar los cambios del backend.
+Truco argentino con una vuelta de tuerca: cada set se gana llegando **justo a 3 puntos**. Si te pasás, perdés.
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.12.
+**[Jugar en truco.ezevillo.com](https://truco.ezevillo.com/)**
 
-## Diseño Responsivo
+<p align="center"><img src="docs/demo.gif" width="320" alt="Partida en el celular: a Cande le falta un punto y canta truco; EzeVillo responde «Quiero y me voy al mazo», Cande se pasa de 3 y pierde el set"></p>
 
-La aplicación soporta dos tamaños de pantalla. El ancho mínimo soportado es **360 px**.
+Este repositorio es el frontend, hecho con Angular. El backend, con las reglas del juego y el tiempo real, está en [api-truco-to-three](https://github.com/EzeVillo/api-truco-to-three).
 
-| Nombre  | Resolución de referencia | Rango de ancho   |
-|---------|--------------------------|------------------|
-| Mobile  | 360 × 780                | 360 px – 1023 px |
-| Desktop | 1440 × 900               | 1024 px+         |
+## Qué podés hacer
 
-> El modo paisaje en mobile (landscape) no es un caso de uso contemplado en este proyecto.
+- **Jugar contra bots** o avanzar en el modo campaña.
+- **Jugar con otra persona:** partida rápida, partidas públicas o privadas con un código o un enlace.
+- **Armar torneos:** ligas y copas.
+- **Ver tu perfil,** con estadísticas y logros.
+- **Usar el anotador** cuando jugás con cartas de verdad.
 
-## Development server
+## Desarrollo local
 
-To start a local development server, run:
+Necesitás [pnpm](https://pnpm.io/) y el [backend](https://github.com/EzeVillo/api-truco-to-three) corriendo en `http://localhost:8080`.
 
 ```bash
-ng serve
+pnpm install
+pnpm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+La app queda en `http://localhost:4200/` y se recarga al guardar cambios.
+
+| Comando | Para qué |
+|---|---|
+| `pnpm start` | Servidor de desarrollo, conectado al backend local |
+| `pnpm test` | Tests unitarios con Vitest |
+| `pnpm lint` | ESLint |
+| `pnpm build` | Compilación de producción en `dist/` |
 
 ## Partidas privadas
 
@@ -63,58 +70,27 @@ truco.mp3
 vale-cuatro.mp3
 ```
 
-Recomendaciones de grabacion: usar archivos cortos, recortar silencios iniciales y finales, y normalizar el volumen para que todos los cantos suenen parejos. Estos audios son assets del frontend; no cambian el contrato documentado en `docs/CONTRATOS_API.md`.
+Recomendaciones de grabación: usar archivos cortos, recortar silencios iniciales y finales, y normalizar el volumen para que todos los cantos suenen parejos. Estos audios son assets del frontend; no cambian el contrato documentado en `docs/CONTRATOS_API.md`.
 
 ## Perfil y logros
 
-- Los usuarios registrados tienen perfil publico en `/profile/{username}` con estadisticas agregadas y logros desbloqueados.
+- Los usuarios registrados tienen perfil público en `/profile/{username}` con estadísticas agregadas y logros desbloqueados.
 - El header muestra el `username` registrado y permite abrir el perfil propio.
 - Los invitados no tienen perfil de logros propio.
 - Las partidas contra bots no generan tracking ni avisos de logros.
-- Cuando el backend informa un logro desbloqueado en tiempo real, el front muestra un aviso global y actualiza el perfil propio si esta abierto.
+- Cuando el backend informa un logro desbloqueado en tiempo real, el front muestra un aviso global y actualiza el perfil propio si está abierto.
 
-## Code scaffolding
+## Diseño responsivo
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+La aplicación soporta dos tamaños de pantalla. El ancho mínimo soportado es **360 px**.
 
-```bash
-ng generate component component-name
-```
+| Nombre  | Resolución de referencia | Rango de ancho   |
+|---------|--------------------------|------------------|
+| Mobile  | 360 × 780                | 360 px – 1023 px |
+| Desktop | 1440 × 900               | 1024 px+         |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+> El modo paisaje en mobile (landscape) no es un caso de uso contemplado en este proyecto.
 
-```bash
-ng generate --help
-```
+## Producción
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+El juego se publica en `https://truco.ezevillo.com/` con Cloudflare Workers y archivos estáticos, independiente del portfolio. En [Migración y producción](docs/PRODUCCION.md) está cómo configurar el proxy, publicar y coordinar los cambios con el backend.

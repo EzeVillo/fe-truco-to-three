@@ -2,6 +2,8 @@
   <div class="lobby__inner">
     <h1 class="lobby__title">¿Contra quién jugás?</h1>
 
+    <app-current-league-link class="lobby__league" />
+
     <div class="lobby__groups">
       <section class="lobby__group" aria-labelledby="lobby-bots">
         <h2 id="lobby-bots" class="lobby__group-title">Contra bots</h2>
@@ -35,6 +37,11 @@
           <span class="lobby__option-detail">
             Sumate a una partida abierta, creá la tuya o entrá con un código
           </span>
+        </button>
+
+        <button type="button" class="lobby__option" appNavPending (click)="goToLeagues()">
+          <span class="lobby__option-title">Ligas</span>
+          <span class="lobby__option-detail">Todos contra todos, de 3 a 8 jugadores</span>
         </button>
       </section>
 

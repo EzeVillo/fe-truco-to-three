@@ -39,6 +39,7 @@ export class PresenceCoordinatorService {
   private reconnectSub: Subscription | null = null;
   private refreshSub: Subscription | null = null;
   private lastDestinationKey: string | null = null;
+  private navigationHeld = false;
 
   /** Última presencia conocida (bootstrap REST o PRESENCE_UPDATED). null hasta el primer fetch. */
   private readonly _presence = signal<UserPresenceResponse | null>(null);
@@ -114,9 +115,20 @@ export class PresenceCoordinatorService {
     this.refreshSub?.unsubscribe();
     this.refreshSub = null;
     this.active = false;
+    this.navigationHeld = false;
     this.lastDestinationKey = null;
     this._presence.set(null);
     this._bootstrapStatus.set('idle');
+  }
+
+  /**
+   * Suspende (o reanuda) las redirecciones automáticas; la presencia se sigue
+   * actualizando. La usa la pantalla de partida en los cruces de liga: el siguiente
+   * se activa apenas termina el actual y taparía el cartel del resultado. Quien la
+   * activa se encarga de navegar al soltarla.
+   */
+  holdNavigation(held: boolean): void {
+    this.navigationHeld = held;
   }
 
   /** Reintento manual desde la overlay tras un `error` en el fetch inicial. */
@@ -189,6 +201,9 @@ export class PresenceCoordinatorService {
 
   private handlePresence(presence: UserPresenceResponse): void {
     this._presence.set(presence);
+    if (this.navigationHeld) {
+      return;
+    }
     this.navigateToDestination(derivePresenceDestination(presence));
   }
 

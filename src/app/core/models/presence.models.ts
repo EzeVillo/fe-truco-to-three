@@ -1,4 +1,4 @@
-import type { MatchStatus } from './enums';
+import type { LeagueStatus, MatchStatus } from './enums';
 
 export type PresenceMatchStatus = Extract<
   MatchStatus,
@@ -10,9 +10,10 @@ export interface PresenceMatch {
   status: PresenceMatchStatus;
 }
 
+/** Liga o copa en la que el usuario está anotado; nunca viene terminada ni cancelada. */
 export interface PresenceTournament {
   id: string;
-  status: PresenceMatchStatus;
+  status: Exclude<LeagueStatus, 'FINISHED' | 'CANCELLED'>;
   currentMatchId: string | null;
 }
 

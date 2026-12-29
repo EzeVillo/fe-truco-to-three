@@ -1,0 +1,6 @@
+@if (league(); as current) {
+  <a class="current-league" [routerLink]="['/league', current.id]" appNavPending data-ui-click>
+    <span class="current-league__title">Volver a tu liga</span>
+    <span class="current-league__detail">{{ detail() }}</span>
+  </a>
+}

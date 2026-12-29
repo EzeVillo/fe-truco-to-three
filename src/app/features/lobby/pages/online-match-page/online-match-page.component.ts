@@ -28,6 +28,7 @@ import { VISIBILITY } from '../../../../core/models/enums';
 import type { Visibility } from '../../../../core/models/enums';
 import type { PublicMatchLobbyItem } from '../../models/public-match-lobby.models';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
+import { joinTargetRoute } from '../../../../shared/utils/join-target';
 import { SocialStore } from '../../../social/services/social.store';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 
@@ -233,13 +234,15 @@ export class OnlineMatchPageComponent implements OnInit {
     this.joinError.set(null);
 
     this.api.joinByCode(code).subscribe({
-      next: ({ targetType, targetId }) => {
+      next: (target) => {
         this.joining.set(false);
-        if (targetType !== 'MATCH') {
+        // El código (o el enlace /join) también puede ser de una liga.
+        const route = joinTargetRoute(target);
+        if (route === null) {
           this.joinError.set('Ese código no corresponde a una partida.');
           return;
         }
-        void this.router.navigate(['/match', targetId]);
+        void this.router.navigate(route);
       },
       error: (err: unknown) => {
         console.error('[OnlineMatchPage] error uniéndose', err);

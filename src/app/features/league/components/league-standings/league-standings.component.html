@@ -1,0 +1,28 @@
+<table class="standings">
+  <caption class="standings__caption">
+    Tabla
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col" class="standings__position">Puesto</th>
+      <th scope="col" class="standings__player">Jugador</th>
+      <th scope="col" class="standings__number">Jugadas</th>
+      <th scope="col" class="standings__number">Ganadas</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track $index) {
+      <tr [class.standings__row--viewer]="row.isViewer">
+        <td class="standings__position">{{ row.position }}</td>
+        <th scope="row" class="standings__player">
+          {{ row.player }}
+          @if (row.isViewer) {
+            <span class="standings__you">(vos)</span>
+          }
+        </th>
+        <td class="standings__number">{{ row.played }}</td>
+        <td class="standings__number standings__number--wins">{{ row.wins }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

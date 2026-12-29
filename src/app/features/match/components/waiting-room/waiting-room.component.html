@@ -2,38 +2,21 @@
   <div class="waiting-room__card">
     <h1 class="waiting-room__title">{{ title() }}</h1>
 
-    @if (isHost() && joinCode()) {
-      <div class="waiting-room__code-block">
-        <span class="waiting-room__code-label">Código para compartir</span>
-        <div class="waiting-room__code-row">
-          <span class="waiting-room__code" aria-label="Código de la partida">{{ joinCode() }}</span>
-        </div>
-        <div class="waiting-room__code-actions">
-          <button
-            type="button"
-            class="t3-btn t3-btn--neutral waiting-room__copy"
-            (click)="onCopy()"
-            [attr.aria-label]="copied() ? 'Código copiado' : 'Copiar código'"
-          >
-            {{ copied() ? '¡Copiado!' : 'Copiar' }}
-          </button>
-          <button
-            type="button"
-            class="t3-btn t3-btn--neutral waiting-room__share"
-            (click)="onShareLink()"
-            [attr.aria-label]="shareLinkLabel()"
-          >
-            {{ shareLinkLabel() }}
-          </button>
-        </div>
-      </div>
+    @if (!isLeagueMatch() && isHost() && joinCode(); as code) {
+      <app-join-code
+        [code]="code"
+        codeLabel="Código de la partida"
+        shareText="Unite a mi partida"
+      />
     }
 
     <ul class="waiting-room__roster" aria-label="Jugadores">
       <li class="waiting-room__player">
         <span class="waiting-room__player-name">{{ hostUsername() }}</span>
         <span class="waiting-room__player-meta">
-          <span class="waiting-room__player-tag">Anfitrión</span>
+          @if (!isLeagueMatch()) {
+            <span class="waiting-room__player-tag">Anfitrión</span>
+          }
           <span class="waiting-room__ready" [class.waiting-room__ready--active]="hostReady()">
             {{ hostReady() ? 'Listo' : 'Esperando' }}
           </span>
@@ -43,7 +26,9 @@
         @if (rivalPresent()) {
           <span class="waiting-room__player-name">{{ rivalUsername() }}</span>
           <span class="waiting-room__player-meta">
-            <span class="waiting-room__player-tag">Rival</span>
+            @if (!isLeagueMatch()) {
+              <span class="waiting-room__player-tag">Rival</span>
+            }
             <span class="waiting-room__ready" [class.waiting-room__ready--active]="rivalReady()">
               {{ rivalReady() ? 'Listo' : 'Esperando' }}
             </span>
@@ -60,7 +45,16 @@
       {{ statusMessage() }}
     </p>
 
-    @if (isHost() && !rivalPresent()) {
+    @if (isLeagueMatch() && !selfReady()) {
+      <p class="waiting-room__league-notice">
+        @if (deadline(); as limit) {
+          Tenés hasta las {{ limit | date: 'HH:mm' }} para confirmar.
+        }
+        Si no confirmás a tiempo, perdés esta partida y todas las que te queden en la liga.
+      </p>
+    }
+
+    @if (!isLeagueMatch() && isHost() && !rivalPresent()) {
       <div class="waiting-room__invite">
         <button
           type="button"
@@ -95,7 +89,7 @@
       </div>
     }
 
-    <div class="waiting-room__actions">
+    <div class="waiting-room__actions" [class.waiting-room__actions--single]="isLeagueMatch()">
       <button
         type="button"
         class="t3-btn t3-btn--primary waiting-room__start"
@@ -105,14 +99,16 @@
       >
         {{ startButtonLabel() }}
       </button>
-      <button
-        type="button"
-        class="t3-btn t3-btn--destructive waiting-room__leave"
-        [disabled]="leaving()"
-        (click)="onLeave()"
-      >
-        {{ leaving() ? 'Saliendo…' : 'Salir' }}
-      </button>
+      @if (!isLeagueMatch()) {
+        <button
+          type="button"
+          class="t3-btn t3-btn--destructive waiting-room__leave"
+          [disabled]="leaving()"
+          (click)="onLeave()"
+        >
+          {{ leaving() ? 'Saliendo…' : 'Salir' }}
+        </button>
+      }
     </div>
   </div>
 </section>

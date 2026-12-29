@@ -1,0 +1,16 @@
+<div class="player-count" role="radiogroup" aria-label="Cantidad de jugadores">
+  @for (option of options; track option) {
+    <button
+      type="button"
+      role="radio"
+      class="player-count__option"
+      [class.player-count__option--active]="count() === option"
+      [attr.aria-checked]="count() === option"
+      [attr.aria-label]="option + ' jugadores'"
+      [disabled]="disabled()"
+      (click)="select(option)"
+    >
+      {{ option }}
+    </button>
+  }
+</div>

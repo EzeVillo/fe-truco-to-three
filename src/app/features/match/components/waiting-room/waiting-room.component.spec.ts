@@ -3,11 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import {
-  WaitingRoomClipboard,
-  WaitingRoomComponent,
-  WaitingRoomLinkSharer,
-} from './waiting-room.component';
+import { WaitingRoomComponent } from './waiting-room.component';
 import { SocialStore } from '../../../social/services/social.store';
 import type { OutgoingResourceInvitation } from '../../../../core/models/social.models';
 
@@ -26,18 +22,10 @@ const socialMock = {
   cancelInvitation: vi.fn(),
 };
 
-function setup(
-  clipboardMock?: Partial<WaitingRoomClipboard>,
-  linkSharerMock?: Partial<WaitingRoomLinkSharer>,
-) {
+function setup() {
   TestBed.configureTestingModule({
     imports: [WaitingRoomComponent],
-    providers: [
-      provideAnimationsAsync(),
-      { provide: SocialStore, useValue: socialMock },
-      ...(clipboardMock ? [{ provide: WaitingRoomClipboard, useValue: clipboardMock }] : []),
-      ...(linkSharerMock ? [{ provide: WaitingRoomLinkSharer, useValue: linkSharerMock }] : []),
-    ],
+    providers: [provideAnimationsAsync(), { provide: SocialStore, useValue: socialMock }],
   });
 }
 
@@ -59,7 +47,7 @@ describe('WaitingRoomComponent', () => {
     fixture.componentRef.setInput('canStart', false);
     fixture.detectChanges();
 
-    const code = fixture.debugElement.query(By.css('.waiting-room__code'));
+    const code = fixture.debugElement.query(By.css('.join-code__code'));
     expect((code.nativeElement as HTMLElement).textContent?.trim()).toBe('ABC123');
 
     const empty = fixture.debugElement.query(By.css('.waiting-room__player-name--empty'));
@@ -95,7 +83,7 @@ describe('WaitingRoomComponent', () => {
     fixture.componentRef.setInput('rivalPresent', false);
     fixture.detectChanges();
 
-    expect(fixture.debugElement.query(By.css('.waiting-room__code-block'))).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('.join-code'))).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('ABC123');
   });
 
@@ -128,7 +116,7 @@ describe('WaitingRoomComponent', () => {
     fixture.componentRef.setInput('canStart', true);
     fixture.detectChanges();
 
-    expect(fixture.debugElement.query(By.css('.waiting-room__code-block'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('.join-code'))).toBeNull();
     const startBtn = fixture.debugElement.query(By.css('.waiting-room__start'));
     expect(startBtn).toBeTruthy();
     expect((startBtn.nativeElement as HTMLButtonElement).disabled).toBe(false);
@@ -184,43 +172,43 @@ describe('WaitingRoomComponent', () => {
     expect(spy).toHaveBeenCalledOnce();
   });
 
-  it('copiar el codigo usa el clipboard y marca "Copiado"', async () => {
-    const copySpy = vi.fn().mockResolvedValue(true);
-    setup({ copy: copySpy });
+  // ─── Partida de liga ───────────────────────────────────────────────────────
+
+  function leagueRoom(selfReady = false) {
+    setup();
     const fixture = TestBed.createComponent(WaitingRoomComponent);
+    fixture.componentRef.setInput('isLeagueMatch', true);
     fixture.componentRef.setInput('isHost', true);
     fixture.componentRef.setInput('joinCode', 'ABC123');
+    fixture.componentRef.setInput('hostUsername', 'juancho');
+    fixture.componentRef.setInput('rivalUsername', 'martina');
+    fixture.componentRef.setInput('rivalPresent', true);
+    fixture.componentRef.setInput('canStart', true);
+    fixture.componentRef.setInput('selfReady', selfReady);
+    fixture.componentRef.setInput('deadline', new Date(2026, 0, 1, 21, 40).getTime());
     fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
 
-    await fixture.componentInstance.onCopy();
-    expect(copySpy).toHaveBeenCalledWith('ABC123');
-    expect(fixture.componentInstance.copied()).toBe(true);
+  it('en una partida de liga no ofrece código, invitaciones ni salida', () => {
+    const el = leagueRoom();
+
+    expect(el.querySelector('.waiting-room__title')?.textContent).toContain('Partida de liga');
+    expect(el.querySelector('app-join-code')).toBeNull();
+    expect(el.querySelector('.waiting-room__invite')).toBeNull();
+    expect(el.querySelector('.waiting-room__leave')).toBeNull();
+    expect(el.querySelector('.waiting-room__start')).toBeTruthy();
   });
 
-  it('compartir el enlace usa la URL canonica de invitacion', async () => {
-    const shareSpy = vi.fn().mockResolvedValue(true);
-    setup(undefined, { share: shareSpy });
-    const fixture = TestBed.createComponent(WaitingRoomComponent);
-    fixture.componentRef.setInput('isHost', true);
-    fixture.componentRef.setInput('joinCode', 'ABC123');
-    fixture.detectChanges();
+  it('en una partida de liga avisa hasta cuándo confirmar y qué se pierde', () => {
+    const notice = leagueRoom().querySelector('.waiting-room__league-notice')?.textContent ?? '';
 
-    await fixture.componentInstance.onShareLink();
-    expect(shareSpy).toHaveBeenCalledWith(expect.stringContaining('/join/ABC123'));
-    expect(fixture.componentInstance.linkShareState()).toBe('shared');
+    expect(notice).toContain('21:40');
+    expect(notice).toContain('todas las que te queden');
   });
 
-  it('si no hay Web Share API, copia el enlace', async () => {
-    const copySpy = vi.fn().mockResolvedValue(true);
-    setup({ copy: copySpy }, { share: vi.fn().mockResolvedValue(false) });
-    const fixture = TestBed.createComponent(WaitingRoomComponent);
-    fixture.componentRef.setInput('isHost', true);
-    fixture.componentRef.setInput('joinCode', 'ABC123');
-    fixture.detectChanges();
-
-    await fixture.componentInstance.onShareLink();
-    expect(copySpy).toHaveBeenCalledWith(expect.stringContaining('/join/ABC123'));
-    expect(fixture.componentInstance.linkShareState()).toBe('copied');
+  it('una vez confirmado, saca el aviso de la partida de liga', () => {
+    expect(leagueRoom(true).querySelector('.waiting-room__league-notice')).toBeNull();
   });
 
   // ─── Invitar amigos (feature 025, US1/US3) ─────────────────────────────────

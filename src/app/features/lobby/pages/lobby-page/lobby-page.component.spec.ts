@@ -1,16 +1,25 @@
+import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from '../../../../app.routes';
+import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
 import { LobbyPageComponent } from './lobby-page.component';
 
 describe('LobbyPageComponent', () => {
+  const presence = signal<unknown>(null);
+
   beforeEach(() => {
+    presence.set(null);
     TestBed.configureTestingModule({
       imports: [LobbyPageComponent],
-      providers: [provideRouter([]), provideAnimationsAsync()],
+      providers: [
+        provideRouter([]),
+        provideAnimationsAsync(),
+        { provide: PresenceCoordinatorService, useValue: { presence } },
+      ],
     });
   });
 
@@ -20,6 +29,7 @@ describe('LobbyPageComponent', () => {
     ['Mirar dos bots', '/lobby/bots-duel'],
     ['Partida rápida', '/lobby/quick-match'],
     ['Jugar online', '/lobby/online'],
+    ['Ligas', '/lobby/leagues'],
     ['Anotador', '/anotador'],
   ])('"%s" navega a %s', (title, url) => {
     const fixture = TestBed.createComponent(LobbyPageComponent);
@@ -56,10 +66,23 @@ describe('LobbyPageComponent', () => {
 
     expect(groups).toEqual([
       { title: 'Contra bots', options: ['Jugar contra bots', 'Modo campaña'] },
-      { title: 'Con otra persona', options: ['Partida rápida', 'Jugar online'] },
+      { title: 'Con otra persona', options: ['Partida rápida', 'Jugar online', 'Ligas'] },
       { title: 'En la mesa', options: ['Anotador'] },
       { title: 'Para mirar', options: ['Mirar dos bots'] },
     ]);
+  });
+
+  it('sólo ofrece volver a la liga a quien está anotado en una', () => {
+    const fixture = TestBed.createComponent(LobbyPageComponent);
+    fixture.detectChanges();
+    const link = () => fixture.nativeElement.querySelector('.current-league') as HTMLElement | null;
+    expect(link()).toBeNull();
+
+    presence.set({ league: { id: 'l1', status: 'IN_PROGRESS', currentMatchId: null } });
+    fixture.detectChanges();
+
+    expect(link()?.getAttribute('href')).toBe('/league/l1');
+    expect(link()?.textContent).toContain('Se está jugando');
   });
 
   it('enlaza a las reglas de la variante', () => {

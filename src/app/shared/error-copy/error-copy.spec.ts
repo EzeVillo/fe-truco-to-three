@@ -291,3 +291,36 @@ describe('getErrorCopy — SOCIAL', () => {
     }
   });
 });
+
+describe('getErrorCopy — ligas', () => {
+  const fail = (status: number, errorCode = 'X') =>
+    new HttpErrorResponse({ status, error: { errorCode, message: 'crudo del backend' } });
+
+  it.each([
+    ['LEAGUE_LOAD', 404, 'Esta liga no existe o ya no está disponible.'],
+    ['LEAGUE_LOAD', 422, 'No estás anotado en esta liga.'],
+    ['LEAGUE_LOAD', 0, 'No pudimos cargar la liga. Reintentá.'],
+    ['JOIN_LEAGUE', 404, 'Ese código no corresponde a ninguna liga.'],
+    ['JOIN_LEAGUE', 409, 'La liga se llenó justo antes de que entraras.'],
+    ['START_LEAGUE', 503, 'No pudimos empezar la liga. Reintentá.'],
+    ['LEAVE_LEAGUE', 422, 'Ya no podés salir: la liga empezó.'],
+    ['CREATE_LEAGUE', 401, ''],
+  ] as const)('%s con %i', (scope, status, copy) => {
+    expect(getErrorCopy(scope, fail(status))).toBe(copy);
+  });
+
+  it.each([
+    'CREATE_MATCH',
+    'JOIN_MATCH',
+    'QUICK_MATCH',
+    'CREATE_BOT_MATCH',
+    'JOIN_LEAGUE',
+  ] as const)('%s explica que la que ocupa es una liga', (scope) => {
+    expect(getErrorCopy(scope, fail(422, 'PlayerAlreadyInWaitingLeagueException'))).toContain(
+      'una liga que todavía no empezó',
+    );
+    expect(getErrorCopy(scope, fail(422, 'PlayerBusyInLeagueException'))).toContain(
+      'partidas pendientes en una liga',
+    );
+  });
+});

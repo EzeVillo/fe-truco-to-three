@@ -1,0 +1,17 @@
+<div class="join-code">
+  <span class="join-code__label">Código para compartir</span>
+  <span class="join-code__code" [attr.aria-label]="codeLabel()">{{ code() }}</span>
+  <div class="join-code__actions">
+    <button
+      type="button"
+      class="t3-btn t3-btn--neutral join-code__copy"
+      (click)="onCopy()"
+      [attr.aria-label]="copied() ? 'Código copiado' : 'Copiar código'"
+    >
+      {{ copied() ? '¡Copiado!' : 'Copiar' }}
+    </button>
+    <button type="button" class="t3-btn t3-btn--neutral join-code__share" (click)="onShareLink()">
+      {{ shareLinkLabel() }}
+    </button>
+  </div>
+</div>

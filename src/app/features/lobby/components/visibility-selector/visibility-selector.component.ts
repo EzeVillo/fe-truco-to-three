@@ -1,17 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { VISIBILITY } from '../../../../core/models/enums';
 import type { Visibility } from '../../../../core/models/enums';
 
-interface VisibilityOption {
-  value: Visibility;
-  label: string;
-  ariaLabel: string;
-}
-
-const OPTIONS: VisibilityOption[] = [
-  { value: VISIBILITY.PRIVATE, label: 'Privada', ariaLabel: 'Partida privada, solo por código' },
-  { value: VISIBILITY.PUBLIC, label: 'Pública', ariaLabel: 'Partida pública, visible en el lobby' },
-];
+/** Lo que se está creando: cambia el texto accesible. */
+export type VisibilitySubject = 'partida' | 'liga';
 
 @Component({
   selector: 'app-visibility-selector',
@@ -25,9 +17,24 @@ export class VisibilitySelectorComponent {
   readonly visibility = input<Visibility>(VISIBILITY.PRIVATE);
   /** Bloquea el cambio de visibilidad mientras hay una operación en curso. */
   readonly disabled = input<boolean>(false);
+  readonly subject = input<VisibilitySubject>('partida');
   readonly visibilityChange = output<Visibility>();
 
-  readonly options = OPTIONS;
+  readonly options = computed(() => {
+    const subject = this.subject() === 'liga' ? 'Liga' : 'Partida';
+    return [
+      {
+        value: VISIBILITY.PRIVATE,
+        label: 'Privada',
+        ariaLabel: `${subject} privada, solo por código`,
+      },
+      {
+        value: VISIBILITY.PUBLIC,
+        label: 'Pública',
+        ariaLabel: `${subject} pública, visible en el lobby`,
+      },
+    ];
+  });
 
   select(value: Visibility): void {
     if (this.disabled()) {

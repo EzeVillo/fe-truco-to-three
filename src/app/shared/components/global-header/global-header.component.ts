@@ -25,6 +25,7 @@ import { MatchActionsService } from '../../../features/match/services/match-acti
 import { BotsApiService } from '../../../features/lobby/services/bots-api.service';
 import { BackgroundMusicService } from '../../../features/match/services/background-music.service';
 import { EffectsVolumeService } from '../../../core/services/effects-volume.service';
+import { LeagueMatchService } from '../../../features/league/services/league-match.service';
 import { MatchesApiService } from '../../../features/lobby/services/matches-api.service';
 import { ConfirmLogoutDialogComponent } from '../confirm-logout-dialog/confirm-logout-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -52,6 +53,7 @@ export class GlobalHeaderComponent {
   private readonly matchActions = inject(MatchActionsService);
   private readonly botsApi = inject(BotsApiService);
   private readonly matchesApi = inject(MatchesApiService);
+  private readonly leagueMatch = inject(LeagueMatchService);
   readonly backgroundMusic = inject(BackgroundMusicService);
   readonly effectsVolume = inject(EffectsVolumeService);
 
@@ -100,8 +102,26 @@ export class GlobalHeaderComponent {
       this.isSpectating() && owned !== null && spectateId !== null && owned.matchId === spectateId
     );
   });
+  /**
+   * Estar anotado en una liga ocupa al jugador para el backend, pero entre partidas
+   * puede ir y venir por la app: por sí sola no bloquea el menú.
+   */
+  private readonly presenceBlocks = computed(() => {
+    const presence = this.presenceCoordinator.presence();
+    if (!presence?.league) {
+      return this.presenceCoordinator.busy();
+    }
+    return (
+      presence.match !== null ||
+      presence.cup !== null ||
+      presence.rematch !== null ||
+      presence.quickMatch !== null ||
+      presence.spectating !== null ||
+      presence.ownedBotMatch !== null
+    );
+  });
   readonly busy = computed(
-    () => this.inMatch() || this.presenceCoordinator.busy() || this.navigationLock.locked(),
+    () => this.inMatch() || this.presenceBlocks() || this.navigationLock.locked(),
   );
 
   /**
@@ -175,7 +195,11 @@ export class GlobalHeaderComponent {
     () => this.currentMatchId() ?? this.currentSpectateMatchId(),
   );
   readonly showLeaveWaitingRoom = computed(
-    () => this.currentMatchId() !== null && this.isWaitingMatch(),
+    () =>
+      this.currentMatchId() !== null &&
+      this.isWaitingMatch() &&
+      // De una partida de liga no se sale antes de empezar: el backend lo rechaza.
+      this.leagueMatch.leagueIdOf(this.currentMatchId()) === null,
   );
 
   /** El control de música sólo aplica donde suena: partida o modo espectador. */

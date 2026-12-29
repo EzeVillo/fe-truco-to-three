@@ -248,9 +248,9 @@ export interface CreateMatchResponse {
 
 /** §4.2 POST /api/join/{joinCode} — el join code resuelve un único target. */
 export interface JoinResponse {
-  /** Tipo de recurso resuelto. En el MVP solo se actúa si es 'MATCH'. */
+  /** Tipo de recurso resuelto. Las copas todavía no tienen pantalla. */
   targetType: 'MATCH' | 'LEAGUE' | 'CUP';
-  /** UUID del recurso destino (matchId si targetType === 'MATCH'). */
+  /** UUID del recurso destino (matchId, leagueId o cupId). */
   targetId: string;
 }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialogModule } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
@@ -9,6 +9,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatchScreenComponent } from './match-screen.component';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
+import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
+import { LeagueMatchService } from '../../../league/services/league-match.service';
 import { MatchStateService } from '../../services/match-state.service';
 import { MatchEventQueueService } from '../../services/match-event-queue.service';
 import { RematchStateService } from '../../services/rematch-state.service';
@@ -1160,5 +1162,68 @@ describe('MatchScreenComponent', () => {
       rematchAfterClosed$.next({ confirmedMatchId: null, skipNavigation: true });
       expect(routerSpy).not.toHaveBeenCalledWith(['/']);
     });
+  });
+
+  describe('partida de liga', () => {
+    const presence = signal<unknown>(null);
+    const holdNavigation = vi.fn();
+    const leagueIdOf = signal<string | null>(null);
+
+    function setupLeague(leagueId: string | null, nextMatchId: string | null) {
+      leagueIdOf.set(leagueId);
+      presence.set({ match: nextMatchId ? { id: nextMatchId, status: 'READY' } : null });
+      TestBed.overrideProvider(PresenceCoordinatorService, {
+        useValue: { presence, holdNavigation },
+      });
+      TestBed.overrideProvider(LeagueMatchService, {
+        useValue: { leagueIdOf: () => leagueIdOf() },
+      });
+      setupComponent({ matchId: 'm1' });
+      matchStateService.state.set(mockMatchViewerPlayerOne);
+      fixture.detectChanges();
+      return vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    }
+
+    function finishAndCloseResult(): void {
+      const closed$ = new Subject<void>();
+      vi.spyOn(fixture.componentInstance['dialog'], 'open').mockReturnValue({
+        afterClosed: () => closed$,
+      } as never);
+      matchStateService.matchEnded$.next({
+        winnerSeat: 'PLAYER_ONE',
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 0,
+        reason: 'FINISHED',
+      });
+      closed$.next();
+    }
+
+    it('retiene la redirección automática mientras está en pantalla y la suelta al salir', () => {
+      setupLeague('l1', 'm1');
+      expect(holdNavigation).toHaveBeenLastCalledWith(true);
+
+      fixture.destroy();
+      expect(holdNavigation).toHaveBeenLastCalledWith(false);
+    });
+
+    it('una partida suelta no retiene nada', () => {
+      setupLeague(null, 'm1');
+      expect(holdNavigation).toHaveBeenLastCalledWith(false);
+    });
+
+    it('al cerrar el resultado sigue con la próxima partida, sin pasar por la revancha', () => {
+      const navigate = setupLeague('l1', 'm2');
+      finishAndCloseResult();
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/match', 'm2'], { replaceUrl: true });
+    });
+
+    it.each([null, 'm1'])(
+      'si la próxima todavía no está lista (presencia: %s), vuelve a la liga',
+      (presenceMatchId) => {
+        const navigate = setupLeague('l1', presenceMatchId);
+        finishAndCloseResult();
+        expect(navigate).toHaveBeenCalledExactlyOnceWith(['/league', 'l1'], { replaceUrl: true });
+      },
+    );
   });
 });

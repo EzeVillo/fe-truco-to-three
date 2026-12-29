@@ -1,0 +1,24 @@
+<h2 class="matchdays__title">Fechas</h2>
+@for (day of matchdays(); track day.matchdayNumber) {
+  <section class="matchdays__day" [attr.aria-label]="'Fecha ' + day.matchdayNumber">
+    <h3 class="matchdays__day-title">Fecha {{ day.matchdayNumber }}</h3>
+    <ul class="matchdays__list">
+      @for (fixture of day.fixtures; track fixture.fixtureId) {
+        <li class="matchdays__fixture" [class.matchdays__fixture--mine]="isMine(fixture)">
+          <span class="matchdays__players">
+            {{ fixture.playerOne }}
+            @if (fixture.playerTwo) {
+              <span class="matchdays__versus">contra</span> {{ fixture.playerTwo }}
+            }
+          </span>
+          <span
+            class="matchdays__status"
+            [class.matchdays__status--live]="fixture.status === 'PENDING'"
+          >
+            {{ statusLabel(fixture) }}
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}

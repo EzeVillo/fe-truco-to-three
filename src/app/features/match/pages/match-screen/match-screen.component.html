@@ -3,7 +3,7 @@
     <div class="match-screen__error">
       <p class="match-screen__error-text">{{ notice }}</p>
       <div class="match-screen__error-actions">
-        <button class="t3-btn t3-btn--primary" (click)="goToLobby()">Volver al lobby</button>
+        <button class="t3-btn t3-btn--primary" (click)="goToLobby()">{{ exitLabel() }}</button>
       </div>
     </div>
   </div>
@@ -19,7 +19,7 @@
       <p class="match-screen__error-text">{{ errorMessage() }}</p>
       <div class="match-screen__error-actions">
         <button class="t3-btn t3-btn--neutral" (click)="retry()">Reintentar</button>
-        <button class="t3-btn t3-btn--destructive" (click)="goToLobby()">Volver al lobby</button>
+        <button class="t3-btn t3-btn--destructive" (click)="goToLobby()">{{ exitLabel() }}</button>
       </div>
     </div>
   </div>
@@ -32,6 +32,8 @@
           [matchId]="matchId()"
           [joinCode]="wv.joinCode"
           [visibility]="wv.visibility"
+          [isLeagueMatch]="leagueId() !== null"
+          [deadline]="wv.deadline"
           [hostUsername]="wv.hostUsername"
           [rivalUsername]="wv.rivalUsername"
           [rivalPresent]="wv.rivalPresent"

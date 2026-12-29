@@ -1,5 +1,5 @@
-<div class="visibility" role="radiogroup" aria-label="Visibilidad de la partida">
-  @for (opt of options; track opt.value) {
+<div class="visibility" role="radiogroup" [attr.aria-label]="'Visibilidad de la ' + subject()">
+  @for (opt of options(); track opt.value) {
     <button
       type="button"
       role="radio"

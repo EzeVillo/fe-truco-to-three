@@ -22,6 +22,11 @@ export type ErrorCopyScope =
   | 'JOIN_MATCH'
   | 'QUICK_MATCH'
   | 'PUBLIC_LOBBY'
+  | 'LEAGUE_LOAD'
+  | 'CREATE_LEAGUE'
+  | 'JOIN_LEAGUE'
+  | 'START_LEAGUE'
+  | 'LEAVE_LEAGUE'
   | 'SOCIAL'
   | 'SPECTATE'
   | 'CHAT'
@@ -74,11 +79,84 @@ export function busyReasonCopy(reason: FriendBusyReason | null): string {
   }
 }
 
+/** Acciones que el backend rechaza si el jugador ya está comprometido con una liga. */
+const BLOCKED_BY_LEAGUE: ReadonlySet<ErrorCopyScope> = new Set<ErrorCopyScope>([
+  'CREATE_BOT_MATCH',
+  'CREATE_BOT_VS_BOT_MATCH',
+  'CREATE_MATCH',
+  'JOIN_MATCH',
+  'QUICK_MATCH',
+  'CAMPAIGN_CHALLENGE',
+  'CREATE_LEAGUE',
+  'JOIN_LEAGUE',
+]);
+
+function busyInLeagueCopy(errorCode: string): string | null {
+  switch (errorCode) {
+    case 'PlayerAlreadyInWaitingLeagueException':
+      return 'Estás anotado en una liga que todavía no empezó. Para hacer otra cosa, primero salí de esa liga.';
+    case 'PlayerBusyInLeagueException':
+      return 'Tenés partidas pendientes en una liga. Cuando las termines vas a poder hacer otra cosa.';
+    default:
+      return null;
+  }
+}
+
+/** Copy de una acción de liga: varía sólo la frase de «no se pudo». */
+function leagueCopy(status: number, unavailable: string, byStatus: Record<number, string>): string {
+  if (status === 401) {
+    return '';
+  }
+  if (byStatus[status]) {
+    return byStatus[status];
+  }
+  if (status <= 0 || (status >= 500 && status < 600)) {
+    return unavailable;
+  }
+  return FALLBACK;
+}
+
 export function getErrorCopy(scope: ErrorCopyScope, error: unknown): string {
   const status = error instanceof HttpErrorResponse ? error.status : -1;
 
   if (status === 429) {
     return RATE_LIMIT_COPY;
+  }
+
+  if (BLOCKED_BY_LEAGUE.has(scope)) {
+    const copy = busyInLeagueCopy(errorCodeOf(error));
+    if (copy !== null) {
+      return copy;
+    }
+  }
+
+  switch (scope) {
+    case 'LEAGUE_LOAD':
+      return leagueCopy(status, 'No pudimos cargar la liga. Reintentá.', {
+        404: 'Esta liga no existe o ya no está disponible.',
+        422: 'No estás anotado en esta liga.',
+      });
+    case 'CREATE_LEAGUE': {
+      const busy = 'Ya estás en una partida, una búsqueda o una revancha pendiente.';
+      return leagueCopy(status, 'No pudimos crear la liga. Reintentá en unos segundos.', {
+        409: busy,
+        422: busy,
+      });
+    }
+    case 'JOIN_LEAGUE':
+      return leagueCopy(status, 'No pudimos sumarte a la liga. Reintentá.', {
+        404: 'Ese código no corresponde a ninguna liga.',
+        409: 'La liga se llenó justo antes de que entraras.',
+        422: 'No podés sumarte: la liga ya empezó, está completa o estás ocupado en otra cosa.',
+      });
+    case 'START_LEAGUE':
+      return leagueCopy(status, 'No pudimos empezar la liga. Reintentá.', {
+        422: 'Todavía no se puede empezar: tienen que estar todos los jugadores.',
+      });
+    case 'LEAVE_LEAGUE':
+      return leagueCopy(status, 'No pudimos sacarte de la liga. Reintentá.', {
+        422: 'Ya no podés salir: la liga empezó.',
+      });
   }
 
   if (scope === 'BOT_CATALOG') {

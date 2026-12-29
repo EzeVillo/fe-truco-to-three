@@ -1,0 +1,49 @@
+@if (items().length > 0) {
+  <ul class="public-leagues">
+    @for (item of items(); track item.leagueId) {
+      <li class="public-leagues__item">
+        <div class="public-leagues__info">
+          <span class="public-leagues__host">Liga de {{ item.host }}</span>
+          <span class="public-leagues__meta">{{ formatLabel(item) }}</span>
+          <span class="public-leagues__meta">
+            {{ item.occupiedSlots }} de {{ item.totalSlots }} jugadores
+          </span>
+        </div>
+        <button
+          type="button"
+          class="t3-btn t3-btn--primary public-leagues__action"
+          [disabled]="!canAct(item)"
+          [attr.aria-busy]="joiningId() === item.leagueId ? 'true' : null"
+          (click)="act.emit(item)"
+        >
+          {{ actionLabel(item) }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (hasMore()) {
+    <button
+      type="button"
+      class="t3-btn t3-btn--neutral public-leagues__more"
+      [disabled]="isLoading() || disabled()"
+      (click)="loadMore.emit()"
+    >
+      {{ isLoading() ? 'Cargando…' : 'Cargar más' }}
+    </button>
+  }
+} @else if (status() === 'error') {
+  <div class="public-leagues__state" role="alert">
+    <p class="public-leagues__state-text">No pudimos cargar las ligas. Reintentá.</p>
+    <button type="button" class="t3-btn t3-btn--neutral" (click)="retry.emit()">Reintentar</button>
+  </div>
+} @else if (status() === 'ready') {
+  <p class="public-leagues__state-text">
+    Ahora no hay ligas abiertas. Creá una pública y va a aparecer acá.
+  </p>
+} @else {
+  <div class="public-leagues__state" role="status">
+    <mat-spinner diameter="28" />
+    <p class="public-leagues__state-text">Cargando ligas…</p>
+  </div>
+}

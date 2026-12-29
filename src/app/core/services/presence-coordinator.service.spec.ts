@@ -358,4 +358,21 @@ describe('PresenceCoordinatorService', () => {
 
     expect(service.busy()).toBe(true);
   });
+
+  it('con la navegación retenida actualiza la presencia sin redirigir, y al soltarla vuelve a hacerlo', () => {
+    const { service, store, routerMock, presenceEvents$ } = setup();
+    login(store);
+    service.start();
+    const update = (presence: UserPresenceResponse) =>
+      presenceEvents$.next({ eventType: 'PRESENCE_UPDATED', timestamp: 1, payload: presence });
+
+    service.holdNavigation(true);
+    update(busyMatch('siguiente'));
+    expect(service.presence()?.match?.id).toBe('siguiente');
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
+
+    service.holdNavigation(false);
+    update(busyMatch('siguiente'));
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/match/siguiente');
+  });
 });

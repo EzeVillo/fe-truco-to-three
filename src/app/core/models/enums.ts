@@ -64,3 +64,21 @@ export type Seat = (typeof SEAT)[keyof typeof SEAT];
 
 export const VISIBILITY = { PUBLIC: 'PUBLIC', PRIVATE: 'PRIVATE' } as const;
 export type Visibility = (typeof VISIBILITY)[keyof typeof VISIBILITY];
+
+// Estados de liga y de cruce. Fuente: docs/contratos/03-leagues.md
+export const LEAGUE_STATUS = {
+  WAITING_FOR_PLAYERS: 'WAITING_FOR_PLAYERS',
+  WAITING_FOR_START: 'WAITING_FOR_START',
+  IN_PROGRESS: 'IN_PROGRESS',
+  FINISHED: 'FINISHED',
+  CANCELLED: 'CANCELLED',
+} as const;
+export type LeagueStatus = (typeof LEAGUE_STATUS)[keyof typeof LEAGUE_STATUS];
+
+export const FIXTURE_STATUS = {
+  SCHEDULED: 'SCHEDULED',
+  PENDING: 'PENDING',
+  FINISHED: 'FINISHED',
+  LIBRE: 'LIBRE',
+} as const;
+export type FixtureStatus = (typeof FIXTURE_STATUS)[keyof typeof FIXTURE_STATUS];

@@ -17,6 +17,7 @@ import { NavigationLockService } from '../../../core/services/navigation-lock.se
 import { SpectatorCountStore } from '../../services/spectator-count.store';
 import { MatchTurnStore } from '../../services/match-turn.store';
 import { ConfirmLogoutDialogComponent } from '../confirm-logout-dialog/confirm-logout-dialog.component';
+import { LeagueMatchService } from '../../../features/league/services/league-match.service';
 import type { FullAuthResponse } from '../../../core/models/auth.models';
 import type { UserPresenceResponse } from '../../../core/models/presence.models';
 
@@ -628,5 +629,55 @@ describe('GlobalHeaderComponent', () => {
 
     expect(labels.some((t) => t.includes('Salir de la sala'))).toBe(true);
     expect(labels.some((t) => t.includes('Abandonar partida'))).toBe(false);
+  });
+
+  describe('ligas', () => {
+    @Component({ standalone: true, template: '' })
+    class StubComponent {}
+
+    const inLeague = (match: UserPresenceResponse['match'] = null): UserPresenceResponse => ({
+      busy: true,
+      match,
+      league: { id: 'l1', status: 'IN_PROGRESS', currentMatchId: match?.id ?? null },
+      cup: null,
+      rematch: null,
+      quickMatch: null,
+      spectating: null,
+      ownedBotMatch: null,
+    });
+
+    it('estar anotado en una liga, sin partida, no bloquea la navegación', () => {
+      const { presence } = setupTestBed({ open: vi.fn() }, true);
+      presence.set(inLeague());
+      const fixture = TestBed.createComponent(GlobalHeaderComponent);
+      TestBed.inject(AuthStore).setSession(FULL_AUTH);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('a.global-header__brand')).toBeTruthy();
+      expect(fixture.componentInstance.showFriends()).toBe(true);
+
+      presence.set(inLeague({ id: 'm1', status: 'IN_PROGRESS' }));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.showFriends()).toBe(false);
+    });
+
+    it.each([
+      ['de liga', 'l1', false],
+      ['suelta', null, true],
+    ])(
+      'en la sala de una partida %s, «Salir de la sala» visible: %s → %s',
+      async (_, id, shown) => {
+        const { presence } = setupTestBed({ open: vi.fn() });
+        TestBed.overrideProvider(LeagueMatchService, { useValue: { leagueIdOf: () => id } });
+        const router = TestBed.inject(Router);
+        router.resetConfig([{ path: 'match/:matchId', component: StubComponent }]);
+        await router.navigateByUrl('/match/m1');
+        presence.set(inLeague({ id: 'm1', status: 'READY' }));
+        const fixture = TestBed.createComponent(GlobalHeaderComponent);
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.showLeaveWaitingRoom()).toBe(shown);
+      },
+    );
   });
 });

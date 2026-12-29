@@ -1,0 +1,43 @@
+:host {
+  display: block;
+
+  // Sin liga no ocupa lugar en el contenedor.
+  &:empty {
+    display: none;
+  }
+}
+
+.current-league {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px var(--t3-gap-md);
+  border: 1px solid var(--t3-wood-500);
+  border-radius: var(--t3-radius-sm);
+  color: var(--t3-text);
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--t3-wood-bg-subtle);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--t3-wood-400);
+    outline-offset: 2px;
+  }
+
+  &__title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--t3-wood-500);
+  }
+
+  &__detail {
+    font-size: 0.875rem;
+    color: var(--t3-text-muted);
+  }
+}

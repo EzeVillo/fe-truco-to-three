@@ -1,15 +1,14 @@
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  Injectable,
   computed,
   inject,
   input,
   output,
   signal,
-  type OnDestroy,
 } from '@angular/core';
-import { buildJoinUrl } from '../../utils/join-link';
+import { JoinCodeComponent } from '../../../../shared/components/join-code/join-code.component';
 import { InviteFriendPickerComponent } from '../../../social/components/invite-friend-picker/invite-friend-picker.component';
 import { SocialStore } from '../../../social/services/social.store';
 import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
@@ -23,12 +22,12 @@ import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
 @Component({
   selector: 'app-waiting-room',
   standalone: true,
-  imports: [InviteFriendPickerComponent],
+  imports: [DatePipe, InviteFriendPickerComponent, JoinCodeComponent],
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WaitingRoomComponent implements OnDestroy {
+export class WaitingRoomComponent {
   /** El visor es el anfitrión (PLAYER_ONE). */
   readonly isHost = input<boolean>(false);
   /** Id de la partida (target de las invitaciones a amigos). */
@@ -39,9 +38,16 @@ export class WaitingRoomComponent implements OnDestroy {
   readonly visibility = input<Visibility>(VISIBILITY.PRIVATE);
 
   /** Título de la sala según la visibilidad. */
-  readonly title = computed(() =>
-    this.visibility() === VISIBILITY.PUBLIC ? 'Partida pública' : 'Partida privada',
-  );
+  readonly title = computed(() => {
+    if (this.isLeagueMatch()) {
+      return 'Partida de liga';
+    }
+    return this.visibility() === VISIBILITY.PUBLIC ? 'Partida pública' : 'Partida privada';
+  });
+  /** Partida de liga: no se invita a nadie ni se puede salir, y hay que confirmar a tiempo. */
+  readonly isLeagueMatch = input<boolean>(false);
+  /** epochMillis en que vence la sala; null si no se conoce. */
+  readonly deadline = input<number | null>(null);
   /** Nombre del anfitrión. */
   readonly hostUsername = input<string>('');
   /** Nombre del rival; null mientras no se haya unido. */
@@ -66,18 +72,7 @@ export class WaitingRoomComponent implements OnDestroy {
   readonly start = output<void>();
   readonly leave = output<void>();
 
-  readonly copied = signal<boolean>(false);
-  readonly linkShareState = signal<'idle' | 'shared' | 'copied'>('idle');
-  private copiedTimer: number | null = null;
-  private linkShareTimer: number | null = null;
-
-  private readonly clipboard = inject(WaitingRoomClipboard);
-  private readonly linkSharer = inject(WaitingRoomLinkSharer);
   private readonly social = inject(SocialStore);
-  readonly joinUrl = computed(() => {
-    const code = this.joinCode();
-    return code ? buildJoinUrl(code) : '';
-  });
 
   /** Muestra/oculta el selector de amigos a invitar. */
   readonly invitePanelOpen = signal<boolean>(false);
@@ -143,98 +138,6 @@ export class WaitingRoomComponent implements OnDestroy {
   onLeave(): void {
     if (!this.leaving()) {
       this.leave.emit();
-    }
-  }
-
-  async onCopy(): Promise<void> {
-    const code = this.joinCode();
-    if (!code) {
-      return;
-    }
-    const ok = await this.clipboard.copy(code);
-    if (ok) {
-      this.copied.set(true);
-      if (this.copiedTimer !== null) {
-        clearTimeout(this.copiedTimer);
-      }
-      this.copiedTimer = window.setTimeout(() => this.copied.set(false), 2000);
-    }
-  }
-
-  shareLinkLabel(): string {
-    if (this.linkShareState() === 'shared') {
-      return '¡Compartido!';
-    }
-    if (this.linkShareState() === 'copied') {
-      return '¡Enlace copiado!';
-    }
-    return 'Compartir enlace';
-  }
-
-  async onShareLink(): Promise<void> {
-    const url = this.joinUrl();
-    if (!url) {
-      return;
-    }
-
-    const shared = await this.linkSharer.share(url);
-    if (shared) {
-      this.linkShareState.set('shared');
-      if (this.linkShareTimer !== null) {
-        clearTimeout(this.linkShareTimer);
-      }
-      this.linkShareTimer = window.setTimeout(() => this.linkShareState.set('idle'), 2000);
-      return;
-    }
-
-    const copied = await this.clipboard.copy(url);
-    if (copied) {
-      this.linkShareState.set('copied');
-      if (this.linkShareTimer !== null) {
-        clearTimeout(this.linkShareTimer);
-      }
-      this.linkShareTimer = window.setTimeout(() => this.linkShareState.set('idle'), 2000);
-    }
-  }
-
-  ngOnDestroy(): void {
-    if (this.copiedTimer !== null) {
-      clearTimeout(this.copiedTimer);
-    }
-    if (this.linkShareTimer !== null) {
-      clearTimeout(this.linkShareTimer);
-    }
-  }
-}
-
-@Injectable({ providedIn: 'root' })
-export class WaitingRoomClipboard {
-  async copy(text: string): Promise<boolean> {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-}
-
-@Injectable({ providedIn: 'root' })
-export class WaitingRoomLinkSharer {
-  async share(url: string): Promise<boolean> {
-    try {
-      if (typeof navigator.share !== 'function') {
-        return false;
-      }
-
-      await navigator.share({
-        title: 'Truco a 3',
-        text: 'Unite a mi partida',
-        url,
-      });
-      return true;
-    } catch {
-      return false;
     }
   }
 }

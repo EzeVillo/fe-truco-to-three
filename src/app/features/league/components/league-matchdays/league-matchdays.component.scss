@@ -1,0 +1,67 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t3-gap-md);
+}
+
+.matchdays {
+  &__title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--t3-wood-500);
+  }
+
+  &__day-title {
+    margin: 0 0 var(--t3-gap-xs);
+    padding: 0 var(--t3-gap-sm);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--t3-text-muted);
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__fixture {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--t3-gap-md);
+    padding: 10px var(--t3-gap-sm);
+    border-bottom: 1px solid var(--t3-card-border);
+
+    &--mine {
+      background: var(--t3-wood-bg-subtle);
+    }
+  }
+
+  &__players {
+    min-width: 0;
+    font-weight: 700;
+    color: var(--t3-text);
+    overflow-wrap: anywhere;
+  }
+
+  &__versus {
+    font-weight: 400;
+    color: var(--t3-text-muted);
+  }
+
+  &__status {
+    flex: none;
+    max-width: 45%;
+    font-size: 0.9rem;
+    text-align: right;
+    color: var(--t3-text-muted);
+    overflow-wrap: anywhere;
+
+    &--live {
+      font-weight: 700;
+      color: var(--t3-wood-500);
+    }
+  }
+}

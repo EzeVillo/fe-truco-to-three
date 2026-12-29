@@ -242,14 +242,33 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
   `PublicLobbyStore<T>` en `src/app/shared/public-lobby/`. Encapsula "bootstrap REST paginado +
   deltas WS" (Map por id, dedup, idempotencia, tombstones para no resucitar bajas durante una carga
   en vuelo). El lobby de **matches** lo instancia en `features/lobby/services/public-match-lobby.store.ts`.
-  Para **copas/ligas** públicas a futuro: instanciar el mismo motor con su `loadPage`
-  (`GET /api/{cups,leagues}/public`) y su topic (`/topic/public-{cup,league}-lobby`), y escribir su
-  propia card; **no** reescribir el reconcile ni generalizar la UI.
+  El de **ligas**, en `features/league/services/public-league-lobby.store.ts`. Para **copas** a futuro:
+  instanciar el mismo motor con su `loadPage` (`GET /api/cups/public`) y su topic
+  (`/topic/public-cup-lobby`), y escribir su propia card; **no** reescribir el reconcile ni
+  generalizar la UI.
 - Vive dentro de **"Jugar online"** (`lobby/online`), no es un modo nuevo. El toggle de visibilidad
   por defecto es **PRIVATE** (preserva el flujo previo). Unirse reusa `joinByCode`; las públicas
   arrancan solas al entrar el 2º jugador (sin `/start`).
 - Race condition al unirse → **toast no bloqueante** (`MatSnackBar`, `panelClass: public-lobby-snackbar`),
   sin refresco forzado: la baja llega por el delta `PUBLIC_MATCH_LOBBY_REMOVED`.
+
+### Ligas (`/lobby/leagues`, `/league/:leagueId`)
+
+- El estado de la liga **se vuelve a pedir por REST ante cualquier evento** `LEAGUE_*`; no se parchea.
+  Excepción: `LEAGUE_CANCELLED`, porque la liga queda sin participantes y el `GET` responde `422`.
+- **No navegar con `LEAGUE_MATCH_ACTIVATED`**: llega a todos los participantes, no sólo a los dos que
+  juegan. A cada uno lo lleva a su partida la presencia (`PresenceCoordinatorService`).
+- Al terminar un cruce, el siguiente se activa enseguida y la presencia taparía el cartel del
+  resultado. Por eso `MatchScreenComponent` retiene la redirección (`holdNavigation`) en las partidas
+  de liga y, al cerrar el cartel, decide: próxima partida o tabla. En liga no hay revancha.
+- Para saber si una partida es de liga usar `LeagueMatchService`, no `presence.league`: quien ya jugó
+  todos sus cruces sigue figurando en la liga y puede estar jugando otra cosa.
+- Las partidas de liga nacen `READY`: los dos confirman, y quien no lo hace a tiempo (5 minutos)
+  pierde esa **y todas las que le queden**. No se puede salir de la sala previa (`leave` da `422`).
+- Privada: la empieza quien la creó, con el cupo completo. Pública: arranca sola al completarse.
+- `standings` trae los empates en cualquier orden: ordenar con `standingRows`. Puede haber varios
+  `winners`. Los invitados figuran como `Invitado-xxxxxxxx` (ver `leagueNameOf`).
+- El estado de la liga no trae `setsToPlay`: hoy sólo se ve en el listado público.
 
 ### Contrato `setsToPlay` (matiz)
 

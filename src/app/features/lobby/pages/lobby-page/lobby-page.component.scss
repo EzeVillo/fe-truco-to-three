@@ -22,6 +22,10 @@
     color: var(--t3-text);
   }
 
+  &__league {
+    margin-bottom: var(--t3-gap-lg);
+  }
+
   &__groups {
     display: grid;
     gap: var(--t3-gap-lg);

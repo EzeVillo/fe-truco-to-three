@@ -68,6 +68,22 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'lobby/leagues',
+    canMatch: [authGuard],
+    loadComponent: () =>
+      import('./features/league/pages/leagues-lobby-page/leagues-lobby-page.component').then(
+        (m) => m.LeaguesLobbyPageComponent,
+      ),
+  },
+  {
+    path: 'league/:leagueId',
+    canMatch: [authGuard],
+    loadComponent: () =>
+      import('./features/league/pages/league-page/league-page.component').then(
+        (m) => m.LeaguePageComponent,
+      ),
+  },
+  {
     path: 'join/:joinCode',
     canMatch: [authGuard],
     loadComponent: () =>

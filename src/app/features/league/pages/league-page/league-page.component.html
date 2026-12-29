@@ -1,0 +1,88 @@
+<section class="league">
+  <div class="league__topbar">
+    <app-back-button label="Volver al lobby" [disabled]="busy()" (back)="goToLobby()" />
+    <h1 class="league__title">{{ title() }}</h1>
+  </div>
+
+  <div class="league__scroll">
+    @if (leagueState.cancelled() && !leaving()) {
+      <div class="league__notice">
+        <h2 class="league__headline" role="status">La liga se canceló</h2>
+        <p class="league__text">Quien la creó se fue o no se completó a tiempo.</p>
+        <button type="button" class="t3-btn t3-btn--primary" (click)="goToLeagues()">
+          Ver otras ligas
+        </button>
+      </div>
+    } @else if (leagueState.loading()) {
+      <div class="league__notice" role="status">
+        <mat-spinner diameter="32" />
+        <p class="league__text">Cargando la liga…</p>
+      </div>
+    } @else if (loadError(); as message) {
+      <div class="league__notice" role="alert">
+        <p class="league__text">{{ message }}</p>
+        <button type="button" class="t3-btn t3-btn--primary" (click)="leagueState.load()">
+          Reintentar
+        </button>
+        <button type="button" class="t3-btn t3-btn--neutral" (click)="goToLobby()">
+          Volver al lobby
+        </button>
+      </div>
+    } @else if (league(); as current) {
+      @if (phase() === 'waiting') {
+        <app-league-waiting-room
+          [league]="current"
+          [viewer]="viewer()"
+          [starting]="starting()"
+          [leaving]="leaving()"
+          [error]="actionError()"
+          (start)="onStart()"
+          (leave)="onLeave()"
+        />
+      } @else {
+        <div class="league__board">
+          <div class="league__now">
+            @if (phase() === 'finished') {
+              <h2 class="league__headline" role="status">{{ resultHeadline() }}</h2>
+              <button type="button" class="t3-btn t3-btn--primary" (click)="goToLeagues()">
+                Jugar otra liga
+              </button>
+            } @else if (turn(); as now) {
+              @switch (now.kind) {
+                @case ('play') {
+                  <h2 class="league__headline" role="status">Te toca contra {{ now.rival }}</h2>
+                  <button
+                    type="button"
+                    class="t3-btn t3-btn--primary"
+                    (click)="goToMatch(now.matchId)"
+                  >
+                    Ir a la partida
+                  </button>
+                }
+                @case ('wait') {
+                  <h2 class="league__headline" role="status">
+                    Después te toca contra {{ now.rival }}
+                  </h2>
+                  <p class="league__text">
+                    Todavía le falta terminar otra partida. Cuando se libere, te llevamos a la tuya.
+                  </p>
+                }
+                @case ('done') {
+                  <h2 class="league__headline" role="status">Ya jugaste todas tus partidas</h2>
+                  <p class="league__text">Falta que terminen las demás para cerrar la tabla.</p>
+                }
+              }
+            }
+          </div>
+
+          <app-league-standings class="league__standings" [rows]="rows()" />
+          <app-league-matchdays
+            class="league__matchdays"
+            [matchdays]="current.matchdays"
+            [viewer]="viewer()"
+          />
+        </div>
+      }
+    }
+  </div>
+</section>

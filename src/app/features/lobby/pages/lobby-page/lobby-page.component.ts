@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { CurrentLeagueLinkComponent } from '../../../league/components/current-league-link/current-league-link.component';
 import { NavPendingDirective } from '../../../../shared/directives/nav-pending.directive';
 
 @Component({
   selector: 'app-lobby-page',
   standalone: true,
-  imports: [NavPendingDirective, RouterLink],
+  imports: [CurrentLeagueLinkComponent, NavPendingDirective, RouterLink],
   templateUrl: './lobby-page.component.html',
   styleUrl: './lobby-page.component.scss',
 })
@@ -35,6 +36,10 @@ export class LobbyPageComponent {
 
   goToOnline(): void {
     void this.router.navigateByUrl('/lobby/online');
+  }
+
+  goToLeagues(): void {
+    void this.router.navigateByUrl('/lobby/leagues');
   }
 
   goToScorer(): void {

@@ -65,54 +65,6 @@
     color: var(--t3-text);
   }
 
-  &__code-block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--t3-gap-xs);
-    padding: var(--t3-gap-sm);
-    border-radius: var(--t3-radius-md);
-    background: var(--t3-bg-deep);
-    border: 1px solid var(--t3-card-border);
-  }
-
-  &__code-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--t3-text-muted);
-  }
-
-  &__code-row {
-    display: flex;
-    align-items: center;
-  }
-
-  &__code {
-    min-width: 0;
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--t3-text);
-    font-family: var(--t3-font-mono, monospace);
-    overflow-wrap: anywhere;
-  }
-
-  &__code-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--t3-gap-xs);
-    margin-top: var(--t3-gap-xs);
-  }
-
-  &__copy,
-  &__share {
-    width: 100%;
-    min-height: 40px;
-    padding: 0 var(--t3-gap-sm);
-    font-size: 0.85rem;
-  }
-
   &__roster {
     list-style: none;
     margin: 0;
@@ -179,6 +131,18 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--t3-gap-sm);
+
+    &--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__league-notice {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--t3-wood-500);
+    text-align: center;
   }
 
   &__start,
@@ -198,12 +162,6 @@
   @media (min-width: 1024px) {
     &__card {
       max-width: 480px;
-    }
-
-    &__copy,
-    &__share {
-      padding: 0 var(--t3-gap-md);
-      font-size: 0.9rem;
     }
 
     &__start,

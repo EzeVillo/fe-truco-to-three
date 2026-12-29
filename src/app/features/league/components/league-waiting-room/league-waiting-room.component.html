@@ -1,0 +1,71 @@
+<section class="league-waiting">
+  <div class="league-waiting__intro">
+    <h2 class="league-waiting__headline" role="status">{{ headline() }}</h2>
+    <p class="league-waiting__text">
+      {{ howItStarts() }} Juegan todos contra todos: te tocan {{ league().totalSlots - 1 }} partidas
+      y gana la liga quien gane más.
+    </p>
+    <p class="league-waiting__text">
+      Si no confirmás una partida a tiempo, perdés esa y todas las que te queden.
+    </p>
+  </div>
+
+  @if (missing() > 0) {
+    <app-join-code
+      [code]="league().joinCode"
+      codeLabel="Código de la liga"
+      shareText="Sumate a mi liga"
+    />
+  }
+
+  <ol class="league-waiting__roster" aria-label="Jugadores">
+    @for (participant of league().participants; track $index) {
+      <li class="league-waiting__player">
+        <span class="league-waiting__name">
+          {{ participant.player }}
+          @if (participant.player === viewer()) {
+            <span class="league-waiting__you">(vos)</span>
+          }
+        </span>
+        @if (participant.creator) {
+          <span class="league-waiting__tag">Creó la liga</span>
+        }
+      </li>
+    }
+    @for (slot of emptySlots(); track slot) {
+      <li class="league-waiting__player league-waiting__player--empty">Lugar libre</li>
+    }
+  </ol>
+
+  @if (league().lobbyTimeoutDeadline; as deadline) {
+    <p class="league-waiting__text">
+      Si no empieza antes de las {{ deadline | date: 'HH:mm' }}, se cancela.
+    </p>
+  }
+
+  @if (error(); as message) {
+    <p class="league-waiting__error" role="alert">{{ message }}</p>
+  }
+
+  <div class="league-waiting__actions">
+    <button
+      type="button"
+      class="t3-btn t3-btn--destructive"
+      [disabled]="busy()"
+      (click)="leave.emit()"
+    >
+      {{ leaving() ? 'Saliendo…' : 'Salir de la liga' }}
+    </button>
+    @if (league().canStart) {
+      <button
+        type="button"
+        class="t3-btn t3-btn--primary"
+        [disabled]="busy()"
+        [attr.aria-busy]="starting() ? 'true' : null"
+        (click)="start.emit()"
+      >
+        {{ starting() ? 'Empezando…' : 'Empezar la liga' }}
+      </button>
+    }
+  </div>
+</section>

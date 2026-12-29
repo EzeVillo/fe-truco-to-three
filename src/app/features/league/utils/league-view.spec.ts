@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { playingLeague } from '../testing/league.fixtures';
+import { fixtureOf, playingLeague } from '../testing/league.fixtures';
 import { joinNames, standingRows, viewerTurn } from './league-view';
 
 describe('Vista de liga', () => {
@@ -29,6 +29,24 @@ describe('Vista de liga', () => {
     expect(viewerTurn(playingLeague({ matchdays: league.matchdays.slice(0, 1) }), 'beto')).toEqual({
       kind: 'done',
     });
+  });
+
+  it('distingue a quien perdió por tiempo las que le quedaban de su rival y de quien las jugó', () => {
+    const [first] = playingLeague().matchdays;
+    const league = playingLeague({
+      matchdays: [
+        first,
+        {
+          matchdayNumber: 2,
+          fixtures: [
+            fixtureOf('beto', 'carla', { matchId: null, winner: 'carla', status: 'FINISHED' }),
+          ],
+        },
+      ],
+    });
+    expect(viewerTurn(league, 'beto')).toEqual({ kind: 'out' });
+    expect(viewerTurn(league, 'carla')).toEqual({ kind: 'done' });
+    expect(viewerTurn(league, 'ana')).toEqual({ kind: 'done' });
   });
 
   it('enumera nombres en castellano', () => {

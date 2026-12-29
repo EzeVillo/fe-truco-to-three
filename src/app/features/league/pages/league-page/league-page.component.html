@@ -68,6 +68,13 @@
                     Todavía le falta terminar otra partida. Cuando se libere, te llevamos a la tuya.
                   </p>
                 }
+                @case ('out') {
+                  <h2 class="league__headline" role="status">Quedaste afuera de la liga</h2>
+                  <p class="league__text">
+                    Se te venció el tiempo en una partida y perdiste las que te quedaban. Podés
+                    mirar las que faltan o ir a jugar otra cosa.
+                  </p>
+                }
                 @case ('done') {
                   <h2 class="league__headline" role="status">Ya jugaste todas tus partidas</h2>
                   <p class="league__text">Falta que terminen las demás para cerrar la tabla.</p>

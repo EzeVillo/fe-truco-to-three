@@ -15,6 +15,8 @@ export interface StandingRow {
 export type ViewerTurn =
   | { kind: 'play'; matchId: string; rival: string }
   | { kind: 'wait'; rival: string }
+  /** Se le venció el tiempo en una partida y perdió las que le quedaban. */
+  | { kind: 'out' }
   | { kind: 'done' };
 
 function plays(fixture: LeagueFixture, player: string): boolean {
@@ -63,7 +65,18 @@ export function viewerTurn(league: LeagueState, viewer: string | null): ViewerTu
   const next = mine.find(
     (f) => f.status === FIXTURE_STATUS.PENDING || f.status === FIXTURE_STATUS.SCHEDULED,
   );
-  return next ? { kind: 'wait', rival: rivalOf(next, viewer) } : { kind: 'done' };
+  if (next) {
+    return { kind: 'wait', rival: rivalOf(next, viewer) };
+  }
+  // Las que se dan por perdidas se resuelven sin que la partida llegue a crearse.
+  const lostUnplayed = mine.some(
+    (f) =>
+      f.status === FIXTURE_STATUS.FINISHED &&
+      f.matchId === null &&
+      f.winner !== null &&
+      f.winner !== viewer,
+  );
+  return { kind: lostUnplayed ? 'out' : 'done' };
 }
 
 /** «ana», «ana y beto», «ana, beto e inés». */

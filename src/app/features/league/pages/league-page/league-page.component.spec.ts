@@ -172,6 +172,23 @@ describe('LeaguePageComponent', () => {
     expect(page.el.querySelector('.standings__row--viewer')?.textContent).toContain('ana');
   });
 
+  it('a quien perdió por tiempo las que le quedaban no le dice que las jugó', () => {
+    const { headline, el } = setup(
+      playingLeague({
+        matchdays: [
+          {
+            matchdayNumber: 1,
+            fixtures: [
+              fixtureOf('ana', 'beto', { matchId: null, winner: 'beto', status: 'FINISHED' }),
+            ],
+          },
+        ],
+      }),
+    );
+    expect(headline()).toBe('Quedaste afuera de la liga');
+    expect(el.textContent).not.toContain('Ya jugaste todas tus partidas');
+  });
+
   it('en las fechas distingue ganadas, en juego, por jugar y libres', () => {
     const { el } = setup(playingLeague());
     const statuses = [...el.querySelectorAll('.matchdays__status')].map((s) =>

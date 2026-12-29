@@ -270,7 +270,10 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
   resultado. Por eso `MatchScreenComponent` retiene la redirección (`holdNavigation`) en las partidas
   de liga y, al cerrar el cartel, decide: próxima partida o tabla. En liga no hay revancha.
 - Las partidas de liga nacen `READY`: los dos confirman, y quien no lo hace a tiempo (5 minutos)
-  pierde esa **y todas las que le queden**. No se puede salir de la sala previa (`leave` da `422`).
+  pierde esa **y todas las que le queden**. Lo mismo si deja vencer su turno (30 s) en plena partida;
+  abandonar, en cambio, sólo pierde esa. No se puede salir de la sala previa (`leave` da `422`).
+- Las que se dan por perdidas quedan `FINISHED` con `matchId: null`: así `viewerTurn` distingue a quien
+  quedó afuera por tiempo (`out`) de quien jugó todas (`done`).
 - Privada: la empieza quien la creó, con el cupo completo. Pública: arranca sola al completarse.
 - Con partidas de liga pendientes el backend rechaza (`422`) también los **listados públicos**, no sólo
   crear o sumarse: esas pantallas muestran `app-tournament-block` en lugar de las opciones.

@@ -31,7 +31,7 @@ describe('Vista de liga', () => {
     });
   });
 
-  it('distingue a quien perdió por tiempo las que le quedaban de su rival y de quien las jugó', () => {
+  it('distingue a quien perdió sin jugar las que le quedaban de su rival y de quien las jugó', () => {
     const [first] = playingLeague().matchdays;
     const league = playingLeague({
       matchdays: [

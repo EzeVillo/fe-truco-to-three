@@ -172,7 +172,7 @@ describe('LeaguePageComponent', () => {
     expect(page.el.querySelector('.standings__row--viewer')?.textContent).toContain('ana');
   });
 
-  it('a quien perdió por tiempo las que le quedaban no le dice que las jugó', () => {
+  it('a quien perdió sin jugar las que le quedaban no le dice que las jugó', () => {
     const { headline, el } = setup(
       playingLeague({
         matchdays: [

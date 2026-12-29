@@ -804,7 +804,8 @@ para `UPSERT` o en `payload.id` para `REMOVED`.
 - `MATCH_PLAYER_LEFT`: el segundo jugador salió antes de que la partida comenzara; vuelve a
   `WAITING_FOR_PLAYERS` — `{ leaverSeat }` (siempre `PLAYER_TWO`)
 - `FOLDED`: `{ seat }`
-- `MATCH_FORFEITED`: forfeit administrativo por AFK/timeout; puede disparar forfeit de competición —
+- `MATCH_FORFEITED`: forfeit administrativo por AFK/timeout. En una liga, no confirmar hace perder
+  también las partidas que quedan; vencer un turno, sólo la actual (ver [03-leagues.md](03-leagues.md)) —
   `{ winnerSeat, loserSeat, setsWonPlayerOne, setsWonPlayerTwo }`
 - `ACTION_DEADLINE_SET`: `{ seat, actionDeadline, turnDurationMillis }` — `seat` = asiento que debe
   actuar (`PLAYER_ONE` | `PLAYER_TWO`); `actionDeadline` en `epochMillis` absoluto;

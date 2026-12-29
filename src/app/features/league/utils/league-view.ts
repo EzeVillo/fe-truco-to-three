@@ -15,7 +15,7 @@ export interface StandingRow {
 export type ViewerTurn =
   | { kind: 'play'; matchId: string; rival: string }
   | { kind: 'wait'; rival: string }
-  /** Se le venció el tiempo en una partida y perdió las que le quedaban. */
+  /** No confirmó una partida a tiempo y perdió las que le quedaban. */
   | { kind: 'out' }
   | { kind: 'done' };
 

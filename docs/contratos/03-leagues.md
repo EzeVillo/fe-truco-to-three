@@ -352,7 +352,9 @@ Envelope de liga (no lleva `stateVersion`):
 - `LEAGUE_FIXTURE_ACTIVATED` - un fixture cambió de estado a PENDING
 - `LEAGUE_MATCH_ACTIVATED` - un partido de liga fue creado y está listo
 - `LEAGUE_ADVANCED` - un resultado fue registrado en la liga
-- `LEAGUE_PLAYER_FORFEITED` - un jugador ha sido declarado forfeit
+- `LEAGUE_PLAYER_FORFEITED` - un jugador no confirmó una partida a tiempo y perdió todas las que le
+  quedaban. Si se le vence un turno con la partida empezada, o si la abandona, pierde sólo esa y no se
+  emite este evento
 - `LEAGUE_FINISHED` - la liga terminó
 
 ### eventType - Lobby público de liga (`/topic/public-league-lobby`)

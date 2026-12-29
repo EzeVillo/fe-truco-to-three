@@ -59,6 +59,23 @@ describe('BackgroundMusicService', () => {
     expect(createdAudios[0].play).toHaveBeenCalledOnce();
   });
 
+  it('le da al sistema el nombre y la carátula del juego', () => {
+    const session: { metadata: MediaMetadataInit | null } = { metadata: null };
+    Object.defineProperty(navigator, 'mediaSession', { value: session, configurable: true });
+    vi.stubGlobal('MediaMetadata', function MediaMetadataMock(init: MediaMetadataInit) {
+      return init;
+    });
+
+    try {
+      makeService().start();
+
+      expect(session.metadata?.title).toBe('Truco a 3');
+      expect(session.metadata?.artwork?.map((image) => image.src)).toContain('icons/icon-512.png');
+    } finally {
+      Reflect.deleteProperty(navigator, 'mediaSession');
+    }
+  });
+
   it('al reentrar a un match rebobina la pista al inicio', () => {
     const service = makeService();
     service.start();

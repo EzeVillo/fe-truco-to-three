@@ -4,6 +4,15 @@ import { AudioEngineService } from '../../../core/services/audio-engine.service'
 /** Pista de fondo (guitarra criolla). Servida desde `public/`. */
 export const BACKGROUND_MUSIC_PATH = 'audio/bp6zflyzky4-spanish-guitar-acoustic-538756.mp3';
 
+/**
+ * Carátula para los controles multimedia del sistema (Dynamic Island, pantalla
+ * bloqueada). Son los íconos de la app instalada, relativos al `<base href>`.
+ */
+const NOW_PLAYING_ARTWORK: MediaImage[] = [
+  { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+  { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+];
+
 const ENABLED_STORAGE_KEY = 't3.bgMusic.enabled';
 const VOLUME_STORAGE_KEY = 't3.bgMusic.volume';
 
@@ -167,6 +176,31 @@ export class BackgroundMusicService {
       this.audio = audio;
     } catch {
       this.audio = null;
+      return;
+    }
+    this.describeNowPlaying();
+  }
+
+  /**
+   * Le dice al sistema qué está sonando. Sin esto, iOS muestra un cuadrado blanco
+   * como carátula cuando el juego corre como app instalada: no usa los íconos del
+   * manifest para el reproductor.
+   */
+  private describeNowPlaying(): void {
+    if (
+      typeof navigator === 'undefined' ||
+      !('mediaSession' in navigator) ||
+      typeof MediaMetadata === 'undefined'
+    ) {
+      return;
+    }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'Truco a 3',
+        artwork: NOW_PLAYING_ARTWORK,
+      });
+    } catch {
+      // La carátula es un realce: si falla, la música suena igual.
     }
   }
 

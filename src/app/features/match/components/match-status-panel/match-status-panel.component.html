@@ -13,7 +13,9 @@
           } @else {
             <span class="status-panel__turn-dot" [class.active]="view().currentTurnIsSelf"></span>
           }
-          <span class="status-panel__label">VOS</span>
+          @if (!spectator()) {
+            <span class="status-panel__label">VOS</span>
+          }
         </div>
         <span class="status-panel__player-name">{{ view().self.username }}</span>
         <span class="status-panel__call-text">
@@ -38,7 +40,9 @@
 
       <div class="status-panel__player-col status-panel__player-col--right">
         <div class="status-panel__player-header status-panel__player-header--right">
-          <span class="status-panel__label">RIVAL</span>
+          @if (!spectator()) {
+            <span class="status-panel__label">RIVAL</span>
+          }
           @if (opponentTimerActive()) {
             <span
               class="status-panel__turn-ring"

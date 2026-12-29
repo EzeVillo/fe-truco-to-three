@@ -51,10 +51,12 @@
   align-items: flex-end;
 }
 
+/* Alto del reloj de turno: los nombres quedan a la par aunque un lado tenga sólo el punto. */
 .status-panel__player-header {
   display: flex;
   align-items: center;
   gap: 3px;
+  min-height: 12px;
 }
 
 .status-panel__player-header--right {

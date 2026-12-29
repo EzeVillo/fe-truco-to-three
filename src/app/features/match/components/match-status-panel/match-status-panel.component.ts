@@ -19,6 +19,8 @@ export class MatchStatusPanelComponent {
   readonly timerRemainingFraction = input<number>(1);
   /** El plazo está en zona de urgencia (≤ 5 s). */
   readonly timerIsUrgent = input<boolean>(false);
+  /** Quien mira no es ninguno de los dos: sin las etiquetas «Vos» y «Rival». */
+  readonly spectator = input<boolean>(false);
 
   /** El reloj de turno corre sobre el asiento propio. */
   readonly selfTimerActive = computed(() => this.view().self.hasActiveDeadline);

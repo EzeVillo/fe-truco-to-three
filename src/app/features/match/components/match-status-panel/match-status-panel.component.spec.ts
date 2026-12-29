@@ -56,6 +56,20 @@ describe('MatchStatusPanelComponent', () => {
     fixture = TestBed.createComponent(MatchStatusPanelComponent);
   });
 
+  it('distingue «Vos» y «Rival» al jugar, pero no al mirar', () => {
+    const labels = () =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('.status-panel__label')].map(
+        (label) => label.textContent,
+      );
+    fixture.componentRef.setInput('view', createMockView());
+    fixture.detectChanges();
+    expect(labels()).toEqual(['VOS', 'RIVAL']);
+
+    fixture.componentRef.setInput('spectator', true);
+    fixture.detectChanges();
+    expect(labels()).toEqual([]);
+  });
+
   it('renderiza selfCallText debajo del nombre del jugador propio', () => {
     fixture.componentRef.setInput('view', createMockView());
     fixture.componentRef.setInput('selfCallText', '\u00a1Envido!');

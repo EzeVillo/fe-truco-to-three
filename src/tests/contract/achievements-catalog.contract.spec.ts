@@ -7,7 +7,7 @@ import { readContrato } from './_docs';
 
 const _catalog = {
   achievements: [
-    { achievementCode: 'WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2' },
+    { achievementCode: 'WIN_SET_AS_PIE_WITH_0_MANO_BUSTS_ON_ENVIDO_AT_2_2' },
     { achievementCode: 'WIN_SET_THREE_ZERO_VIA_ACCEPTED_RETRUCO' },
   ],
 } satisfies AchievementsCatalogResponse;

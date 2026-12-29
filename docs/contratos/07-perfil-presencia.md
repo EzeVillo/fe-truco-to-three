@@ -62,8 +62,8 @@ La siguiente tabla lista todos los `achievementCode` que pueden desbloquearse:
 
 | achievementCode                                                   | Descripción                                                                                                                                                                                        |
 |-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2`            | Ganar un set siendo pie (segundo jugador) cuando el jugador mano se pasa de 3 con los puntos en el set, con ambos jugadores en 0 tantos de envido (todas figuras) y score 2-2 en el set         |
-| `WIN_SET_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2`             | Ganar un set siendo mano mediante falta envido con empate en 33-33 tantos (el empate se resuelve a favor del mano), con score 2-2 en el set                                                      |
+| `WIN_SET_AS_PIE_WITH_0_MANO_BUSTS_ON_ENVIDO_AT_2_2`               | Ganar un set siendo pie con 0 tantos de envido (todas figuras) cuando el mano gana el envido querido y se pasa de 3 con esos puntos, con score 2-2 en el set. No importan los tantos del mano      |
+| `WIN_SET_AS_MANO_WITH_33_VIA_FALTA_ENVIDO_AT_2_2`                 | Ganar un set siendo mano con 33 tantos mediante falta envido querida, con score 2-2 en el set. No importan los tantos del pie                                                                      |
 | `WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO`              | Ganar un set porque el oponente responde "quiero y me voy al mazo" y se pasa de 3 puntos                                                                                                          |
 | `WIN_HAND_UNCONTESTED_WITH_ANCHO_DE_ESPADA`                       | Ganar una mano por cierre automático al jugar el 1 de espada (ancho de espada), sin que el rival haya jugado carta en esa mano                                                                     |
 | `FOLD_BEFORE_ANY_CARD_IS_PLAYED`                                  | Irse al mazo en un round antes de que ninguno de los dos jugadores haya jugado ninguna carta                                                                                                       |
@@ -97,10 +97,10 @@ por `achievementCode`.
 {
   "achievements": [
     {
-      "achievementCode": "WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2"
+      "achievementCode": "WIN_SET_AS_PIE_WITH_0_MANO_BUSTS_ON_ENVIDO_AT_2_2"
     },
     {
-      "achievementCode": "WIN_SET_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2"
+      "achievementCode": "WIN_SET_AS_MANO_WITH_33_VIA_FALTA_ENVIDO_AT_2_2"
     },
     {
       "achievementCode": "WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO"

@@ -1,17 +1,16 @@
 import type { AchievementDefinition } from '../../../core/models/profile.models';
 
 export const ACHIEVEMENT_CATALOG: Record<string, AchievementDefinition> = {
-  WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2: {
-    code: 'WIN_SET_AS_PIE_MANO_BUSTS_ON_ENVIDO_WITH_0_0_AT_2_2',
+  WIN_SET_AS_PIE_WITH_0_MANO_BUSTS_ON_ENVIDO_AT_2_2: {
+    code: 'WIN_SET_AS_PIE_WITH_0_MANO_BUSTS_ON_ENVIDO_AT_2_2',
     name: 'El pie de las figuras',
     description:
-      'Ganaste siendo pie cuando el mano se pasó de 3 con los puntos del envido, con ambos en 0 tantos (todas figuras) y el set 2-2.',
+      'Ganaste siendo pie con 0 tantos (todas figuras): el mano te ganó el envido y se pasó de 3 con esos puntos, con el set 2-2.',
   },
-  WIN_SET_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2: {
-    code: 'WIN_SET_AS_MANO_VIA_FALTA_ENVIDO_WITH_33_33_AT_2_2',
+  WIN_SET_AS_MANO_WITH_33_VIA_FALTA_ENVIDO_AT_2_2: {
+    code: 'WIN_SET_AS_MANO_WITH_33_VIA_FALTA_ENVIDO_AT_2_2',
     name: 'El mano manda',
-    description:
-      'Ganaste siendo mano con falta envido empatando 33 a 33: el empate se resuelve a tu favor, con el set 2-2.',
+    description: 'Ganaste siendo mano con falta envido querida y 33 tantos, con el set 2-2.',
   },
   WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO: {
     code: 'WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO',

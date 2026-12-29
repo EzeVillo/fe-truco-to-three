@@ -1,0 +1,125 @@
+<section class="cups">
+  <div class="cups__topbar">
+    <app-back-button label="Volver al lobby" [disabled]="busy()" (back)="goBack()" />
+    <h1 class="cups__title">Copas</h1>
+  </div>
+
+  <div class="cups__scroll">
+    <div class="cups__intro">
+      <p class="cups__lead">
+        De 4 a 8 jugadores. El que pierde queda afuera y el que gana la final se lleva la copa.
+      </p>
+      @if (!block()) {
+        <app-current-tournament-link />
+      }
+    </div>
+
+    @if (block(); as current) {
+      <app-tournament-block [block]="current" (released)="lobby.retry()" />
+    } @else {
+      <div class="cups__panel">
+        <h2 class="cups__panel-title">Copas abiertas</h2>
+        <app-public-cup-list
+          [items]="lobby.items()"
+          [status]="lobby.status()"
+          [hasMore]="lobby.hasMore()"
+          [joiningId]="joiningId()"
+          [disabled]="busy()"
+          [ownCupId]="ownCupId()"
+          (act)="onActPublic($event)"
+          (loadMore)="lobby.loadMore()"
+          (retry)="lobby.retry()"
+        />
+        @if (publicError(); as message) {
+          <p class="cups__error" role="alert">{{ message }}</p>
+        }
+      </div>
+
+      <div class="cups__panel">
+        <h2 class="cups__panel-title">Crear copa</h2>
+        <p class="cups__panel-desc">
+          @if (isPublicCreate()) {
+            Va a aparecer en la lista para que se sume cualquiera. Empieza sola cuando se completa.
+          } @else {
+            Compartís el código con quienes quieras y la empezás vos cuando estén todos.
+          }
+        </p>
+
+        <app-visibility-selector
+          subject="copa"
+          [visibility]="visibility()"
+          [disabled]="busy()"
+          (visibilityChange)="visibility.set($event)"
+        />
+
+        <span class="cups__label" aria-hidden="true">Jugadores</span>
+        <app-player-count-selector
+          [min]="minPlayers"
+          [max]="maxPlayers"
+          [count]="numberOfPlayers()"
+          [disabled]="busy()"
+          (countChange)="numberOfPlayers.set($event)"
+        />
+
+        <span class="cups__label" aria-hidden="true">Sets de cada partida</span>
+        <app-match-format-selector
+          [format]="matchFormat()"
+          [disabled]="busy()"
+          (formatChange)="matchFormat.set($event)"
+        />
+
+        @if (createError(); as message) {
+          <p class="cups__error" role="alert">{{ message }}</p>
+        }
+
+        <button
+          type="button"
+          class="t3-btn t3-btn--primary cups__cta"
+          [disabled]="busy()"
+          [attr.aria-busy]="creating() ? 'true' : null"
+          (click)="onCreate()"
+        >
+          @if (creating()) {
+            <mat-spinner diameter="18" class="cups__spinner" />
+            <span>Creando…</span>
+          } @else {
+            <span>{{ isPublicCreate() ? 'Crear copa pública' : 'Crear copa privada' }}</span>
+          }
+        </button>
+      </div>
+
+      <form class="cups__panel" (submit)="$event.preventDefault(); onJoinByCode()">
+        <h2 class="cups__panel-title">Entrar con código</h2>
+        <input
+          type="text"
+          class="cups__input"
+          placeholder="Código de la copa"
+          autocomplete="off"
+          autocapitalize="characters"
+          aria-label="Código de la copa"
+          [value]="joinCodeInput()"
+          [disabled]="busy()"
+          (input)="onJoinCodeInput($any($event.target).value)"
+        />
+
+        @if (joinError(); as message) {
+          <p class="cups__error" role="alert">{{ message }}</p>
+        }
+
+        <button
+          type="submit"
+          class="t3-btn t3-btn--primary cups__cta"
+          [disabled]="!canJoin()"
+          [attr.aria-busy]="joining() ? 'true' : null"
+        >
+          @if (joining()) {
+            <mat-spinner diameter="18" class="cups__spinner" />
+            <span>Entrando…</span>
+          } @else {
+            <span>Sumarme</span>
+          }
+        </button>
+      </form>
+    }
+  </div>
+</section>

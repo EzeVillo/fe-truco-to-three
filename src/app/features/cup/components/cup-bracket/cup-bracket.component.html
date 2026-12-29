@@ -1,0 +1,41 @@
+@for (round of rounds(); track round.roundNumber) {
+  <section class="bracket__round" [attr.aria-label]="round.title">
+    <h2 class="bracket__title">{{ round.title }}</h2>
+    <ol class="bracket__bouts">
+      @for (bout of round.bouts; track bout.boutId) {
+        <li class="bracket__slot">
+          <div class="bracket__bout" [class.bracket__bout--mine]="bout.isMine">
+            @for (side of bout.sides; track $index) {
+              <span
+                class="bracket__player"
+                [class.bracket__player--won]="side.won"
+                [class.bracket__player--lost]="side.lost"
+                [class.bracket__player--unknown]="side.name === null"
+              >
+                <span class="bracket__name">{{ side.name ?? 'Por definirse' }}</span>
+                @if (side.isViewer) {
+                  &ngsp;<span class="bracket__you">(vos)</span>
+                }
+              </span>
+            }
+            <div class="bracket__foot">
+              <span class="bracket__status" [class.bracket__status--live]="bout.isLive">
+                {{ bout.status }}
+              </span>
+              @if (bout.spectatableMatchId; as matchId) {
+                <button
+                  type="button"
+                  class="t3-btn t3-btn--neutral bracket__spectate"
+                  [attr.aria-label]="bout.spectateLabel"
+                  (click)="spectate.emit(matchId)"
+                >
+                  Mirar
+                </button>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+}

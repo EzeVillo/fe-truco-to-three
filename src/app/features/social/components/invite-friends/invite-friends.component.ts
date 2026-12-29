@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { InvitableTargetType } from '../../../../core/models/social.models';
+import type { ResourceInvitationTargetType } from '../../../../core/models/social.models';
 import { SocialStore } from '../../services/social.store';
 import { InviteFriendPickerComponent } from '../invite-friend-picker/invite-friend-picker.component';
 
-/** Invitar amigos a una partida o liga en espera, con las invitaciones ya enviadas. */
+/** Invitar amigos a una partida, liga o copa en espera, con las invitaciones ya enviadas. */
 @Component({
   selector: 'app-invite-friends',
   standalone: true,
@@ -16,11 +16,11 @@ export class InviteFriendsComponent {
   private readonly social = inject(SocialStore);
 
   readonly targetId = input<string | null>(null);
-  readonly targetType = input<InvitableTargetType>('MATCH');
+  readonly targetType = input<ResourceInvitationTargetType>('MATCH');
 
   readonly pickerOpen = signal(false);
-  /** Una partida tiene un solo lugar libre; una liga, varios. */
-  readonly multiple = computed(() => this.targetType() === 'LEAGUE');
+  /** Una partida tiene un solo lugar libre; una liga o copa, varios. */
+  readonly multiple = computed(() => this.targetType() !== 'MATCH');
   readonly buttonLabel = computed(() => {
     if (this.pickerOpen()) {
       return 'Ocultar amigos';

@@ -60,7 +60,12 @@ import { TurnTimerSoundService } from '../../services/turn-timer-sound.service';
 import { CardPreloadService } from '../../services/card-preload.service';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
-import { LeagueMatchService } from '../../../league/services/league-match.service';
+import { TournamentMatchService } from '../../../tournament/services/tournament-match.service';
+import {
+  backToTournamentLabel,
+  tournamentRoute,
+  type TournamentRef,
+} from '../../../tournament/utils/tournament';
 import { MatchTurnStore } from '../../../../shared/services/match-turn.store';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
 import type {
@@ -234,12 +239,13 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
   private readonly matchTurnStore = inject(MatchTurnStore);
   private readonly navigationLock = inject(NavigationLockService);
   private readonly matchesApiService = inject(MatchesApiService);
-  private readonly leagueMatch = inject(LeagueMatchService);
-  /** Liga a la que pertenece la partida; null si es una partida suelta. */
-  readonly leagueId = computed(() => this.leagueMatch.leagueIdOf(this.matchId()));
-  readonly exitLabel = computed(() =>
-    this.leagueId() === null ? 'Volver al lobby' : 'Volver a la liga',
-  );
+  private readonly tournamentMatch = inject(TournamentMatchService);
+  /** Liga o copa a la que pertenece la partida; null si es una partida suelta. */
+  readonly tournament = computed(() => this.tournamentMatch.tournamentOf(this.matchId()));
+  readonly exitLabel = computed(() => {
+    const tournament = this.tournament();
+    return tournament === null ? 'Volver al lobby' : backToTournamentLabel(tournament);
+  });
   private readonly vcr = inject(ViewContainerRef);
   readonly chatStore = inject(ChatStore);
   private readonly destroyRef = inject(DestroyRef);
@@ -260,12 +266,12 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     effect(() => this.navigationLock.set(this.matchStateService.loading()));
     this.destroyRef.onDestroy(() => this.navigationLock.set(false));
 
-    // Al terminar un cruce de liga el siguiente se activa enseguida y la presencia
+    // Al terminar un cruce de liga o copa el siguiente se activa enseguida y la presencia
     // redirigiría encima del cartel del resultado: se retiene mientras la partida
     // está en pantalla y al cerrar el cartel decidimos nosotros a dónde ir.
     effect(() =>
       this.presenceCoordinator.holdNavigation(
-        this.leagueId() !== null && !this.matchStateService.error(),
+        this.tournament() !== null && !this.matchStateService.error(),
       ),
     );
     this.destroyRef.onDestroy(() => this.presenceCoordinator.holdNavigation(false));
@@ -626,10 +632,10 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Sale de una partida que no cargó o se canceló: a la liga si era de una, si no al lobby. */
+  /** Sale de una partida que no cargó o se canceló: a su liga o copa si era de una, si no al lobby. */
   goToLobby(): void {
-    const leagueId = this.leagueId();
-    this.leaveMatchTo(leagueId === null ? ['/lobby'] : ['/league', leagueId]);
+    const tournament = this.tournament();
+    this.leaveMatchTo(tournament === null ? ['/lobby'] : tournamentRoute(tournament));
   }
 
   /**
@@ -772,9 +778,9 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
   }
 
   private decideAfterResultDialog(reason: MatchEndedEvent['reason']): void {
-    const leagueId = this.leagueId();
-    if (leagueId !== null) {
-      this.continueLeague(leagueId);
+    const tournament = this.tournament();
+    if (tournament !== null) {
+      this.continueTournament(tournament);
       return;
     }
 
@@ -815,14 +821,14 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Liga: sin revancha. Sigue con la próxima partida si ya está lista o vuelve a la tabla. */
-  private continueLeague(leagueId: string): void {
+  /** Liga o copa: sin revancha. Sigue con la próxima partida si ya está lista o vuelve al torneo. */
+  private continueTournament(tournament: TournamentRef): void {
     const nextMatchId = this.presenceCoordinator.presence()?.match?.id;
     if (nextMatchId && nextMatchId !== this.matchId()) {
       this.leaveMatchTo(['/match', nextMatchId]);
       return;
     }
-    this.leaveMatchTo(['/league', leagueId]);
+    this.leaveMatchTo(tournamentRoute(tournament));
   }
 
   private openRematchDialog(): void {

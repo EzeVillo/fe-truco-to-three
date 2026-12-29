@@ -30,6 +30,7 @@ describe('LobbyPageComponent', () => {
     ['Partida rápida', '/lobby/quick-match'],
     ['Jugar online', '/lobby/online'],
     ['Ligas', '/lobby/leagues'],
+    ['Copas', '/lobby/cups'],
     ['Anotador', '/anotador'],
   ])('"%s" navega a %s', (title, url) => {
     const fixture = TestBed.createComponent(LobbyPageComponent);
@@ -66,23 +67,36 @@ describe('LobbyPageComponent', () => {
 
     expect(groups).toEqual([
       { title: 'Contra bots', options: ['Jugar contra bots', 'Modo campaña'] },
-      { title: 'Con otra persona', options: ['Partida rápida', 'Jugar online', 'Ligas'] },
+      {
+        title: 'Con otra persona',
+        options: ['Partida rápida', 'Jugar online', 'Ligas', 'Copas'],
+      },
       { title: 'En la mesa', options: ['Anotador'] },
       { title: 'Para mirar', options: ['Mirar dos bots'] },
     ]);
   });
 
-  it('sólo ofrece volver a la liga a quien está anotado en una', () => {
+  it('ofrece volver a la liga y a la copa sólo a quien está anotado', () => {
     const fixture = TestBed.createComponent(LobbyPageComponent);
     fixture.detectChanges();
-    const link = () => fixture.nativeElement.querySelector('.current-league') as HTMLElement | null;
-    expect(link()).toBeNull();
+    const links = () => [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('.current-tournament'),
+    ];
+    expect(links()).toEqual([]);
 
     presence.set({ league: { id: 'l1', status: 'IN_PROGRESS', currentMatchId: null } });
     fixture.detectChanges();
+    expect(links().map((link) => link.getAttribute('href'))).toEqual(['/league/l1']);
+    expect(links()[0].textContent).toContain('Se está jugando');
 
-    expect(link()?.getAttribute('href')).toBe('/league/l1');
-    expect(link()?.textContent).toContain('Se está jugando');
+    // Quien quedó afuera de una copa sigue figurando en ella y ya puede estar en una liga.
+    presence.set({
+      league: { id: 'l1', status: 'WAITING_FOR_PLAYERS', currentMatchId: null },
+      cup: { id: 'c1', status: 'IN_PROGRESS', currentMatchId: null },
+    });
+    fixture.detectChanges();
+    expect(links().map((link) => link.getAttribute('href'))).toEqual(['/league/l1', '/cup/c1']);
+    expect(links()[1].textContent).toContain('Volver a tu copa');
   });
 
   it('enlaza a las reglas de la variante', () => {

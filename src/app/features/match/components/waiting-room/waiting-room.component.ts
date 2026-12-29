@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { JoinCodeComponent } from '../../../../shared/components/join-code/join-code.component';
 import { InviteFriendsComponent } from '../../../social/components/invite-friends/invite-friends.component';
 import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
+import { TOURNAMENT_NOUN, type TournamentType } from '../../../tournament/utils/tournament';
 
 /**
  * Sala de espera de una partida privada (estados previos a IN_PROGRESS).
@@ -30,13 +31,23 @@ export class WaitingRoomComponent {
 
   /** Título de la sala según la visibilidad. */
   readonly title = computed(() => {
-    if (this.isLeagueMatch()) {
-      return 'Partida de liga';
+    const tournament = this.tournament();
+    if (tournament !== null) {
+      return `Partida de ${TOURNAMENT_NOUN[tournament]}`;
     }
     return this.visibility() === VISIBILITY.PUBLIC ? 'Partida pública' : 'Partida privada';
   });
-  /** Partida de liga: no se invita a nadie ni se puede salir, y hay que confirmar a tiempo. */
-  readonly isLeagueMatch = input<boolean>(false);
+  /**
+   * Partida de una liga o copa: no se invita a nadie ni se puede salir, y hay que
+   * confirmar a tiempo. null si es una partida suelta.
+   */
+  readonly tournament = input<TournamentType | null>(null);
+  /** Qué pasa si vence el plazo sin confirmar. */
+  readonly timeoutNotice = computed(() =>
+    this.tournament() === 'CUP'
+      ? 'Si no confirmás a tiempo, perdés la partida y quedás afuera de la copa.'
+      : 'Si no confirmás a tiempo, perdés esta partida y todas las que te queden en la liga.',
+  );
   /** epochMillis en que vence la sala; null si no se conoce. */
   readonly deadline = input<number | null>(null);
   /** Nombre del anfitrión. */

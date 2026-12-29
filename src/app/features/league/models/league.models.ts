@@ -1,6 +1,6 @@
 // Modelos de liga. Fuente del contrato: docs/contratos/03-leagues.md
 
-import type { FixtureStatus, LeagueStatus, Visibility } from '../../../core/models/enums';
+import type { FixtureStatus, TournamentStatus, Visibility } from '../../../core/models/enums';
 
 export const MIN_LEAGUE_PLAYERS = 3;
 export const MAX_LEAGUE_PLAYERS = 8;
@@ -53,7 +53,7 @@ export interface LeagueMatchday {
 
 export interface LeagueState {
   leagueId: string;
-  status: LeagueStatus;
+  status: TournamentStatus;
   host: string;
   totalSlots: number;
   occupiedSlots: number;
@@ -78,7 +78,7 @@ export interface PublicLeagueLobbyItem {
   setsToPlay: 1 | 3 | 5;
   totalSlots: number;
   occupiedSlots: number;
-  status: LeagueStatus;
+  status: TournamentStatus;
   /** Se deriva de `_links.join.href` en REST; en los eventos WS viene directo. */
   joinCode: string | null;
 }

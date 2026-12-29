@@ -242,15 +242,23 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
   `PublicLobbyStore<T>` en `src/app/shared/public-lobby/`. Encapsula "bootstrap REST paginado +
   deltas WS" (Map por id, dedup, idempotencia, tombstones para no resucitar bajas durante una carga
   en vuelo). El lobby de **matches** lo instancia en `features/lobby/services/public-match-lobby.store.ts`.
-  El de **ligas**, en `features/league/services/public-league-lobby.store.ts`. Para **copas** a futuro:
-  instanciar el mismo motor con su `loadPage` (`GET /api/cups/public`) y su topic
-  (`/topic/public-cup-lobby`), y escribir su propia card; **no** reescribir el reconcile ni
-  generalizar la UI.
+  El de **ligas**, en `features/league/services/public-league-lobby.store.ts`, y el de
+  **copas**, en `features/cup/services/public-cup-lobby.store.ts`. Cada uno tiene su propia card:
+  **no** reescribir el reconcile ni generalizar la UI.
 - Vive dentro de **"Jugar online"** (`lobby/online`), no es un modo nuevo. El toggle de visibilidad
   por defecto es **PRIVATE** (preserva el flujo previo). Unirse reusa `joinByCode`; las públicas
   arrancan solas al entrar el 2º jugador (sin `/start`).
 - Race condition al unirse → **toast no bloqueante** (`MatSnackBar`, `panelClass: public-lobby-snackbar`),
   sin refresco forzado: la baja llega por el delta `PUBLIC_MATCH_LOBBY_REMOVED`.
+
+### Torneos: lo que comparten ligas y copas (`features/tournament/`)
+
+- Ahí va sólo lo que funciona igual en los dos: `TournamentStateService` (base del estado en vivo),
+  `TournamentMatchService`, `app-tournament-block`, `app-current-tournament-link` y el selector de
+  cantidad. Las pantallas, las salas y las cards son de cada feature.
+- Para saber si una partida es de un torneo usar `TournamentMatchService.tournamentOf`, no
+  `presence.league` ni `presence.cup`: quien ya jugó todos sus cruces de liga, o quedó afuera de una
+  copa, sigue figurando ahí hasta que termina y puede estar jugando otra cosa (incluso el otro torneo).
 
 ### Ligas (`/lobby/leagues`, `/league/:leagueId`)
 
@@ -261,25 +269,36 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
 - Al terminar un cruce, el siguiente se activa enseguida y la presencia taparía el cartel del
   resultado. Por eso `MatchScreenComponent` retiene la redirección (`holdNavigation`) en las partidas
   de liga y, al cerrar el cartel, decide: próxima partida o tabla. En liga no hay revancha.
-- Para saber si una partida es de liga usar `LeagueMatchService`, no `presence.league`: quien ya jugó
-  todos sus cruces sigue figurando en la liga y puede estar jugando otra cosa.
 - Las partidas de liga nacen `READY`: los dos confirman, y quien no lo hace a tiempo (5 minutos)
   pierde esa **y todas las que le queden**. No se puede salir de la sala previa (`leave` da `422`).
 - Privada: la empieza quien la creó, con el cupo completo. Pública: arranca sola al completarse.
 - Con partidas de liga pendientes el backend rechaza (`422`) también los **listados públicos**, no sólo
-  crear o sumarse: esas pantallas muestran `app-league-block` en lugar de las opciones.
+  crear o sumarse: esas pantallas muestran `app-tournament-block` en lugar de las opciones.
 - `standings` trae los empates en cualquier orden: ordenar con `standingRows`. Puede haber varios
   `winners`. Los invitados figuran como `Invitado-xxxxxxxx` (ver `displayNameOf`).
 - El estado de la liga no trae `setsToPlay`: hoy sólo se ve en el listado público.
-- Invitar amigos: `app-invite-friends` sirve para partidas y ligas (`targetType`). A una liga se
-  puede invitar a varios a la vez; las invitaciones a copas se ignoran porque no hay pantalla.
+- Invitar amigos: `app-invite-friends` sirve para partidas, ligas y copas (`targetType`). A una
+  liga o copa se puede invitar a varios a la vez.
 - Chat: `ChatStore` maneja uno por vez, el de la partida o el de la liga en pantalla. El de la liga
   existe sólo en `IN_PROGRESS` (el backend lo borra al terminar) y se abre desde el menú.
 - «Mirar» se ofrece en los cruces ajenos en juego sólo a quien no tiene una partida propia esperando.
   Necesita un backend posterior a 3.0.0: hasta ahí, cada `LEAGUE_MATCH_ACTIVATED` dejaba de
   transmitirle a **todos** los participantes. Un cruce `PENDING` puede no haber empezado (partida
   `READY`): en ese caso el backend rechaza el alta y se muestra el error con «Volver a la liga».
-- Al salir de `/spectate/:id`, `LeagueMatchService.track` + `leagueIdOf` deciden si se vuelve a la liga.
+- Al salir de `/spectate/:id`, `TournamentMatchService.track` + `tournamentOf` deciden si se vuelve a
+  la liga o copa.
+
+### Copas (`/lobby/cups`, `/cup/:cupId`)
+
+- Vale todo lo de ligas sobre estado, navegación, sala previa, chat, «Mirar» y quién la empieza, con
+  los eventos `CUP_*`. El que pierde un cruce, o no lo confirma a tiempo, queda afuera.
+- De 4 a 8 jugadores. Los cruces se sortean al empezar: hasta ahí `rounds` viene vacío. Con 5, 6 o 7
+  hay cruces `BYE` en la primera ronda (el que pasa directo ya figura como `winner`, sin rival).
+- El ganador del cruce `bracketPosition` n va al `floor(n / 2)` de la ronda siguiente, como
+  `playerOne` si n es par y `playerTwo` si es impar. De eso dependen las líneas de `app-cup-bracket` y
+  los posibles rivales de `viewerCupTurn`.
+- La sala necesita `participants`, `canStart` y los cupos en `GET /api/cups/{cupId}`: **el backend que
+  los agrega se publica antes que esta pantalla**.
 
 ### Contrato `setsToPlay` (matiz)
 

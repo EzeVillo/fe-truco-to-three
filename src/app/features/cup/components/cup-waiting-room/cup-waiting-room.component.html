@@ -1,0 +1,76 @@
+<section class="cup-waiting">
+  <div class="cup-waiting__intro">
+    <h2 class="cup-waiting__headline" role="status">{{ headline() }}</h2>
+    <p class="cup-waiting__text">
+      {{ howItStarts() }} Los cruces se sortean al empezar.
+      @if (hasByes()) {
+        Como son {{ cup().totalSlots }}, en el sorteo {{ byesLabel() }}.
+      }
+    </p>
+    <p class="cup-waiting__text">
+      El que pierde un cruce queda afuera, también si no confirma la partida a tiempo.
+    </p>
+  </div>
+
+  @if (missing() > 0) {
+    <app-join-code
+      [code]="cup().joinCode"
+      codeLabel="Código de la copa"
+      shareText="Sumate a mi copa"
+    />
+    @if (canInviteFriends()) {
+      <app-invite-friends targetType="CUP" [targetId]="cup().cupId" />
+    }
+  }
+
+  <ol class="cup-waiting__roster" aria-label="Jugadores">
+    @for (participant of cup().participants; track $index) {
+      <li class="cup-waiting__player">
+        <span class="cup-waiting__name">
+          {{ participant.player }}
+          @if (participant.player === viewer()) {
+            <span class="cup-waiting__you">(vos)</span>
+          }
+        </span>
+        @if (participant.creator) {
+          <span class="cup-waiting__tag">Creó la copa</span>
+        }
+      </li>
+    }
+    @for (slot of emptySlots(); track slot) {
+      <li class="cup-waiting__player cup-waiting__player--empty">Lugar libre</li>
+    }
+  </ol>
+
+  @if (cup().lobbyTimeoutDeadline; as deadline) {
+    <p class="cup-waiting__text">
+      Si no empieza antes de las {{ deadline | date: 'HH:mm' }}, se cancela.
+    </p>
+  }
+
+  @if (error(); as message) {
+    <p class="cup-waiting__error" role="alert">{{ message }}</p>
+  }
+
+  <div class="cup-waiting__actions">
+    <button
+      type="button"
+      class="t3-btn t3-btn--destructive"
+      [disabled]="busy()"
+      (click)="leave.emit()"
+    >
+      {{ leaving() ? 'Saliendo…' : 'Salir de la copa' }}
+    </button>
+    @if (cup().canStart) {
+      <button
+        type="button"
+        class="t3-btn t3-btn--primary"
+        [disabled]="busy()"
+        [attr.aria-busy]="starting() ? 'true' : null"
+        (click)="start.emit()"
+      >
+        {{ starting() ? 'Empezando…' : 'Empezar la copa' }}
+      </button>
+    }
+  </div>
+</section>

@@ -1,13 +1,13 @@
 :host {
   display: block;
 
-  // Sin liga no ocupa lugar en el contenedor.
+  // Sin liga ni copa no ocupa lugar en el contenedor.
   &:empty {
     display: none;
   }
 }
 
-.current-league {
+.current-tournament {
   display: flex;
   flex-direction: column;
   gap: 2px;

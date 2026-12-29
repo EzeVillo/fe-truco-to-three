@@ -292,7 +292,7 @@ describe('getErrorCopy — SOCIAL', () => {
   });
 });
 
-describe('getErrorCopy — ligas', () => {
+describe('getErrorCopy — ligas y copas', () => {
   const fail = (status: number, errorCode = 'X') =>
     new HttpErrorResponse({ status, error: { errorCode, message: 'crudo del backend' } });
 
@@ -305,6 +305,9 @@ describe('getErrorCopy — ligas', () => {
     ['START_LEAGUE', 503, 'No pudimos empezar la liga. Reintentá.'],
     ['LEAVE_LEAGUE', 422, 'Ya no podés salir: la liga empezó.'],
     ['CREATE_LEAGUE', 401, ''],
+    ['CUP_LOAD', 422, 'No estás anotado en esta copa.'],
+    ['JOIN_CUP', 409, 'La copa se llenó justo antes de que entraras.'],
+    ['CREATE_CUP', 0, 'No pudimos crear la copa. Reintentá en unos segundos.'],
   ] as const)('%s con %i', (scope, status, copy) => {
     expect(getErrorCopy(scope, fail(status))).toBe(copy);
   });
@@ -315,12 +318,19 @@ describe('getErrorCopy — ligas', () => {
     'QUICK_MATCH',
     'CREATE_BOT_MATCH',
     'JOIN_LEAGUE',
-  ] as const)('%s explica que la que ocupa es una liga', (scope) => {
+    'CREATE_CUP',
+  ] as const)('%s explica si lo que ocupa es una liga o una copa', (scope) => {
     expect(getErrorCopy(scope, fail(422, 'PlayerAlreadyInWaitingLeagueException'))).toContain(
       'una liga que todavía no empezó',
     );
     expect(getErrorCopy(scope, fail(422, 'PlayerBusyInLeagueException'))).toContain(
       'partidas pendientes en una liga',
+    );
+    expect(getErrorCopy(scope, fail(422, 'PlayerAlreadyInWaitingCupException'))).toContain(
+      'una copa que todavía no empezó',
+    );
+    expect(getErrorCopy(scope, fail(422, 'PlayerBusyInCupException'))).toContain(
+      'en carrera en una copa',
     );
   });
 });

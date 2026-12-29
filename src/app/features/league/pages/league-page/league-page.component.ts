@@ -15,7 +15,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../../../../core/auth/auth.store';
-import { LEAGUE_STATUS } from '../../../../core/models/enums';
+import { TOURNAMENT_STATUS } from '../../../../core/models/enums';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
 import {
@@ -82,12 +82,12 @@ export class LeaguePageComponent implements OnInit {
 
   readonly phase = computed<'waiting' | 'playing' | 'finished' | null>(() => {
     switch (this.league()?.status) {
-      case LEAGUE_STATUS.WAITING_FOR_PLAYERS:
-      case LEAGUE_STATUS.WAITING_FOR_START:
+      case TOURNAMENT_STATUS.WAITING_FOR_PLAYERS:
+      case TOURNAMENT_STATUS.WAITING_FOR_START:
         return 'waiting';
-      case LEAGUE_STATUS.IN_PROGRESS:
+      case TOURNAMENT_STATUS.IN_PROGRESS:
         return 'playing';
-      case LEAGUE_STATUS.FINISHED:
+      case TOURNAMENT_STATUS.FINISHED:
         return 'finished';
       default:
         return null;

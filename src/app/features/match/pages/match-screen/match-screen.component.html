@@ -32,7 +32,7 @@
           [matchId]="matchId()"
           [joinCode]="wv.joinCode"
           [visibility]="wv.visibility"
-          [isLeagueMatch]="leagueId() !== null"
+          [tournament]="tournament()?.type ?? null"
           [deadline]="wv.deadline"
           [hostUsername]="wv.hostUsername"
           [rivalUsername]="wv.rivalUsername"

@@ -20,16 +20,21 @@ import {
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
-import { busyInLeagueCopy, getErrorCopy } from '../../../../shared/error-copy/error-copy';
+import { getErrorCopy, tournamentBlockOf } from '../../../../shared/error-copy/error-copy';
 import { joinTargetRoute } from '../../../../shared/utils/join-target';
 import { MatchFormatSelectorComponent } from '../../../lobby/components/match-format-selector/match-format-selector.component';
 import { VisibilitySelectorComponent } from '../../../lobby/components/visibility-selector/visibility-selector.component';
 import { MatchesApiService } from '../../../lobby/services/matches-api.service';
-import { CurrentLeagueLinkComponent } from '../../components/current-league-link/current-league-link.component';
-import { PlayerCountSelectorComponent } from '../../components/player-count-selector/player-count-selector.component';
-import { LeagueBlockComponent } from '../../components/league-block/league-block.component';
+import { CurrentTournamentLinkComponent } from '../../../tournament/components/current-tournament-link/current-tournament-link.component';
+import { PlayerCountSelectorComponent } from '../../../tournament/components/player-count-selector/player-count-selector.component';
+import { TournamentBlockComponent } from '../../../tournament/components/tournament-block/tournament-block.component';
 import { PublicLeagueListComponent } from '../../components/public-league-list/public-league-list.component';
-import { DEFAULT_LEAGUE_PLAYERS, type PublicLeagueLobbyItem } from '../../models/league.models';
+import {
+  DEFAULT_LEAGUE_PLAYERS,
+  MAX_LEAGUE_PLAYERS,
+  MIN_LEAGUE_PLAYERS,
+  type PublicLeagueLobbyItem,
+} from '../../models/league.models';
 import { LeaguesApiService } from '../../services/leagues-api.service';
 import { PublicLeagueLobbyStore } from '../../services/public-league-lobby.store';
 
@@ -39,12 +44,12 @@ import { PublicLeagueLobbyStore } from '../../services/public-league-lobby.store
   standalone: true,
   imports: [
     BackButtonComponent,
-    CurrentLeagueLinkComponent,
-    LeagueBlockComponent,
+    CurrentTournamentLinkComponent,
     MatProgressSpinnerModule,
     MatchFormatSelectorComponent,
     PlayerCountSelectorComponent,
     PublicLeagueListComponent,
+    TournamentBlockComponent,
     VisibilitySelectorComponent,
   ],
   providers: [PublicLeagueLobbyStore],
@@ -60,13 +65,15 @@ export class LeaguesLobbyPageComponent implements OnInit {
   private readonly router = inject(Router);
   protected readonly lobby = inject(PublicLeagueLobbyStore);
 
-  /** El backend no deja listar, crear ni sumarse mientras el jugador deba partidas de liga. */
-  readonly leagueBlock = computed(() => busyInLeagueCopy(this.lobby.error()));
+  /** El backend no deja listar, crear ni sumarse mientras otro torneo tenga ocupado al jugador. */
+  readonly block = computed(() => tournamentBlockOf(this.lobby.error()));
   readonly ownLeagueId = computed(() => this.presence()?.league?.id ?? null);
 
   readonly joiningId = signal<string | null>(null);
   readonly publicError = signal<string | null>(null);
 
+  readonly minPlayers = MIN_LEAGUE_PLAYERS;
+  readonly maxPlayers = MAX_LEAGUE_PLAYERS;
   readonly numberOfPlayers = signal<number>(DEFAULT_LEAGUE_PLAYERS);
   readonly matchFormat = signal<MatchFormat>(DEFAULT_MATCH_FORMAT);
   readonly visibility = signal<Visibility>(VISIBILITY.PRIVATE);
@@ -157,12 +164,7 @@ export class LeaguesLobbyPageComponent implements OnInit {
       next: (target) => {
         settled();
         // Los códigos son comunes: si era de una partida, igual quedó sentado en ella.
-        const route = joinTargetRoute(target);
-        if (route === null) {
-          errorCopy.set('Ese código no corresponde a una liga.');
-          return;
-        }
-        void this.router.navigate(route);
+        void this.router.navigate(joinTargetRoute(target));
       },
       error: (error: unknown) => {
         settled();

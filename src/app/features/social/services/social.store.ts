@@ -23,7 +23,6 @@ import type {
   FriendSummary,
   IncomingFriendshipRequest,
   IncomingResourceInvitation,
-  InvitableTargetType,
   OutgoingFriendshipRequest,
   OutgoingResourceInvitation,
   ResourceInvitationTargetType,
@@ -47,7 +46,7 @@ interface SocialState {
   actionError: string | null;
   /** Username del solicitante de la última solicitud recibida en vivo (toast). */
   incomingToast: string | null;
-  // ─── Invitaciones a partida o liga (feature 025) ───────────────────────────
+  // ─── Invitaciones a partida, liga o copa (feature 025) ───────────────────────────
   /** Invitaciones enviadas pendientes (US3). */
   outgoingInvitations: OutgoingResourceInvitation[];
   /** Invitación recibida a mostrar como toast (D5). null = sin toast. */
@@ -169,11 +168,6 @@ function removeOutgoing(
 
 // ─── Helpers de invitaciones (idempotentes por invitationId) ─────────────────
 
-/** Las invitaciones a copas se ignoran: todavía no hay pantalla a la que llevar. */
-function isSupportedTarget(targetType: ResourceInvitationTargetType): boolean {
-  return targetType !== 'CUP';
-}
-
 function upsertOutgoingInvitation(
   list: OutgoingResourceInvitation[],
   invitation: OutgoingResourceInvitation,
@@ -284,19 +278,17 @@ export const SocialStore = signalStore(
           break;
         // ─── Invitaciones a partida (feature 025) ──────────────────────────
         case 'RESOURCE_INVITATION_RECEIVED':
-          if (isSupportedTarget(event.payload.targetType)) {
-            playNotificationCue();
-            patchState(store, {
-              incomingInvitationToast: {
-                invitationId: event.payload.invitationId,
-                senderUsername: event.payload.senderUsername,
-                targetType: event.payload.targetType,
-                targetId: event.payload.targetId,
-                status: 'PENDING',
-                expiresAt: event.payload.expiresAt,
-              },
-            });
-          }
+          playNotificationCue();
+          patchState(store, {
+            incomingInvitationToast: {
+              invitationId: event.payload.invitationId,
+              senderUsername: event.payload.senderUsername,
+              targetType: event.payload.targetType,
+              targetId: event.payload.targetId,
+              status: 'PENDING',
+              expiresAt: event.payload.expiresAt,
+            },
+          });
           break;
         case 'RESOURCE_INVITATION_ACCEPTED':
         case 'RESOURCE_INVITATION_DECLINED':
@@ -401,16 +393,12 @@ export const SocialStore = signalStore(
         }) => {
           // Re-surface (D5): si hay una invitación pendiente recibida y no
           // hay toast vigente, mostrarla como toast (sin lista persistente).
-          const pendingIncoming = incomingInvitations.find(
-            (i) => i.status === 'PENDING' && isSupportedTarget(i.targetType),
-          );
+          const pendingIncoming = incomingInvitations.find((i) => i.status === 'PENDING');
           patchState(store, {
             friends,
             incoming,
             outgoing,
-            outgoingInvitations: outgoingInvitations.filter(
-              (i) => i.status === 'PENDING' && isSupportedTarget(i.targetType),
-            ),
+            outgoingInvitations: outgoingInvitations.filter((i) => i.status === 'PENDING'),
             incomingInvitationToast: store.incomingInvitationToast() ?? pendingIncoming ?? null,
             preferences,
             loading: false,
@@ -560,11 +548,11 @@ export const SocialStore = signalStore(
         patchState(store, { inviteActionError: null });
       },
 
-      /** US1/US1b — invitar a un amigo a la partida o liga `targetId`. */
+      /** US1/US1b — invitar a un amigo a la partida, liga o copa `targetId`. */
       inviteFriend(
         recipientUsername: string,
         targetId: string,
-        targetType: InvitableTargetType = 'MATCH',
+        targetType: ResourceInvitationTargetType = 'MATCH',
       ): void {
         patchState(store, { inviteActionError: null });
         api.createInvitation({ recipientUsername, targetType, targetId }).subscribe({

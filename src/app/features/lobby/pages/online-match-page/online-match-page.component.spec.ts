@@ -76,23 +76,20 @@ describe('OnlineMatchPageComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/match', 'm1']);
   });
 
-  it('si debe partidas de liga lo explica en lugar de ofrecer partidas', () => {
+  it.each([
+    ['PlayerBusyInLeagueException', 'Tenés partidas pendientes en una liga'],
+    ['PlayerBusyInCupException', 'Seguís en carrera en una copa'],
+  ])('si lo ocupa un torneo (%s) lo explica en lugar de ofrecer partidas', (errorCode, copy) => {
     setup({
       listPublicMatches: () =>
-        throwError(
-          () =>
-            new HttpErrorResponse({
-              status: 422,
-              error: { errorCode: 'PlayerBusyInLeagueException' },
-            }),
-        ),
+        throwError(() => new HttpErrorResponse({ status: 422, error: { errorCode } })),
     });
     const fixture = TestBed.createComponent(OnlineMatchPageComponent);
     fixture.detectChanges();
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Tenés partidas pendientes en una liga');
+    expect(el.textContent).toContain(copy);
     expect(el.querySelector('.online-match__panel')).toBeNull();
   });
 
@@ -224,33 +221,22 @@ describe('OnlineMatchPageComponent', () => {
     );
   });
 
-  it('si el código es de una liga, lleva a la liga', () => {
-    setup({ joinByCode: () => of({ targetType: 'LEAGUE', targetId: 'l1' } as const) });
+  it.each([
+    ['LEAGUE', '/league'],
+    ['CUP', '/cup'],
+  ] as const)('si el código es de otra cosa (%s), lleva ahí', (targetType, root) => {
+    setup({ joinByCode: () => of({ targetType, targetId: 't1' }) });
     const fixture = TestBed.createComponent(OnlineMatchPageComponent);
     const navSpy = vi
       .spyOn(fixture.componentInstance['router'], 'navigate')
       .mockResolvedValue(true);
     fixture.detectChanges();
 
-    fixture.componentInstance.onJoinCodeInput('league-code');
+    fixture.componentInstance.onJoinCodeInput('codigo');
     fixture.componentInstance.onJoin();
 
-    expect(navSpy).toHaveBeenCalledWith(['/league', 'l1']);
+    expect(navSpy).toHaveBeenCalledWith([root, 't1']);
     expect(fixture.componentInstance.joinError()).toBeNull();
-  });
-
-  it('si el código es de algo sin pantalla (copa), informa y no navega', () => {
-    const navResult = { targetType: 'CUP', targetId: 'c1' } as const;
-    setup({ joinByCode: () => of(navResult) });
-    const fixture = TestBed.createComponent(OnlineMatchPageComponent);
-    const navSpy = vi.spyOn(fixture.componentInstance['router'], 'navigate');
-    fixture.detectChanges();
-
-    fixture.componentInstance.onJoinCodeInput('cup-code');
-    fixture.componentInstance.onJoin();
-
-    expect(navSpy).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.joinError()).toBe('Ese código no corresponde a una partida.');
   });
 
   it('en modo enlace oculta la creación de partida', () => {

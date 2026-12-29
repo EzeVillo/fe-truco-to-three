@@ -27,9 +27,9 @@ import type { MatchFormat } from '../../../../core/models/match.models';
 import { VISIBILITY } from '../../../../core/models/enums';
 import type { Visibility } from '../../../../core/models/enums';
 import type { PublicMatchLobbyItem } from '../../models/public-match-lobby.models';
-import { busyInLeagueCopy, getErrorCopy } from '../../../../shared/error-copy/error-copy';
+import { getErrorCopy, tournamentBlockOf } from '../../../../shared/error-copy/error-copy';
 import { joinTargetRoute } from '../../../../shared/utils/join-target';
-import { LeagueBlockComponent } from '../../../league/components/league-block/league-block.component';
+import { TournamentBlockComponent } from '../../../tournament/components/tournament-block/tournament-block.component';
 import { SocialStore } from '../../../social/services/social.store';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 
@@ -40,7 +40,7 @@ import { NavigationLockService } from '../../../../core/services/navigation-lock
     MatchFormatSelectorComponent,
     VisibilitySelectorComponent,
     PublicMatchListComponent,
-    LeagueBlockComponent,
+    TournamentBlockComponent,
     MatProgressSpinnerModule,
     BackButtonComponent,
   ],
@@ -66,8 +66,8 @@ export class OnlineMatchPageComponent implements OnInit {
     inject(DestroyRef).onDestroy(() => this.navigationLock.set(false));
   }
 
-  /** El backend no deja listar, crear ni sumarse mientras el jugador deba partidas de liga. */
-  readonly leagueBlock = computed(() => busyInLeagueCopy(this.lobby.error()));
+  /** El backend no deja listar, crear ni sumarse mientras una liga o copa tenga ocupado al jugador. */
+  readonly block = computed(() => tournamentBlockOf(this.lobby.error()));
   readonly currentUsername = this.authStore.username;
   readonly joiningId = signal<string | null>(null);
 
@@ -240,13 +240,8 @@ export class OnlineMatchPageComponent implements OnInit {
     this.api.joinByCode(code).subscribe({
       next: (target) => {
         this.joining.set(false);
-        // El código (o el enlace /join) también puede ser de una liga.
-        const route = joinTargetRoute(target);
-        if (route === null) {
-          this.joinError.set('Ese código no corresponde a una partida.');
-          return;
-        }
-        void this.router.navigate(route);
+        // El código (o el enlace /join) también puede ser de una liga o copa.
+        void this.router.navigate(joinTargetRoute(target));
       },
       error: (err: unknown) => {
         console.error('[OnlineMatchPage] error uniéndose', err);

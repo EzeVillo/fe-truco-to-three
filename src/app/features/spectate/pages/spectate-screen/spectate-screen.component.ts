@@ -26,7 +26,8 @@ import {
   type EnvidoResultDialogData,
 } from '../../../match/components/envido-result-dialog/envido-result-dialog.component';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
-import { LeagueMatchService } from '../../../league/services/league-match.service';
+import { TournamentMatchService } from '../../../tournament/services/tournament-match.service';
+import { backToTournamentLabel, tournamentRoute } from '../../../tournament/utils/tournament';
 import { SpectateStateService } from '../../services/spectate-state.service';
 import { BotsApiService } from '../../../lobby/services/bots-api.service';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
@@ -71,7 +72,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
   private readonly backgroundMusic = inject(BackgroundMusicService);
   private readonly cardPreload = inject(CardPreloadService);
   private readonly navigationLock = inject(NavigationLockService);
-  private readonly leagueMatch = inject(LeagueMatchService);
+  private readonly tournamentMatch = inject(TournamentMatchService);
   private readonly destroyRef = inject(DestroyRef);
 
   private _setWonSub?: Subscription;
@@ -123,26 +124,24 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
 
   /**
    * Ruta de salida al cerrar/terminar: las partidas bot-vs-bot vuelven al lobby
-   * (se entraron desde `lobby/bots-duel`); las de la liga, a la liga, y espectar a
+   * (se entraron desde `lobby/bots-duel`); las de una liga o copa, a ella, y espectar a
    * un amigo vuelve a la lista de amigos. El latch `isBotVsBot` ya está decidido para
    * cuando termina el match.
    */
+  private readonly tournament = computed(() => this.tournamentMatch.tournamentOf(this.matchId()));
   readonly exitRoute = computed<string[]>(() => {
     if (this.isBotVsBot()) {
       return ['/lobby'];
     }
-    const leagueId = this.leagueMatch.leagueIdOf(this.matchId());
-    return leagueId === null ? ['/friends'] : ['/league', leagueId];
+    const tournament = this.tournament();
+    return tournament === null ? ['/friends'] : tournamentRoute(tournament);
   });
   readonly exitLabel = computed(() => {
-    switch (this.exitRoute()[0]) {
-      case '/lobby':
-        return 'Volver al lobby';
-      case '/league':
-        return 'Volver a la liga';
-      default:
-        return 'Volver a amigos';
+    if (this.isBotVsBot()) {
+      return 'Volver al lobby';
     }
+    const tournament = this.tournament();
+    return tournament === null ? 'Volver a amigos' : backToTournamentLabel(tournament);
   });
 
   private _advanceSub?: Subscription;
@@ -230,7 +229,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     this.backgroundMusic.start();
     const matchId = this.route.snapshot.paramMap.get('matchId') ?? '';
     this.matchId.set(matchId);
-    this.leagueMatch.track(matchId);
+    this.tournamentMatch.track(matchId);
     this.spectateService.init(matchId);
 
     this.timerIntervalId = window.setInterval(() => {

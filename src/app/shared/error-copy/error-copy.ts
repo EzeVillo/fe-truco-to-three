@@ -6,6 +6,11 @@
 // El caso 401 se maneja a nivel interceptor; devolvemos '' para que la UI no muestre nada.
 
 import { HttpErrorResponse } from '@angular/common/http';
+import {
+  TOURNAMENT_NOUN,
+  type TournamentBlock,
+  type TournamentType,
+} from '../../features/tournament/utils/tournament';
 import type { FriendBusyReason } from '../../core/models/social.models';
 import { RATE_LIMIT_COPY } from './rate-limit-copy';
 
@@ -27,6 +32,11 @@ export type ErrorCopyScope =
   | 'JOIN_LEAGUE'
   | 'START_LEAGUE'
   | 'LEAVE_LEAGUE'
+  | 'CUP_LOAD'
+  | 'CREATE_CUP'
+  | 'JOIN_CUP'
+  | 'START_CUP'
+  | 'LEAVE_CUP'
   | 'SOCIAL'
   | 'SPECTATE'
   | 'CHAT'
@@ -79,8 +89,8 @@ export function busyReasonCopy(reason: FriendBusyReason | null): string {
   }
 }
 
-/** Acciones que el backend rechaza si el jugador ya está comprometido con una liga. */
-const BLOCKED_BY_LEAGUE: ReadonlySet<ErrorCopyScope> = new Set<ErrorCopyScope>([
+/** Acciones que el backend rechaza si el jugador ya está comprometido con una liga o copa. */
+const BLOCKED_BY_TOURNAMENT: ReadonlySet<ErrorCopyScope> = new Set<ErrorCopyScope>([
   'CREATE_BOT_MATCH',
   'CREATE_BOT_VS_BOT_MATCH',
   'CREATE_MATCH',
@@ -89,32 +99,111 @@ const BLOCKED_BY_LEAGUE: ReadonlySet<ErrorCopyScope> = new Set<ErrorCopyScope>([
   'CAMPAIGN_CHALLENGE',
   'CREATE_LEAGUE',
   'JOIN_LEAGUE',
+  'CREATE_CUP',
+  'JOIN_CUP',
 ]);
 
-/** Por qué la liga del jugador no lo deja hacer otra cosa; null si el error no es por eso. */
-export function busyInLeagueCopy(error: unknown): string | null {
+/** Qué torneo no deja al jugador hacer otra cosa y por qué; null si el error no es por eso. */
+export function tournamentBlockOf(error: unknown): TournamentBlock | null {
   switch (errorCodeOf(error)) {
     case 'PlayerAlreadyInWaitingLeagueException':
-      return 'Estás anotado en una liga que todavía no empezó. Para hacer otra cosa, primero salí de esa liga.';
+      return {
+        type: 'LEAGUE',
+        reason:
+          'Estás anotado en una liga que todavía no empezó. Para hacer otra cosa, primero salí de esa liga.',
+      };
     case 'PlayerBusyInLeagueException':
-      return 'Tenés partidas pendientes en una liga. Cuando las termines vas a poder hacer otra cosa.';
+      return {
+        type: 'LEAGUE',
+        reason:
+          'Tenés partidas pendientes en una liga. Cuando las termines vas a poder hacer otra cosa.',
+      };
+    case 'PlayerAlreadyInWaitingCupException':
+      return {
+        type: 'CUP',
+        reason:
+          'Estás anotado en una copa que todavía no empezó. Para hacer otra cosa, primero salí de esa copa.',
+      };
+    case 'PlayerBusyInCupException':
+      return {
+        type: 'CUP',
+        reason:
+          'Seguís en carrera en una copa. Cuando la ganes o quedes afuera vas a poder hacer otra cosa.',
+      };
     default:
       return null;
   }
 }
 
-/** Copy de una acción de liga: varía sólo la frase de «no se pudo». */
-function leagueCopy(status: number, unavailable: string, byStatus: Record<number, string>): string {
+type TournamentAction = 'LOAD' | 'CREATE' | 'JOIN' | 'START' | 'LEAVE';
+
+const TOURNAMENT_SCOPES: Partial<Record<ErrorCopyScope, [TournamentType, TournamentAction]>> = {
+  LEAGUE_LOAD: ['LEAGUE', 'LOAD'],
+  CREATE_LEAGUE: ['LEAGUE', 'CREATE'],
+  JOIN_LEAGUE: ['LEAGUE', 'JOIN'],
+  START_LEAGUE: ['LEAGUE', 'START'],
+  LEAVE_LEAGUE: ['LEAGUE', 'LEAVE'],
+  CUP_LOAD: ['CUP', 'LOAD'],
+  CREATE_CUP: ['CUP', 'CREATE'],
+  JOIN_CUP: ['CUP', 'JOIN'],
+  START_CUP: ['CUP', 'START'],
+  LEAVE_CUP: ['CUP', 'LEAVE'],
+};
+
+const BUSY_COPY = 'Ya estás en una partida, una búsqueda o una revancha pendiente.';
+
+/** Por acción: la frase de «no se pudo» (red o servidor) y las de cada código. */
+function tournamentActionCopy(
+  noun: string,
+  action: TournamentAction,
+): { unavailable: string; byStatus: Record<number, string> } {
+  switch (action) {
+    case 'LOAD':
+      return {
+        unavailable: `No pudimos cargar la ${noun}. Reintentá.`,
+        byStatus: {
+          404: `Esta ${noun} no existe o ya no está disponible.`,
+          422: `No estás anotado en esta ${noun}.`,
+        },
+      };
+    case 'CREATE':
+      return {
+        unavailable: `No pudimos crear la ${noun}. Reintentá en unos segundos.`,
+        byStatus: { 409: BUSY_COPY, 422: BUSY_COPY },
+      };
+    case 'JOIN':
+      return {
+        unavailable: `No pudimos sumarte a la ${noun}. Reintentá.`,
+        byStatus: {
+          404: `Ese código no corresponde a ninguna ${noun}.`,
+          409: `La ${noun} se llenó justo antes de que entraras.`,
+          422: `No podés sumarte: la ${noun} ya empezó, está completa o estás ocupado en otra cosa.`,
+        },
+      };
+    case 'START':
+      return {
+        unavailable: `No pudimos empezar la ${noun}. Reintentá.`,
+        byStatus: {
+          422: 'Todavía no se puede empezar: tienen que estar todos los jugadores.',
+        },
+      };
+    case 'LEAVE':
+      return {
+        unavailable: `No pudimos sacarte de la ${noun}. Reintentá.`,
+        byStatus: { 422: `Ya no podés salir: la ${noun} empezó.` },
+      };
+  }
+}
+
+function tournamentCopy(type: TournamentType, action: TournamentAction, status: number): string {
   if (status === 401) {
     return '';
   }
+  const { unavailable, byStatus } = tournamentActionCopy(TOURNAMENT_NOUN[type], action);
   if (byStatus[status]) {
     return byStatus[status];
   }
-  if (status <= 0 || (status >= 500 && status < 600)) {
-    return unavailable;
-  }
-  return FALLBACK;
+  return status <= 0 || (status >= 500 && status < 600) ? unavailable : FALLBACK;
 }
 
 export function getErrorCopy(scope: ErrorCopyScope, error: unknown): string {
@@ -124,40 +213,16 @@ export function getErrorCopy(scope: ErrorCopyScope, error: unknown): string {
     return RATE_LIMIT_COPY;
   }
 
-  if (BLOCKED_BY_LEAGUE.has(scope)) {
-    const copy = busyInLeagueCopy(error);
-    if (copy !== null) {
-      return copy;
+  if (BLOCKED_BY_TOURNAMENT.has(scope)) {
+    const block = tournamentBlockOf(error);
+    if (block !== null) {
+      return block.reason;
     }
   }
 
-  switch (scope) {
-    case 'LEAGUE_LOAD':
-      return leagueCopy(status, 'No pudimos cargar la liga. Reintentá.', {
-        404: 'Esta liga no existe o ya no está disponible.',
-        422: 'No estás anotado en esta liga.',
-      });
-    case 'CREATE_LEAGUE': {
-      const busy = 'Ya estás en una partida, una búsqueda o una revancha pendiente.';
-      return leagueCopy(status, 'No pudimos crear la liga. Reintentá en unos segundos.', {
-        409: busy,
-        422: busy,
-      });
-    }
-    case 'JOIN_LEAGUE':
-      return leagueCopy(status, 'No pudimos sumarte a la liga. Reintentá.', {
-        404: 'Ese código no corresponde a ninguna liga.',
-        409: 'La liga se llenó justo antes de que entraras.',
-        422: 'No podés sumarte: la liga ya empezó, está completa o estás ocupado en otra cosa.',
-      });
-    case 'START_LEAGUE':
-      return leagueCopy(status, 'No pudimos empezar la liga. Reintentá.', {
-        422: 'Todavía no se puede empezar: tienen que estar todos los jugadores.',
-      });
-    case 'LEAVE_LEAGUE':
-      return leagueCopy(status, 'No pudimos sacarte de la liga. Reintentá.', {
-        422: 'Ya no podés salir: la liga empezó.',
-      });
+  const tournament = TOURNAMENT_SCOPES[scope];
+  if (tournament) {
+    return tournamentCopy(...tournament, status);
   }
 
   if (scope === 'BOT_CATALOG') {

@@ -1,6 +1,6 @@
 // Store de chat — feature 027-chat-online-match.
 //
-// Gestiona el ciclo de vida del chat de una partida online o de una liga (uno a la
+// Gestiona el ciclo de vida del chat de una partida online o de una liga o copa (uno a la
 // vez, el de la pantalla actual): bootstrap REST,
 // suscripción WS (/user/queue/chat), reconciliación en reconexión y cooldown
 // de envío derivado del epoch del servidor.
@@ -26,7 +26,7 @@ import type {
 import type { ChatWsEvent } from '../../../core/models/ws.models';
 
 interface ChatState {
-  /** Recurso dueño del chat; `parentId` es null fuera de una partida o liga. */
+  /** Recurso dueño del chat; `parentId` es null fuera de una partida, liga o copa. */
   parentType: ChatParentType;
   parentId: string | null;
   chatId: string | null;
@@ -221,7 +221,12 @@ export const ChatStore = signalStore(
         enter('LEAGUE', leagueId);
       },
 
-      /** Sale de la partida o liga: resetea el store y desuscribe WS. */
+      /** Igual que el de la liga: existe sólo con la copa en juego. */
+      enterCup(cupId: string): void {
+        enter('CUP', cupId);
+      },
+
+      /** Sale de la partida, liga o copa: resetea el store y desuscribe WS. */
       leave(): void {
         unsubscribeWs();
         clearCooldownTimer();

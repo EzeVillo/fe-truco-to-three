@@ -7,8 +7,8 @@
   </div>
 
   <div class="online-match__scroll">
-    @if (leagueBlock(); as reason) {
-      <app-league-block [reason]="reason" (released)="lobby.retry()" />
+    @if (block(); as current) {
+      <app-tournament-block [block]="current" (released)="lobby.retry()" />
     } @else {
       @if (!isInviteLink() && !isFriendInviteFlow()) {
         <div class="online-match__panel">

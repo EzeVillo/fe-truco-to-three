@@ -14,7 +14,7 @@ import { busyReasonCopy } from '../../../../shared/error-copy/error-copy';
 import type { FriendSummary } from '../../../../core/models/social.models';
 
 /**
- * Selector reutilizable de amigo a invitar a una partida o liga (feature 025, US1/US1b).
+ * Selector reutilizable de amigo a invitar a una partida, liga o copa (feature 025, US1/US1b).
  *
  * Muestra TODOS los amigos del store; sólo habilita la acción de invitar de
  * los `AVAILABLE` que además estén `online`. Si están offline se muestra
@@ -23,7 +23,7 @@ import type { FriendSummary } from '../../../../core/models/social.models';
  *
  * En una partida hay un solo lugar: una vez que se envía (o está en vuelo) una
  * invitación para `targetId`, todos los demás botones quedan deshabilitados hasta
- * que se resuelva o se cancele. Con `multiple` (ligas) sólo se bloquea al ya invitado.
+ * que se resuelva o se cancele. Con `multiple` (ligas y copas) sólo se bloquea al ya invitado.
  */
 @Component({
   selector: 'app-invite-friend-picker',
@@ -38,7 +38,7 @@ export class InviteFriendPickerComponent implements OnInit {
   /** Emite el username del amigo a invitar. */
   readonly invite = output<string>();
 
-  /** Id de la partida o liga a la que se invita; usado para no repetir invitaciones. */
+  /** Id de la partida, liga o copa a la que se invita; usado para no repetir invitaciones. */
   readonly targetId = input<string | null>(null);
   /** Se puede invitar a varios amigos a la vez. */
   readonly multiple = input<boolean>(false);

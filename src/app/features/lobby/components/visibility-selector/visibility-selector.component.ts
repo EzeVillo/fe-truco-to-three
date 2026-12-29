@@ -3,7 +3,13 @@ import { VISIBILITY } from '../../../../core/models/enums';
 import type { Visibility } from '../../../../core/models/enums';
 
 /** Lo que se está creando: cambia el texto accesible. */
-export type VisibilitySubject = 'partida' | 'liga';
+export type VisibilitySubject = 'partida' | 'liga' | 'copa';
+
+const SUBJECT_LABEL: Record<VisibilitySubject, string> = {
+  partida: 'Partida',
+  liga: 'Liga',
+  copa: 'Copa',
+};
 
 @Component({
   selector: 'app-visibility-selector',
@@ -21,7 +27,7 @@ export class VisibilitySelectorComponent {
   readonly visibilityChange = output<Visibility>();
 
   readonly options = computed(() => {
-    const subject = this.subject() === 'liga' ? 'Liga' : 'Partida';
+    const subject = SUBJECT_LABEL[this.subject()];
     return [
       {
         value: VISIBILITY.PRIVATE,

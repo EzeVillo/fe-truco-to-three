@@ -145,7 +145,7 @@ describe('LeaguesLobbyPageComponent', () => {
     );
     const { el, fixture } = setup();
     expect(el.textContent).toContain('Tenés partidas pendientes en una liga');
-    expect(el.querySelectorAll('.current-league')).toHaveLength(1);
+    expect(el.querySelectorAll('.current-tournament')).toHaveLength(1);
     expect(el.querySelector('.leagues__panel')).toBeNull();
     expect(lobby.retry).not.toHaveBeenCalled();
 

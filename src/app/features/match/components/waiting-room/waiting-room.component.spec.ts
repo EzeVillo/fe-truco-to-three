@@ -173,12 +173,12 @@ describe('WaitingRoomComponent', () => {
     expect(spy).toHaveBeenCalledOnce();
   });
 
-  // ─── Partida de liga ───────────────────────────────────────────────────────
+  // ─── Partida de liga o copa ───────────────────────────────────────────────────────
 
-  function leagueRoom(selfReady = false) {
+  function tournamentRoom(tournament: 'LEAGUE' | 'CUP', selfReady = false) {
     setup();
     const fixture = TestBed.createComponent(WaitingRoomComponent);
-    fixture.componentRef.setInput('isLeagueMatch', true);
+    fixture.componentRef.setInput('tournament', tournament);
     fixture.componentRef.setInput('isHost', true);
     fixture.componentRef.setInput('joinCode', 'ABC123');
     fixture.componentRef.setInput('hostUsername', 'juancho');
@@ -191,25 +191,40 @@ describe('WaitingRoomComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('en una partida de liga no ofrece código, invitaciones ni salida', () => {
-    const el = leagueRoom();
+  it.each([
+    ['LEAGUE', 'Partida de liga'],
+    ['CUP', 'Partida de copa'],
+  ] as const)(
+    'en una partida de torneo (%s) no ofrece código, invitaciones ni salida',
+    (type, title) => {
+      const el = tournamentRoom(type);
 
-    expect(el.querySelector('.waiting-room__title')?.textContent).toContain('Partida de liga');
-    expect(el.querySelector('app-join-code')).toBeNull();
-    expect(el.querySelector('app-invite-friends')).toBeNull();
-    expect(el.querySelector('.waiting-room__leave')).toBeNull();
-    expect(el.querySelector('.waiting-room__start')).toBeTruthy();
-  });
+      expect(el.querySelector('.waiting-room__title')?.textContent).toContain(title);
+      expect(el.querySelector('app-join-code')).toBeNull();
+      expect(el.querySelector('app-invite-friends')).toBeNull();
+      expect(el.querySelector('.waiting-room__leave')).toBeNull();
+      expect(el.querySelector('.waiting-room__start')).toBeTruthy();
+    },
+  );
 
-  it('en una partida de liga avisa hasta cuándo confirmar y qué se pierde', () => {
-    const notice = leagueRoom().querySelector('.waiting-room__league-notice')?.textContent ?? '';
+  it.each([
+    ['LEAGUE', 'todas las que te queden'],
+    ['CUP', 'quedás afuera de la copa'],
+  ] as const)(
+    'en una partida de torneo (%s) avisa hasta cuándo confirmar y qué se pierde',
+    (type, loss) => {
+      const notice =
+        tournamentRoom(type).querySelector('.waiting-room__tournament-notice')?.textContent ?? '';
 
-    expect(notice).toContain('21:40');
-    expect(notice).toContain('todas las que te queden');
-  });
+      expect(notice).toContain('21:40');
+      expect(notice).toContain(loss);
+    },
+  );
 
-  it('una vez confirmado, saca el aviso de la partida de liga', () => {
-    expect(leagueRoom(true).querySelector('.waiting-room__league-notice')).toBeNull();
+  it('una vez confirmado, saca el aviso', () => {
+    expect(
+      tournamentRoom('LEAGUE', true).querySelector('.waiting-room__tournament-notice'),
+    ).toBeNull();
   });
 
   // ─── Invitar amigos (feature 025, US1/US3) ─────────────────────────────────

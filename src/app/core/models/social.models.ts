@@ -43,9 +43,6 @@ export interface FriendSummary {
 /** Tipo de recurso de una invitación (§8.1). */
 export type ResourceInvitationTargetType = 'MATCH' | 'LEAGUE' | 'CUP';
 
-/** Recursos a los que el front puede invitar: las copas todavía no tienen pantalla. */
-export type InvitableTargetType = Exclude<ResourceInvitationTargetType, 'CUP'>;
-
 /** Estado de una invitación a recurso (§8.2). */
 export type ResourceInvitationStatus =
   | 'PENDING'

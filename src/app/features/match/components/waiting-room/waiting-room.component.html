@@ -2,7 +2,7 @@
   <div class="waiting-room__card">
     <h1 class="waiting-room__title">{{ title() }}</h1>
 
-    @if (!isLeagueMatch() && isHost() && joinCode(); as code) {
+    @if (!tournament() && isHost() && joinCode(); as code) {
       <app-join-code
         [code]="code"
         codeLabel="Código de la partida"
@@ -14,7 +14,7 @@
       <li class="waiting-room__player">
         <span class="waiting-room__player-name">{{ hostUsername() }}</span>
         <span class="waiting-room__player-meta">
-          @if (!isLeagueMatch()) {
+          @if (!tournament()) {
             <span class="waiting-room__player-tag">Anfitrión</span>
           }
           <span class="waiting-room__ready" [class.waiting-room__ready--active]="hostReady()">
@@ -26,7 +26,7 @@
         @if (rivalPresent()) {
           <span class="waiting-room__player-name">{{ rivalUsername() }}</span>
           <span class="waiting-room__player-meta">
-            @if (!isLeagueMatch()) {
+            @if (!tournament()) {
               <span class="waiting-room__player-tag">Rival</span>
             }
             <span class="waiting-room__ready" [class.waiting-room__ready--active]="rivalReady()">
@@ -45,20 +45,23 @@
       {{ statusMessage() }}
     </p>
 
-    @if (isLeagueMatch() && !selfReady()) {
-      <p class="waiting-room__league-notice">
+    @if (tournament() && !selfReady()) {
+      <p class="waiting-room__tournament-notice">
         @if (deadline(); as limit) {
           Tenés hasta las {{ limit | date: 'HH:mm' }} para confirmar.
         }
-        Si no confirmás a tiempo, perdés esta partida y todas las que te queden en la liga.
+        {{ timeoutNotice() }}
       </p>
     }
 
-    @if (!isLeagueMatch() && isHost() && !rivalPresent()) {
+    @if (!tournament() && isHost() && !rivalPresent()) {
       <app-invite-friends [targetId]="matchId()" />
     }
 
-    <div class="waiting-room__actions" [class.waiting-room__actions--single]="isLeagueMatch()">
+    <div
+      class="waiting-room__actions"
+      [class.waiting-room__actions--single]="tournament() !== null"
+    >
       <button
         type="button"
         class="t3-btn t3-btn--primary waiting-room__start"
@@ -68,7 +71,7 @@
       >
         {{ startButtonLabel() }}
       </button>
-      @if (!isLeagueMatch()) {
+      @if (!tournament()) {
         <button
           type="button"
           class="t3-btn t3-btn--destructive waiting-room__leave"

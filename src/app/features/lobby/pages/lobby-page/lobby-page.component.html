@@ -2,7 +2,7 @@
   <div class="lobby__inner">
     <h1 class="lobby__title">¿Contra quién jugás?</h1>
 
-    <app-current-league-link class="lobby__league" />
+    <app-current-tournament-link class="lobby__tournament" />
 
     <div class="lobby__groups">
       <section class="lobby__group" aria-labelledby="lobby-bots">
@@ -42,6 +42,11 @@
         <button type="button" class="lobby__option" appNavPending (click)="goToLeagues()">
           <span class="lobby__option-title">Ligas</span>
           <span class="lobby__option-detail">Todos contra todos, de 3 a 8 jugadores</span>
+        </button>
+
+        <button type="button" class="lobby__option" appNavPending (click)="goToCups()">
+          <span class="lobby__option-title">Copas</span>
+          <span class="lobby__option-detail">El que pierde queda afuera, de 4 a 8 jugadores</span>
         </button>
       </section>
 

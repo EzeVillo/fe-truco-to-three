@@ -17,7 +17,7 @@ import { NavigationLockService } from '../../../core/services/navigation-lock.se
 import { SpectatorCountStore } from '../../services/spectator-count.store';
 import { MatchTurnStore } from '../../services/match-turn.store';
 import { ConfirmLogoutDialogComponent } from '../confirm-logout-dialog/confirm-logout-dialog.component';
-import { LeagueMatchService } from '../../../features/league/services/league-match.service';
+import { TournamentMatchService } from '../../../features/tournament/services/tournament-match.service';
 import type { FullAuthResponse } from '../../../core/models/auth.models';
 import type { UserPresenceResponse } from '../../../core/models/presence.models';
 
@@ -405,17 +405,17 @@ describe('GlobalHeaderComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/friends']);
   });
 
-  it('mirando una partida de la liga, "Dejar de ver" vuelve a la liga', async () => {
+  it('mirando una partida de la copa, "Dejar de ver" vuelve a la copa', async () => {
     const router = await setupRoutedHeader('/spectate/abc-123');
-    vi.spyOn(TestBed.inject(LeagueMatchService), 'leagueIdOf').mockImplementation((id) =>
-      id === 'abc-123' ? 'l1' : null,
+    vi.spyOn(TestBed.inject(TournamentMatchService), 'tournamentOf').mockImplementation((id) =>
+      id === 'abc-123' ? { type: 'CUP', id: 'c1' } : null,
     );
     const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(GlobalHeaderComponent);
     fixture.componentInstance.leaveSpectate();
 
-    expect(navSpy).toHaveBeenCalledWith(['/league', 'l1']);
+    expect(navSpy).toHaveBeenCalledWith(['/cup', 'c1']);
   });
 
   it('en /match NO ofrece "Dejar de ver"', async () => {
@@ -644,48 +644,58 @@ describe('GlobalHeaderComponent', () => {
     expect(labels.some((t) => t.includes('Abandonar partida'))).toBe(false);
   });
 
-  describe('ligas', () => {
+  describe('ligas y copas', () => {
     @Component({ standalone: true, template: '' })
     class StubComponent {}
 
-    const inLeague = (match: UserPresenceResponse['match'] = null): UserPresenceResponse => ({
+    const inTournament = (
+      type: 'league' | 'cup',
+      match: UserPresenceResponse['match'] = null,
+    ): UserPresenceResponse => ({
       busy: true,
       match,
-      league: { id: 'l1', status: 'IN_PROGRESS', currentMatchId: match?.id ?? null },
+      league: null,
       cup: null,
       rematch: null,
       quickMatch: null,
       spectating: null,
       ownedBotMatch: null,
+      [type]: { id: 't1', status: 'IN_PROGRESS', currentMatchId: match?.id ?? null },
     });
 
-    it('estar anotado en una liga, sin partida, no bloquea la navegación', () => {
-      const { presence } = setupTestBed({ open: vi.fn() }, true);
-      presence.set(inLeague());
-      const fixture = TestBed.createComponent(GlobalHeaderComponent);
-      TestBed.inject(AuthStore).setSession(FULL_AUTH);
-      fixture.detectChanges();
+    it.each(['league', 'cup'] as const)(
+      'estar anotado (%s), sin partida, no bloquea la navegación',
+      (type) => {
+        const { presence } = setupTestBed({ open: vi.fn() }, true);
+        presence.set(inTournament(type));
+        const fixture = TestBed.createComponent(GlobalHeaderComponent);
+        TestBed.inject(AuthStore).setSession(FULL_AUTH);
+        fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('a.global-header__brand')).toBeTruthy();
-      expect(fixture.componentInstance.showFriends()).toBe(true);
+        expect(fixture.nativeElement.querySelector('a.global-header__brand')).toBeTruthy();
+        expect(fixture.componentInstance.showFriends()).toBe(true);
 
-      presence.set(inLeague({ id: 'm1', status: 'IN_PROGRESS' }));
-      fixture.detectChanges();
-      expect(fixture.componentInstance.showFriends()).toBe(false);
-    });
+        presence.set(inTournament(type, { id: 'm1', status: 'IN_PROGRESS' }));
+        fixture.detectChanges();
+        expect(fixture.componentInstance.showFriends()).toBe(false);
+      },
+    );
 
     it.each([
-      ['de liga', 'l1', false],
+      ['de liga', { type: 'LEAGUE', id: 'l1' }, false],
+      ['de copa', { type: 'CUP', id: 'c1' }, false],
       ['suelta', null, true],
     ])(
       'en la sala de una partida %s, «Salir de la sala» visible: %s → %s',
-      async (_, id, shown) => {
+      async (_, tournament, shown) => {
         const { presence } = setupTestBed({ open: vi.fn() });
-        TestBed.overrideProvider(LeagueMatchService, { useValue: { leagueIdOf: () => id } });
+        TestBed.overrideProvider(TournamentMatchService, {
+          useValue: { tournamentOf: () => tournament },
+        });
         const router = TestBed.inject(Router);
         router.resetConfig([{ path: 'match/:matchId', component: StubComponent }]);
         await router.navigateByUrl('/match/m1');
-        presence.set(inLeague({ id: 'm1', status: 'READY' }));
+        presence.set(inTournament('league', { id: 'm1', status: 'READY' }));
         const fixture = TestBed.createComponent(GlobalHeaderComponent);
         fixture.detectChanges();
 

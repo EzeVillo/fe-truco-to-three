@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { CurrentLeagueLinkComponent } from '../../../league/components/current-league-link/current-league-link.component';
+import { CurrentTournamentLinkComponent } from '../../../tournament/components/current-tournament-link/current-tournament-link.component';
 import { NavPendingDirective } from '../../../../shared/directives/nav-pending.directive';
 
 @Component({
   selector: 'app-lobby-page',
   standalone: true,
-  imports: [CurrentLeagueLinkComponent, NavPendingDirective, RouterLink],
+  imports: [CurrentTournamentLinkComponent, NavPendingDirective, RouterLink],
   templateUrl: './lobby-page.component.html',
   styleUrl: './lobby-page.component.scss',
 })
@@ -40,6 +40,10 @@ export class LobbyPageComponent {
 
   goToLeagues(): void {
     void this.router.navigateByUrl('/lobby/leagues');
+  }
+
+  goToCups(): void {
+    void this.router.navigateByUrl('/lobby/cups');
   }
 
   goToScorer(): void {

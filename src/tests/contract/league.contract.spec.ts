@@ -4,7 +4,7 @@
  * claves fallan si cambia el contrato.
  */
 import { describe, expect, it } from 'vitest';
-import { FIXTURE_STATUS, LEAGUE_STATUS } from '../../app/core/models/enums';
+import { FIXTURE_STATUS, TOURNAMENT_STATUS } from '../../app/core/models/enums';
 import type {
   CreateLeagueRequest,
   CreateLeagueResponse,
@@ -109,7 +109,7 @@ describe('Contrato: ligas', () => {
 
   it('documenta todos los estados y eventos que usa el front', () => {
     for (const value of [
-      ...Object.values(LEAGUE_STATUS),
+      ...Object.values(TOURNAMENT_STATUS),
       ...Object.values(FIXTURE_STATUS),
       ...Object.keys(EVENTS),
       'PUBLIC_LEAGUE_LOBBY_UPSERT',

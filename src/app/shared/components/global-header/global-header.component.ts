@@ -25,7 +25,8 @@ import { MatchActionsService } from '../../../features/match/services/match-acti
 import { BotsApiService } from '../../../features/lobby/services/bots-api.service';
 import { BackgroundMusicService } from '../../../features/match/services/background-music.service';
 import { EffectsVolumeService } from '../../../core/services/effects-volume.service';
-import { LeagueMatchService } from '../../../features/league/services/league-match.service';
+import { TournamentMatchService } from '../../../features/tournament/services/tournament-match.service';
+import { tournamentRoute } from '../../../features/tournament/utils/tournament';
 import { MatchesApiService } from '../../../features/lobby/services/matches-api.service';
 import { ConfirmLogoutDialogComponent } from '../confirm-logout-dialog/confirm-logout-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -53,7 +54,7 @@ export class GlobalHeaderComponent {
   private readonly matchActions = inject(MatchActionsService);
   private readonly botsApi = inject(BotsApiService);
   private readonly matchesApi = inject(MatchesApiService);
-  private readonly leagueMatch = inject(LeagueMatchService);
+  private readonly tournamentMatch = inject(TournamentMatchService);
   readonly backgroundMusic = inject(BackgroundMusicService);
   readonly effectsVolume = inject(EffectsVolumeService);
 
@@ -63,9 +64,9 @@ export class GlobalHeaderComponent {
   readonly menuOpen = signal(false);
   readonly soundOpen = signal(false);
 
-  /** El ítem "Chat" sólo se muestra en una partida online activa o en la liga en juego. */
+  /** El ítem "Chat" sólo se muestra en una partida online activa o en la liga o copa en juego. */
   readonly showChat = computed(
-    () => this.chatStore.available() && (this.inMatch() || this.inLeague()),
+    () => this.chatStore.available() && (this.inMatch() || this.inTournament()),
   );
 
   /** Badge "!" en la hamburguesa cuando hay un mensaje de chat sin leer. */
@@ -82,7 +83,7 @@ export class GlobalHeaderComponent {
 
   /** Estando dentro de una partida, la navegación del header se bloquea (salvo "Salir"). */
   readonly inMatch = computed(() => /^\/match\//.test(this.currentUrl()));
-  private readonly inLeague = computed(() => /^\/league\//.test(this.currentUrl()));
+  private readonly inTournament = computed(() => /^\/(league|cup)\//.test(this.currentUrl()));
   /** Estando como espectador (`/spectate/:id`), se ofrece "Dejar de ver" en el menú. */
   readonly isSpectating = computed(() => /^\/spectate\//.test(this.currentUrl()));
 
@@ -106,17 +107,16 @@ export class GlobalHeaderComponent {
     );
   });
   /**
-   * Estar anotado en una liga ocupa al jugador para el backend, pero entre partidas
+   * Estar anotado en una liga o copa ocupa al jugador para el backend, pero entre partidas
    * puede ir y venir por la app: por sí sola no bloquea el menú.
    */
   private readonly presenceBlocks = computed(() => {
     const presence = this.presenceCoordinator.presence();
-    if (!presence?.league) {
+    if (!presence?.league && !presence?.cup) {
       return this.presenceCoordinator.busy();
     }
     return (
       presence.match !== null ||
-      presence.cup !== null ||
       presence.rematch !== null ||
       presence.quickMatch !== null ||
       presence.spectating !== null ||
@@ -201,8 +201,8 @@ export class GlobalHeaderComponent {
     () =>
       this.currentMatchId() !== null &&
       this.isWaitingMatch() &&
-      // De una partida de liga no se sale antes de empezar: el backend lo rechaza.
-      this.leagueMatch.leagueIdOf(this.currentMatchId()) === null,
+      // De una partida de liga o copa no se sale antes de empezar: el backend lo rechaza.
+      this.tournamentMatch.tournamentOf(this.currentMatchId()) === null,
   );
 
   /** El control de música sólo aplica donde suena: partida o modo espectador. */
@@ -292,11 +292,11 @@ export class GlobalHeaderComponent {
     this.soundOpen.set(false);
   }
 
-  /** Deja de mirar: vuelve a la liga o a Amigos. SpectateScreenComponent.ngOnDestroy libera la sesión. */
+  /** Deja de mirar: vuelve a la liga o copa, o a Amigos. SpectateScreenComponent.ngOnDestroy libera la sesión. */
   leaveSpectate(): void {
     this.closeMenu();
-    const leagueId = this.leagueMatch.leagueIdOf(this.currentSpectateMatchId());
-    void this.router.navigate(leagueId === null ? ['/friends'] : ['/league', leagueId]);
+    const tournament = this.tournamentMatch.tournamentOf(this.currentSpectateMatchId());
+    void this.router.navigate(tournament === null ? ['/friends'] : tournamentRoute(tournament));
   }
 
   onAbandonClick(): void {

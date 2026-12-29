@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   FriendSummary,
-  InvitableTargetType,
   OutgoingResourceInvitation,
+  ResourceInvitationTargetType,
 } from '../../../../core/models/social.models';
 import { SocialStore } from '../../services/social.store';
 import { InviteFriendsComponent } from './invite-friends.component';
@@ -40,7 +40,7 @@ describe('InviteFriendsComponent', () => {
     cancelInvitation: vi.fn(),
   };
 
-  function render(targetType: InvitableTargetType, targetId: string) {
+  function render(targetType: ResourceInvitationTargetType, targetId: string) {
     TestBed.configureTestingModule({
       imports: [InviteFriendsComponent],
       providers: [{ provide: SocialStore, useValue: social }],
@@ -67,6 +67,7 @@ describe('InviteFriendsComponent', () => {
   it.each([
     ['MATCH', 'match-1'],
     ['LEAGUE', 'liga-1'],
+    ['CUP', 'copa-1'],
   ] as const)('abre el selector e invita con el tipo %s', (targetType, targetId) => {
     const { el, click } = render(targetType, targetId);
     expect(el.querySelector('app-invite-friend-picker')).toBeNull();

@@ -1,0 +1,103 @@
+<section class="cup">
+  <div class="cup__topbar">
+    <app-back-button label="Volver al lobby" [disabled]="busy()" (back)="goToLobby()" />
+    <h1 class="cup__title">{{ title() }}</h1>
+  </div>
+
+  <div class="cup__scroll">
+    @if (cupState.cancelled() && !leaving()) {
+      <div class="cup__notice">
+        <h2 class="cup__headline" role="status">La copa se canceló</h2>
+        <p class="cup__text">Quien la creó se fue o no se completó a tiempo.</p>
+        <button type="button" class="t3-btn t3-btn--primary" (click)="goToCups()">
+          Ver otras copas
+        </button>
+      </div>
+    } @else if (cupState.loading()) {
+      <div class="cup__notice" role="status">
+        <mat-spinner diameter="32" />
+        <p class="cup__text">Cargando la copa…</p>
+      </div>
+    } @else if (loadError(); as message) {
+      <div class="cup__notice" role="alert">
+        <p class="cup__text">{{ message }}</p>
+        <button type="button" class="t3-btn t3-btn--primary" (click)="cupState.load()">
+          Reintentar
+        </button>
+        <button type="button" class="t3-btn t3-btn--neutral" (click)="goToLobby()">
+          Volver al lobby
+        </button>
+      </div>
+    } @else if (cup(); as current) {
+      @if (phase() === 'waiting') {
+        <app-cup-waiting-room
+          [cup]="current"
+          [viewer]="viewer()"
+          [canInviteFriends]="!isGuest()"
+          [starting]="starting()"
+          [leaving]="leaving()"
+          [error]="actionError()"
+          (start)="onStart()"
+          (leave)="onLeave()"
+        />
+      } @else {
+        <div class="cup__board">
+          <div class="cup__now">
+            @if (phase() === 'finished') {
+              <h2 class="cup__headline" role="status">{{ resultHeadline() }}</h2>
+              <button type="button" class="t3-btn t3-btn--primary" (click)="goToCups()">
+                Jugar otra copa
+              </button>
+            } @else if (turn(); as now) {
+              @switch (now.kind) {
+                @case ('play') {
+                  <h2 class="cup__headline" role="status">Te toca contra {{ now.rival }}</h2>
+                  <p class="cup__text">Es por {{ inSentence(now.roundName) }}.</p>
+                  <button
+                    type="button"
+                    class="t3-btn t3-btn--primary"
+                    (click)="goToMatch(now.matchId)"
+                  >
+                    Ir a la partida
+                  </button>
+                }
+                @case ('wait') {
+                  <h2 class="cup__headline" role="status">
+                    Pasaste a {{ inSentence(now.roundName) }}
+                  </h2>
+                  <p class="cup__text">
+                    @if (now.rivals; as rivals) {
+                      Te toca contra quien gane entre {{ rivals[0] }} y {{ rivals[1] }}.
+                    } @else {
+                      Todavía no se sabe contra quién te toca.
+                    }
+                    Cuando esté tu partida, te llevamos.
+                  </p>
+                }
+                @case ('out') {
+                  <h2 class="cup__headline" role="status">
+                    Quedaste afuera{{ now.roundName ? ' en ' + inSentence(now.roundName) : '' }}
+                  </h2>
+                  <p class="cup__text">
+                    Podés mirar lo que queda de la copa o ir a jugar otra cosa.
+                  </p>
+                }
+              }
+            }
+          </div>
+
+          <app-cup-bracket
+            [cup]="current"
+            [viewer]="viewer()"
+            [canSpectate]="canSpectate()"
+            (spectate)="goToSpectate($event)"
+          />
+        </div>
+      }
+    }
+  </div>
+
+  @if (chat.panelOpen()) {
+    <app-chat-panel />
+  }
+</section>

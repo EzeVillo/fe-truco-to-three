@@ -123,7 +123,7 @@ export class PresenceCoordinatorService {
 
   /**
    * Suspende (o reanuda) las redirecciones automáticas; la presencia se sigue
-   * actualizando. La usa la pantalla de partida en los cruces de liga: el siguiente
+   * actualizando. La usa la pantalla de partida en los cruces de liga y copa: el siguiente
    * se activa apenas termina el actual y taparía el cartel del resultado. Quien la
    * activa se encarga de navegar al soltarla.
    */

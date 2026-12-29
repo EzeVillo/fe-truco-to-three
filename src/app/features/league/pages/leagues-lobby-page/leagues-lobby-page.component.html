@@ -9,13 +9,13 @@
       <p class="leagues__lead">
         Todos contra todos, de 3 a 8 jugadores. Gana quien gane más partidas.
       </p>
-      @if (!leagueBlock()) {
-        <app-current-league-link />
+      @if (!block()) {
+        <app-current-tournament-link />
       }
     </div>
 
-    @if (leagueBlock(); as reason) {
-      <app-league-block [reason]="reason" (released)="lobby.retry()" />
+    @if (block(); as current) {
+      <app-tournament-block [block]="current" (released)="lobby.retry()" />
     } @else {
       <div class="leagues__panel">
         <h2 class="leagues__panel-title">Ligas abiertas</h2>
@@ -54,6 +54,8 @@
 
         <span class="leagues__label" aria-hidden="true">Jugadores</span>
         <app-player-count-selector
+          [min]="minPlayers"
+          [max]="maxPlayers"
           [count]="numberOfPlayers()"
           [disabled]="busy()"
           (countChange)="numberOfPlayers.set($event)"

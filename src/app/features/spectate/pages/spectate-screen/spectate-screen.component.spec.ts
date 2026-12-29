@@ -4,7 +4,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
-import { LeagueMatchService } from '../../../league/services/league-match.service';
+import { TournamentMatchService } from '../../../tournament/services/tournament-match.service';
+import type { TournamentRef } from '../../../tournament/utils/tournament';
 import { SpectateScreenComponent } from './spectate-screen.component';
 import { SpectateStateService } from '../../services/spectate-state.service';
 import { signal } from '@angular/core';
@@ -84,13 +85,13 @@ describe('SpectateScreenComponent', () => {
     destroy: ReturnType<typeof vi.fn>;
   };
   let botsApiMock: { advanceBotVsBotMatch: ReturnType<typeof vi.fn> };
-  const leagueId = signal<string | null>(null);
-  const leagueMatchMock = { track: vi.fn(), leagueIdOf: () => leagueId() };
+  const tournament = signal<TournamentRef | null>(null);
+  const tournamentMatchMock = { track: vi.fn(), tournamentOf: () => tournament() };
 
   beforeEach(() => {
     routerSpy = { navigate: vi.fn().mockResolvedValue(true) };
-    leagueId.set(null);
-    leagueMatchMock.track.mockClear();
+    tournament.set(null);
+    tournamentMatchMock.track.mockClear();
     afterClosed$ = new Subject<void>();
     dialogMock = {
       open: vi.fn(() => ({
@@ -121,7 +122,7 @@ describe('SpectateScreenComponent', () => {
         { provide: Router, useValue: routerSpy },
         { provide: MatDialog, useValue: dialogMock },
         { provide: BotsApiService, useValue: botsApiMock },
-        { provide: LeagueMatchService, useValue: leagueMatchMock },
+        { provide: TournamentMatchService, useValue: tournamentMatchMock },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: { get: () => 'match-1' } } },
@@ -263,8 +264,11 @@ describe('SpectateScreenComponent', () => {
     expect(el.textContent ?? '').not.toContain('Estás mirando');
   });
 
-  describe('mirando una partida de la liga', () => {
-    beforeEach(() => leagueId.set('l1'));
+  describe.each([
+    ['liga', { type: 'LEAGUE', id: 'l1' }, ['/league', 'l1']],
+    ['copa', { type: 'CUP', id: 'c1' }, ['/cup', 'c1']],
+  ] as const)('mirando una partida de la %s', (noun, ref, route) => {
+    beforeEach(() => tournament.set(ref));
 
     const endMatch = () => {
       mockService.loading.set(false);
@@ -278,20 +282,20 @@ describe('SpectateScreenComponent', () => {
       });
     };
 
-    it('averigua de qué liga es y al terminar vuelve a ella', () => {
-      expect(leagueMatchMock.track).toHaveBeenCalledWith('match-1');
+    it('averigua de qué torneo es y al terminar vuelve a él', () => {
+      expect(tournamentMatchMock.track).toHaveBeenCalledWith('match-1');
       endMatch();
       afterClosed$.next();
-      expect(routerSpy.navigate).toHaveBeenCalledExactlyOnceWith(['/league', 'l1'], {
+      expect(routerSpy.navigate).toHaveBeenCalledExactlyOnceWith(route, {
         replaceUrl: true,
       });
     });
 
-    it('si no se pudo entrar, ofrece volver a la liga', () => {
+    it('si no se pudo entrar, ofrece volver a él', () => {
       mockService.loading.set(false);
       mockService.error.set('No pudiste entrar');
       fixture.detectChanges();
-      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Volver a la liga');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(`Volver a la ${noun}`);
     });
 
     it('si el cartel final se cierra porque ya nos llevaron a la partida propia, no navega', () => {

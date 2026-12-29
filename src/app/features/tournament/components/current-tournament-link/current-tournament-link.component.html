@@ -1,0 +1,6 @@
+@for (current of tournaments(); track current.type) {
+  <a class="current-tournament" [routerLink]="current.route" appNavPending data-ui-click>
+    <span class="current-tournament__title">{{ current.title }}</span>
+    <span class="current-tournament__detail">{{ current.detail }}</span>
+  </a>
+}

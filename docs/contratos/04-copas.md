@@ -136,7 +136,11 @@ Response `204` sin body.
 
 Errores:
 
-- `422` si la copa ya inició, o si el jugador es el creador (el creador no puede salir)
+- `422` si la copa ya inició o si el jugador no pertenece a la copa
+
+Si sale el creador, la copa se cancela (`CUP_CANCELLED`) y queda sin participantes: desde ese momento
+`GET /api/cups/{cupId}` responde `422` a todos. Si sale otro jugador, vuelve a
+`WAITING_FOR_PLAYERS` aunque el cupo estuviera completo.
 
 ## Iniciar copa
 
@@ -169,6 +173,20 @@ Response `200`:
 {
   "cupId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
   "status": "IN_PROGRESS",
+  "host": "juancho",
+  "totalSlots": 4,
+  "occupiedSlots": 4,
+  "canStart": false,
+  "participants": [
+    {
+      "player": "juancho",
+      "creator": true
+    },
+    {
+      "player": "martina",
+      "creator": false
+    }
+  ],
   "rounds": [
     {
       "roundNumber": 1,
@@ -217,6 +235,12 @@ Campos de sala de espera (para reconstruir el lobby al reconectar):
 
 - `visibility` (`PUBLIC`/`PRIVATE`) y `joinCode` (solo visible para participantes) permiten
   re-mostrar y compartir la sala sin haber guardado el código de la respuesta de creación.
+- `host` es quien creó la copa; `participants` lista a todos en orden de llegada, con `creator` en
+  `true` sólo para el creador.
+- `totalSlots` y `occupiedSlots` son el cupo y los lugares ocupados.
+- `canStart` es `true` sólo para el creador y con la copa en `WAITING_FOR_START`. Las públicas no
+  pasan por ese estado: arrancan solas al completarse.
+- `rounds` viene vacío hasta que la copa empieza: el bracket se sortea al iniciar.
 - `lobbyTimeoutDeadline` (`epochMillis`) es el instante en que la sala expira por inactividad
   (`lobby-timeout`, 600 s por defecto); `null` fuera de la fase de espera. El torneo en curso no
   tiene timeout propio: el tiempo lo controlan los matches internos.
@@ -234,6 +258,7 @@ Errores:
 | `WAITING_FOR_START`   | Todos los jugadores se unieron, esperando que el creador inicie |
 | `IN_PROGRESS`         | Bracket generado y partidas en curso                            |
 | `FINISHED`            | Copa finalizada, hay campeón                                    |
+| `CANCELLED`           | Cancelada por el creador o por vencimiento de la sala           |
 
 ## Estados de un bout (`BoutStatus`)
 

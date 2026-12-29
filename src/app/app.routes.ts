@@ -84,6 +84,20 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'lobby/cups',
+    canMatch: [authGuard],
+    loadComponent: () =>
+      import('./features/cup/pages/cups-lobby-page/cups-lobby-page.component').then(
+        (m) => m.CupsLobbyPageComponent,
+      ),
+  },
+  {
+    path: 'cup/:cupId',
+    canMatch: [authGuard],
+    loadComponent: () =>
+      import('./features/cup/pages/cup-page/cup-page.component').then((m) => m.CupPageComponent),
+  },
+  {
     path: 'join/:joinCode',
     canMatch: [authGuard],
     loadComponent: () =>

@@ -522,44 +522,26 @@ describe('SocialStore', () => {
     });
   });
 
-  it('RESOURCE_INVITATION_RECEIVED (LEAGUE): setea el toast y suena el aviso', () => {
-    const { store, events$, notificationCueAudio } = setup();
-    store.start();
-    events$.next({
-      eventType: 'RESOURCE_INVITATION_RECEIVED',
-      timestamp: 1,
-      payload: {
-        invitationId: 'inv-l',
-        senderUsername: 'leo',
-        targetType: 'LEAGUE',
-        targetId: 'league-1',
-        expiresAt: 5_000,
-      },
-    });
-    expect(store.incomingInvitationToast()).toMatchObject({
-      targetType: 'LEAGUE',
-      targetId: 'league-1',
-    });
-    expect(notificationCueAudio.play).toHaveBeenCalledOnce();
-  });
-
-  it('RESOURCE_INVITATION_RECEIVED (CUP): no muestra toast (sin pantalla)', () => {
-    const { store, events$, notificationCueAudio } = setup();
-    store.start();
-    events$.next({
-      eventType: 'RESOURCE_INVITATION_RECEIVED',
-      timestamp: 1,
-      payload: {
-        invitationId: 'inv-c',
-        senderUsername: 'leo',
-        targetType: 'CUP',
-        targetId: 'cup-1',
-        expiresAt: 5_000,
-      },
-    });
-    expect(store.incomingInvitationToast()).toBeNull();
-    expect(notificationCueAudio.play).not.toHaveBeenCalled();
-  });
+  it.each(['LEAGUE', 'CUP'] as const)(
+    'RESOURCE_INVITATION_RECEIVED (%s): setea el toast y suena el aviso',
+    (targetType) => {
+      const { store, events$, notificationCueAudio } = setup();
+      store.start();
+      events$.next({
+        eventType: 'RESOURCE_INVITATION_RECEIVED',
+        timestamp: 1,
+        payload: {
+          invitationId: 'inv-t',
+          senderUsername: 'leo',
+          targetType,
+          targetId: 'torneo-1',
+          expiresAt: 5_000,
+        },
+      });
+      expect(store.incomingInvitationToast()).toMatchObject({ targetType, targetId: 'torneo-1' });
+      expect(notificationCueAudio.play).toHaveBeenCalledOnce();
+    },
+  );
 
   it('acceptInvitation(): limpia el toast y llama onJoined con el targetId', () => {
     const { store, api, events$ } = setup();

@@ -10,7 +10,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatchScreenComponent } from './match-screen.component';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
-import { LeagueMatchService } from '../../../league/services/league-match.service';
+import { TournamentMatchService } from '../../../tournament/services/tournament-match.service';
+import type { TournamentRef } from '../../../tournament/utils/tournament';
 import { MatchStateService } from '../../services/match-state.service';
 import { MatchEventQueueService } from '../../services/match-event-queue.service';
 import { RematchStateService } from '../../services/rematch-state.service';
@@ -1164,19 +1165,21 @@ describe('MatchScreenComponent', () => {
     });
   });
 
-  describe('partida de liga', () => {
+  describe('partida de liga o copa', () => {
     const presence = signal<unknown>(null);
     const holdNavigation = vi.fn();
-    const leagueIdOf = signal<string | null>(null);
+    const tournament = signal<TournamentRef | null>(null);
+    const league: TournamentRef = { type: 'LEAGUE', id: 'l1' };
+    const cup: TournamentRef = { type: 'CUP', id: 'c1' };
 
-    function setupLeague(leagueId: string | null, nextMatchId: string | null) {
-      leagueIdOf.set(leagueId);
+    function setupTournament(ref: TournamentRef | null, nextMatchId: string | null) {
+      tournament.set(ref);
       presence.set({ match: nextMatchId ? { id: nextMatchId, status: 'READY' } : null });
       TestBed.overrideProvider(PresenceCoordinatorService, {
         useValue: { presence, holdNavigation },
       });
-      TestBed.overrideProvider(LeagueMatchService, {
-        useValue: { leagueIdOf: () => leagueIdOf() },
+      TestBed.overrideProvider(TournamentMatchService, {
+        useValue: { tournamentOf: () => tournament() },
       });
       setupComponent({ matchId: 'm1' });
       matchStateService.state.set(mockMatchViewerPlayerOne);
@@ -1199,7 +1202,7 @@ describe('MatchScreenComponent', () => {
     }
 
     it('retiene la redirección automática mientras está en pantalla y la suelta al salir', () => {
-      setupLeague('l1', 'm1');
+      setupTournament(league, 'm1');
       expect(holdNavigation).toHaveBeenLastCalledWith(true);
 
       fixture.destroy();
@@ -1207,12 +1210,12 @@ describe('MatchScreenComponent', () => {
     });
 
     it('una partida suelta no retiene nada', () => {
-      setupLeague(null, 'm1');
+      setupTournament(null, 'm1');
       expect(holdNavigation).toHaveBeenLastCalledWith(false);
     });
 
     it('al cerrar el resultado sigue con la próxima partida, sin pasar por la revancha', () => {
-      const navigate = setupLeague('l1', 'm2');
+      const navigate = setupTournament(cup, 'm2');
       finishAndCloseResult();
       expect(navigate).toHaveBeenCalledExactlyOnceWith(['/match', 'm2'], { replaceUrl: true });
     });
@@ -1220,7 +1223,7 @@ describe('MatchScreenComponent', () => {
     it.each([null, 'm1'])(
       'si la próxima todavía no está lista (presencia: %s), vuelve a la liga',
       (presenceMatchId) => {
-        const navigate = setupLeague('l1', presenceMatchId);
+        const navigate = setupTournament(league, presenceMatchId);
         finishAndCloseResult();
         expect(navigate).toHaveBeenCalledExactlyOnceWith(['/league', 'l1'], { replaceUrl: true });
       },

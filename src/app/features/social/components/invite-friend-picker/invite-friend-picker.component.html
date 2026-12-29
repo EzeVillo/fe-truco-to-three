@@ -20,10 +20,11 @@
             <span class="invite-picker__name">{{ friend.friendUsername }}</span>
           </span>
 
-          @if (canInvite(friend)) {
+          @if (canInvite(friend) || isNext(friend)) {
             <button
               type="button"
               class="t3-btn t3-btn--primary invite-picker__action"
+              [disabled]="!canInvite(friend)"
               (click)="onInvite(friend)"
             >
               Invitar

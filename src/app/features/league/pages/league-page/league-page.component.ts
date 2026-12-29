@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   type OnInit,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,12 +23,15 @@ import {
   type ConfirmDialogData,
 } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
+import { displayNameOf } from '../../../../shared/utils/display-name';
+import { ChatPanelComponent } from '../../../chat/components/chat-panel/chat-panel.component';
+import { ChatStore } from '../../../chat/services/chat.store';
 import { LeagueMatchdaysComponent } from '../../components/league-matchdays/league-matchdays.component';
 import { LeagueStandingsComponent } from '../../components/league-standings/league-standings.component';
 import { LeagueWaitingRoomComponent } from '../../components/league-waiting-room/league-waiting-room.component';
 import { LeagueStateService } from '../../services/league-state.service';
 import { LeaguesApiService } from '../../services/leagues-api.service';
-import { joinNames, leagueNameOf, standingRows, viewerTurn } from '../../utils/league-view';
+import { joinNames, standingRows, viewerTurn } from '../../utils/league-view';
 
 /** Una liga de principio a fin: sala de espera, tabla con fechas y resultado. */
 @Component({
@@ -35,6 +39,7 @@ import { joinNames, leagueNameOf, standingRows, viewerTurn } from '../../utils/l
   standalone: true,
   imports: [
     BackButtonComponent,
+    ChatPanelComponent,
     LeagueMatchdaysComponent,
     LeagueStandingsComponent,
     LeagueWaitingRoomComponent,
@@ -54,9 +59,12 @@ export class LeaguePageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly leagueState = inject(LeagueStateService);
+  protected readonly chat = inject(ChatStore);
 
   readonly league = this.leagueState.state;
-  readonly viewer = computed(() => leagueNameOf(this.auth.username(), this.auth.playerId()));
+  readonly viewer = computed(() => displayNameOf(this.auth.username(), this.auth.playerId()));
+
+  readonly isGuest = this.auth.isGuest;
 
   readonly starting = signal(false);
   readonly leaving = signal(false);
@@ -86,6 +94,11 @@ export class LeaguePageComponent implements OnInit {
     }
   });
 
+  /** El chat existe sólo mientras se juega la liga; se abre desde el menú. */
+  private readonly chatLeagueId = computed(() =>
+    this.phase() === 'playing' ? (this.league()?.leagueId ?? null) : null,
+  );
+
   readonly rows = computed(() => {
     const league = this.league();
     return league ? standingRows(league, this.viewer()) : [];
@@ -114,6 +127,12 @@ export class LeaguePageComponent implements OnInit {
     inject(Title).setTitle('Liga — Truco a 3');
     effect(() => this.navigationLock.set(this.busy()));
     this.destroyRef.onDestroy(() => this.navigationLock.set(false));
+
+    effect(() => {
+      const leagueId = this.chatLeagueId();
+      untracked(() => (leagueId === null ? this.chat.leave() : this.chat.enterLeague(leagueId)));
+    });
+    this.destroyRef.onDestroy(() => this.chat.leave());
   }
 
   ngOnInit(): void {

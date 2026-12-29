@@ -63,8 +63,10 @@ export class GlobalHeaderComponent {
   readonly menuOpen = signal(false);
   readonly soundOpen = signal(false);
 
-  /** El ítem "Chat" sólo se muestra dentro de una partida online activa. */
-  readonly showChat = computed(() => this.chatStore.available() && this.inMatch());
+  /** El ítem "Chat" sólo se muestra en una partida online activa o en la liga en juego. */
+  readonly showChat = computed(
+    () => this.chatStore.available() && (this.inMatch() || this.inLeague()),
+  );
 
   /** Badge "!" en la hamburguesa cuando hay un mensaje de chat sin leer. */
   readonly showChatBadge = computed(() => this.showChat() && this.chatStore.unread());
@@ -80,6 +82,7 @@ export class GlobalHeaderComponent {
 
   /** Estando dentro de una partida, la navegación del header se bloquea (salvo "Salir"). */
   readonly inMatch = computed(() => /^\/match\//.test(this.currentUrl()));
+  private readonly inLeague = computed(() => /^\/league\//.test(this.currentUrl()));
   /** Estando como espectador (`/spectate/:id`), se ofrece "Dejar de ver" en el menú. */
   readonly isSpectating = computed(() => /^\/spectate\//.test(this.currentUrl()));
 

@@ -1,6 +1,7 @@
 // Store de chat — feature 027-chat-online-match.
 //
-// Gestiona el ciclo de vida del chat de una partida online: bootstrap REST,
+// Gestiona el ciclo de vida del chat de una partida online o de una liga (uno a la
+// vez, el de la pantalla actual): bootstrap REST,
 // suscripción WS (/user/queue/chat), reconciliación en reconexión y cooldown
 // de envío derivado del epoch del servidor.
 //
@@ -14,12 +15,20 @@ import { WebSocketService } from '../../../core/services/websocket.service';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { AudioPlaybackService } from '../../../core/services/audio-playback.service';
 import { getErrorCopy } from '../../../shared/error-copy/error-copy';
+import { displayNameOf } from '../../../shared/utils/display-name';
 import { ChatApiService } from './chat-api.service';
-import type { ChatMessage, ChatView, SendState } from '../../../core/models/chat.models';
+import type {
+  ChatMessage,
+  ChatParentType,
+  ChatView,
+  SendState,
+} from '../../../core/models/chat.models';
 import type { ChatWsEvent } from '../../../core/models/ws.models';
 
 interface ChatState {
-  matchId: string | null;
+  /** Recurso dueño del chat; `parentId` es null fuera de una partida o liga. */
+  parentType: ChatParentType;
+  parentId: string | null;
   chatId: string | null;
   messages: ChatMessage[];
   sendState: SendState;
@@ -32,7 +41,8 @@ interface ChatState {
 }
 
 const INITIAL: ChatState = {
-  matchId: null,
+  parentType: 'MATCH',
+  parentId: null,
   chatId: null,
   messages: [],
   sendState: { canSendNow: true, nextMessageAllowedAt: null },
@@ -98,10 +108,19 @@ export const ChatStore = signalStore(
       }
     }
 
-    function doBootstrap(matchId: string): void {
+    function doBootstrap(): void {
+      const parentType = store.parentType();
+      const parentId = store.parentId();
+      if (parentId === null) {
+        return;
+      }
       patchState(store, { loading: true, error: null });
-      api.getByParentMatch(matchId).subscribe({
+      api.getByParent(parentType, parentId).subscribe({
         next: (view: ChatView) => {
+          // Respuesta tardía de un chat del que ya se salió.
+          if (store.parentId() !== parentId) {
+            return;
+          }
           const sorted = [...view.messages].sort((a, b) => a.sentAt - b.sentAt);
           const base = sorted.slice(-MAX_MESSAGES);
           // Reconciliar: conservar mensajes WS que llegaron después del último del GET
@@ -114,10 +133,13 @@ export const ChatStore = signalStore(
           });
         },
         error: (err: unknown) => {
+          if (store.parentId() !== parentId) {
+            return;
+          }
           patchState(store, { loading: false });
           if (err instanceof HttpErrorResponse && err.status === 404) {
             // Sin chat (bot o aún no creado): silencioso — no setear error visible.
-            console.warn('[ChatStore] bootstrap 404 — sin chat para este match');
+            console.warn('[ChatStore] bootstrap 404 — sin chat para este recurso');
           } else {
             patchState(store, { error: getErrorCopy('CHAT', err) });
           }
@@ -126,11 +148,11 @@ export const ChatStore = signalStore(
     }
 
     function applyEvent(event: ChatWsEvent): void {
-      const matchId = store.matchId();
+      const parentId = store.parentId();
       const chatId = store.chatId();
 
       if (event.eventType === 'CHAT_CREATED') {
-        if (event.payload.parentId === matchId && chatId === null) {
+        if (event.payload.parentId === parentId && chatId === null) {
           patchState(store, { chatId: event.chatId });
         }
       } else if (event.eventType === 'MESSAGE_SENT') {
@@ -140,7 +162,7 @@ export const ChatStore = signalStore(
           if (sentAt > maxSentAt(existing)) {
             const newMsg: ChatMessage = { messageId: '', sender, content, sentAt };
             const next = [...existing, newMsg].sort((a, b) => a.sentAt - b.sentAt);
-            const isForeign = sender !== auth.username();
+            const isForeign = sender !== displayNameOf(auth.username(), auth.playerId());
             // Notificar sólo mensajes ajenos cuando el panel está cerrado.
             const markUnread = !store.panelOpen() && isForeign;
             patchState(store, {
@@ -163,9 +185,8 @@ export const ChatStore = signalStore(
       ws.connect();
       wsSub = ws.subscribe<ChatWsEvent>('/user/queue/chat').subscribe((event) => applyEvent(event));
       connectedSub = ws.connected.subscribe((isConnected) => {
-        const matchId = store.matchId();
-        if (isConnected && matchId !== null) {
-          doBootstrap(matchId);
+        if (isConnected) {
+          doBootstrap();
         }
       });
     }
@@ -177,21 +198,30 @@ export const ChatStore = signalStore(
       connectedSub = null;
     }
 
+    /** Setea el dueño del chat, suscribe WS y dispara el bootstrap. Idempotente. */
+    function enter(parentType: ChatParentType, parentId: string): void {
+      if (store.parentId() === parentId) {
+        return;
+      }
+      clearCooldownTimer();
+      patchState(store, { ...INITIAL, parentType, parentId });
+      // Precargar el SFX para que el primer mensaje suene sin esperar la descarga.
+      audio.preload([MESSAGE_SOUND_PATH]);
+      subscribeWs();
+      doBootstrap();
+    }
+
     return {
-      /** Entra a una partida: setea matchId, suscribe WS, dispara bootstrap. Idempotente. */
       enterMatch(matchId: string): void {
-        if (store.matchId() === matchId) {
-          return;
-        }
-        clearCooldownTimer();
-        patchState(store, { ...INITIAL, matchId });
-        // Precargar el SFX para que el primer mensaje suene sin esperar la descarga.
-        audio.preload([MESSAGE_SOUND_PATH]);
-        subscribeWs();
-        doBootstrap(matchId);
+        enter('MATCH', matchId);
       },
 
-      /** Sale de la partida: resetea el store y desuscribe WS. */
+      /** Sólo con la liga en juego: el backend crea el chat al empezar y lo borra al terminar. */
+      enterLeague(leagueId: string): void {
+        enter('LEAGUE', leagueId);
+      },
+
+      /** Sale de la partida o liga: resetea el store y desuscribe WS. */
       leave(): void {
         unsubscribeWs();
         clearCooldownTimer();
@@ -215,14 +245,14 @@ export const ChatStore = signalStore(
           return;
         }
 
-        const matchId = store.matchId();
-        if (!matchId) {
+        const parentId = store.parentId();
+        if (parentId === null) {
           return;
         }
 
         patchState(store, { sendError: null });
 
-        api.sendToParentMatch(matchId, trimmed).subscribe({
+        api.sendToParent(store.parentType(), parentId, trimmed).subscribe({
           next: (response) => {
             applySendState(response.sendState);
           },
@@ -231,7 +261,7 @@ export const ChatStore = signalStore(
               const body = err.error as { errorCode?: string } | null;
               if (body?.errorCode === 'ChatRateLimitExceededException') {
                 // Reconciliar cooldown vía GET (§1.1)
-                doBootstrap(matchId);
+                doBootstrap();
                 return;
               }
             }

@@ -97,7 +97,7 @@ export type SpectateWsEvent =
  * /user/queue/social. Fuente: docs/CONTRATOS_API.md §9.5e (eventType) y §9.6 (payload).
  *
  * Los eventos `RESOURCE_INVITATION_*` y `FRIEND_AVAILABILITY_*` se agregan en la
- * feature 025; el consumidor maneja sólo invitaciones con `targetType === 'MATCH'`.
+ * feature 025; el consumidor ignora las invitaciones a copas (sin pantalla).
  */
 export type SocialWsEvent =
   | WsEventBase<'FRIEND_REQUEST_RECEIVED', { requesterUsername: string; addresseeUsername: string }>

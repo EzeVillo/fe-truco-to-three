@@ -1,8 +1,4 @@
-<aside
-  class="chat-panel"
-  role="complementary"
-  aria-label="Chat de la partida"
->
+<aside class="chat-panel" role="complementary" aria-label="Chat">
   <header class="chat-panel__header">
     <h2 class="chat-panel__title">Chat</h2>
     <button
@@ -26,7 +22,10 @@
         >
           <span class="chat-panel__message-sender">{{ msg.sender }}</span>
           <span class="chat-panel__message-content">{{ msg.content }}</span>
-          <span class="chat-panel__message-time" aria-label="Enviado a las {{ formatTime(msg.sentAt) }}">
+          <span
+            class="chat-panel__message-time"
+            aria-label="Enviado a las {{ formatTime(msg.sentAt) }}"
+          >
             {{ formatTime(msg.sentAt) }}
           </span>
         </div>
@@ -53,7 +52,8 @@
             class="chat-panel__char-count"
             [class.chat-panel__char-count--over]="overLimit()"
             aria-live="polite"
-          >{{ composerLength() }}/500</span>
+            >{{ composerLength() }}/500</span
+          >
         }
       </div>
 
@@ -62,9 +62,7 @@
       }
 
       @if (!chatStore.canSend()) {
-        <p class="chat-panel__cooldown" aria-live="polite">
-          Esperá antes de enviar otro mensaje…
-        </p>
+        <p class="chat-panel__cooldown" aria-live="polite">Esperá antes de enviar otro mensaje…</p>
       }
 
       <button

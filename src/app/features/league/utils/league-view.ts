@@ -17,17 +17,6 @@ export type ViewerTurn =
   | { kind: 'wait'; rival: string }
   | { kind: 'done' };
 
-/**
- * Nombre con el que el jugador figura en la liga. Los invitados no tienen
- * username: el backend los muestra como `Invitado-` y el principio de su id.
- */
-export function leagueNameOf(username: string | null, playerId: string | null): string | null {
-  if (username) {
-    return username;
-  }
-  return playerId ? `Invitado-${playerId.slice(0, 8)}` : null;
-}
-
 function plays(fixture: LeagueFixture, player: string): boolean {
   return fixture.playerOne === player || fixture.playerTwo === player;
 }

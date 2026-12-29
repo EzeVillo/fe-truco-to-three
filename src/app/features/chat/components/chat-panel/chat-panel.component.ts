@@ -1,6 +1,15 @@
-import { Component, computed, inject, signal, HostListener, viewChild, afterRenderEffect } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  HostListener,
+  viewChild,
+  afterRenderEffect,
+} from '@angular/core';
 import type { ElementRef } from '@angular/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
+import { displayNameOf } from '../../../../shared/utils/display-name';
 import { ChatStore } from '../../services/chat.store';
 
 @Component({
@@ -14,7 +23,9 @@ export class ChatPanelComponent {
   readonly chatStore = inject(ChatStore);
   private readonly authStore = inject(AuthStore);
 
-  readonly selfUsername = computed(() => this.authStore.username());
+  readonly selfUsername = computed(() =>
+    displayNameOf(this.authStore.username(), this.authStore.playerId()),
+  );
 
   readonly composerValue = signal('');
   readonly composerLength = computed(() => this.composerValue().length);
@@ -22,15 +33,14 @@ export class ChatPanelComponent {
   readonly overLimit = computed(() => this.composerLength() > 500);
 
   readonly canSubmit = computed(
-    () =>
-      this.chatStore.canSend() &&
-      this.composerValue().trim().length > 0 &&
-      !this.overLimit(),
+    () => this.chatStore.canSend() && this.composerValue().trim().length > 0 && !this.overLimit(),
   );
 
   readonly cooldownMs = computed(() => {
     const next = this.chatStore.sendState().nextMessageAllowedAt;
-    if (next === null) { return 0; }
+    if (next === null) {
+      return 0;
+    }
     return Math.max(0, next - Date.now());
   });
 
@@ -54,7 +64,9 @@ export class ChatPanelComponent {
   }
 
   onSend(): void {
-    if (!this.canSubmit()) { return; }
+    if (!this.canSubmit()) {
+      return;
+    }
     this.chatStore.send(this.composerValue());
     this.composerValue.set('');
   }

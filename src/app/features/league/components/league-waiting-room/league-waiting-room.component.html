@@ -16,6 +16,9 @@
       codeLabel="Código de la liga"
       shareText="Sumate a mi liga"
     />
+    @if (canInviteFriends()) {
+      <app-invite-friends targetType="LEAGUE" [targetId]="league().leagueId" />
+    }
   }
 
   <ol class="league-waiting__roster" aria-label="Jugadores">

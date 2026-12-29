@@ -21,7 +21,7 @@ describe('ChatApiService', () => {
 
   afterEach(() => httpMock.verify());
 
-  describe('getByParentMatch', () => {
+  describe('getByParent', () => {
     it('GET /chats/by-parent/MATCH/{matchId}', () => {
       const matchId = 'abc-123';
       const view: ChatView = {
@@ -33,7 +33,7 @@ describe('ChatApiService', () => {
       };
 
       let result: ChatView | null = null;
-      service.getByParentMatch(matchId).subscribe((r) => (result = r));
+      service.getByParent('MATCH', matchId).subscribe((r) => (result = r));
 
       const req = httpMock.expectOne(`${base}/chats/by-parent/MATCH/${matchId}`);
       expect(req.request.method).toBe('GET');
@@ -42,15 +42,13 @@ describe('ChatApiService', () => {
     });
 
     it('encodeURIComponent en el matchId', () => {
-      service.getByParentMatch('match/with/slashes').subscribe(() => undefined);
-      const req = httpMock.expectOne(
-        `${base}/chats/by-parent/MATCH/match%2Fwith%2Fslashes`,
-      );
+      service.getByParent('MATCH', 'match/with/slashes').subscribe(() => undefined);
+      const req = httpMock.expectOne(`${base}/chats/by-parent/MATCH/match%2Fwith%2Fslashes`);
       req.flush({});
     });
   });
 
-  describe('sendToParentMatch', () => {
+  describe('sendToParent', () => {
     it('POST /chats/by-parent/MATCH/{matchId}/messages con body { content }', () => {
       const matchId = 'abc-123';
       const response: SendMessageResponse = {
@@ -59,11 +57,9 @@ describe('ChatApiService', () => {
       };
 
       let result: SendMessageResponse | null = null;
-      service.sendToParentMatch(matchId, '¡Buena mano!').subscribe((r) => (result = r));
+      service.sendToParent('MATCH', matchId, '¡Buena mano!').subscribe((r) => (result = r));
 
-      const req = httpMock.expectOne(
-        `${base}/chats/by-parent/MATCH/${matchId}/messages`,
-      );
+      const req = httpMock.expectOne(`${base}/chats/by-parent/MATCH/${matchId}/messages`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({ content: '¡Buena mano!' });
       req.flush(response);

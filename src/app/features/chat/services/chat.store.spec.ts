@@ -97,6 +97,31 @@ describe('ChatStore — US1: leer la conversación', () => {
     expect(store.loading()).toBe(false);
   });
 
+  it('enterLeague: usa el chat de la liga para leer y enviar', () => {
+    store.enterLeague('liga-1');
+    httpMock
+      .expectOne(`${BASE}/chats/by-parent/LEAGUE/liga-1`)
+      .flush(makeChatView({ parentType: 'LEAGUE', parentId: 'liga-1' }));
+    expect(store.available()).toBe(true);
+
+    store.send('Hola a todos');
+    httpMock
+      .expectOne(`${BASE}/chats/by-parent/LEAGUE/liga-1/messages`)
+      .flush({ chatId: CHAT_ID, sendState: { canSendNow: true, nextMessageAllowedAt: null } });
+  });
+
+  it('al pasar de la liga a la partida ignora la respuesta tardía del chat anterior', () => {
+    store.enterLeague('liga-1');
+    const late = httpMock.expectOne(`${BASE}/chats/by-parent/LEAGUE/liga-1`);
+    store.enterMatch(MATCH_ID);
+    const current = httpMock.expectOne(`${BASE}/chats/by-parent/MATCH/${MATCH_ID}`);
+
+    late.flush(makeChatView({ chatId: 'chat-liga' }));
+    expect(store.chatId()).toBeNull();
+    current.flush(makeChatView());
+    expect(store.chatId()).toBe(CHAT_ID);
+  });
+
   it('enterMatch idempotente: segunda llamada con mismo matchId no repite bootstrap', () => {
     store.enterMatch(MATCH_ID);
     store.enterMatch(MATCH_ID);
@@ -119,7 +144,7 @@ describe('ChatStore — US1: leer la conversación', () => {
     store.togglePanel();
     store.leave();
 
-    expect(store.matchId()).toBeNull();
+    expect(store.parentId()).toBeNull();
     expect(store.chatId()).toBeNull();
     expect(store.panelOpen()).toBe(false);
     expect(store.available()).toBe(false);
@@ -349,7 +374,9 @@ describe('ChatStore — US3: enviar mensajes con cooldown', () => {
     vi.restoreAllMocks();
   });
 
-  function enterAndBootstrap(sendState: SendState = { canSendNow: true, nextMessageAllowedAt: null }): void {
+  function enterAndBootstrap(
+    sendState: SendState = { canSendNow: true, nextMessageAllowedAt: null },
+  ): void {
     store.enterMatch(MATCH_ID);
     httpMock
       .expectOne(`${BASE}/chats/by-parent/MATCH/${MATCH_ID}`)
@@ -362,7 +389,10 @@ describe('ChatStore — US3: enviar mensajes con cooldown', () => {
 
     const req = httpMock.expectOne(`${BASE}/chats/by-parent/MATCH/${MATCH_ID}/messages`);
     expect(req.request.body).toEqual({ content: 'Hola' });
-    req.flush({ chatId: CHAT_ID, sendState: { canSendNow: false, nextMessageAllowedAt: Date.now() + 2000 } });
+    req.flush({
+      chatId: CHAT_ID,
+      sendState: { canSendNow: false, nextMessageAllowedAt: Date.now() + 2000 },
+    });
 
     expect(store.canSend()).toBe(false);
   });
@@ -426,9 +456,7 @@ describe('ChatStore — US3: enviar mensajes con cooldown', () => {
 
     httpMock
       .expectOne(`${BASE}/chats/by-parent/MATCH/${MATCH_ID}`)
-      .flush(
-        makeChatView({ sendState: { canSendNow: false, nextMessageAllowedAt: now + 3000 } }),
-      );
+      .flush(makeChatView({ sendState: { canSendNow: false, nextMessageAllowedAt: now + 3000 } }));
 
     expect(store.canSend()).toBe(false);
     vi.advanceTimersByTime(3100);

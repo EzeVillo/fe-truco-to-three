@@ -14,6 +14,7 @@ import { CampaignPointsService } from './features/campaign/services/campaign-poi
 import { SocialStore } from './features/social/services/social.store';
 import { GlobalHeaderComponent } from './shared/components/global-header/global-header.component';
 import { ToastCenterComponent } from './shared/components/toast-center/toast-center.component';
+import { joinTargetRoute } from './shared/utils/join-target';
 import type { ToastVM } from './shared/components/toast-center/toast.model';
 
 @Component({
@@ -78,14 +79,20 @@ export class App {
       queue.push({
         key: `invitation:${invitation.invitationId}`,
         title: invitation.senderUsername,
-        body: 'Te invitó a jugar una partida',
+        body:
+          invitation.targetType === 'LEAGUE'
+            ? 'Te invitó a jugar una liga'
+            : 'Te invitó a jugar una partida',
         actions: [
           {
             label: 'Aceptar',
             variant: 'primary',
             run: () =>
-              this.social.acceptInvitation(invitation.invitationId, (targetId) => {
-                void this.router.navigate(['/match', targetId]);
+              this.social.acceptInvitation(invitation.invitationId, () => {
+                const route = joinTargetRoute(invitation);
+                if (route !== null) {
+                  void this.router.navigate(route);
+                }
               }),
           },
           {

@@ -2,13 +2,14 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { VISIBILITY } from '../../../../core/models/enums';
 import { JoinCodeComponent } from '../../../../shared/components/join-code/join-code.component';
+import { InviteFriendsComponent } from '../../../social/components/invite-friends/invite-friends.component';
 import type { LeagueState } from '../../models/league.models';
 
 /** Liga que todavía no empezó: quiénes están, cuántos faltan y cómo invitar. */
 @Component({
   selector: 'app-league-waiting-room',
   standalone: true,
-  imports: [DatePipe, JoinCodeComponent],
+  imports: [DatePipe, InviteFriendsComponent, JoinCodeComponent],
   templateUrl: './league-waiting-room.component.html',
   styleUrl: './league-waiting-room.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +18,8 @@ export class LeagueWaitingRoomComponent {
   readonly league = input.required<LeagueState>();
   /** Nombre con el que figura el jugador en la liga. */
   readonly viewer = input<string | null>(null);
+  /** Los invitados no tienen amigos a quienes invitar. */
+  readonly canInviteFriends = input<boolean>(false);
   readonly starting = input<boolean>(false);
   readonly leaving = input<boolean>(false);
   readonly error = input<string | null>(null);

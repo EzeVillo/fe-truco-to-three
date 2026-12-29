@@ -40,8 +40,11 @@ export interface FriendSummary {
 // ─── Invitaciones a recurso (feature 025) ────────────────────────────────────
 // Fuente: docs/CONTRATOS_API.md §7.4.7–7.4.13 y §8.1–8.2.
 
-/** Tipo de recurso de una invitación (§8.1). En esta feature sólo se crea `MATCH`. */
+/** Tipo de recurso de una invitación (§8.1). */
 export type ResourceInvitationTargetType = 'MATCH' | 'LEAGUE' | 'CUP';
+
+/** Recursos a los que el front puede invitar: las copas todavía no tienen pantalla. */
+export type InvitableTargetType = Exclude<ResourceInvitationTargetType, 'CUP'>;
 
 /** Estado de una invitación a recurso (§8.2). */
 export type ResourceInvitationStatus =

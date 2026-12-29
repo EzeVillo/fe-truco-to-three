@@ -14,17 +14,16 @@ import { busyReasonCopy } from '../../../../shared/error-copy/error-copy';
 import type { FriendSummary } from '../../../../core/models/social.models';
 
 /**
- * Selector reutilizable de amigo a invitar a partida (feature 025, US1/US1b).
+ * Selector reutilizable de amigo a invitar a una partida o liga (feature 025, US1/US1b).
  *
  * Muestra TODOS los amigos del store; sólo habilita la acción de invitar de
  * los `AVAILABLE` que además estén `online`. Si están offline se muestra
  * "Desconectado"; si están `online` pero `BUSY` se muestra el motivo.
  * Emite `invite(friendUsername)`; el contenedor decide el `targetId`.
  *
- * Bloquea múltiples invitaciones simultáneas: una vez que se envía (o está en
- * vuelo) una invitación para la partida indicada por `matchId`, todos los
- * demás botones quedan deshabilitados hasta que la invitación se resuelva
- * o se cancele.
+ * En una partida hay un solo lugar: una vez que se envía (o está en vuelo) una
+ * invitación para `targetId`, todos los demás botones quedan deshabilitados hasta
+ * que se resuelva o se cancele. Con `multiple` (ligas) sólo se bloquea al ya invitado.
  */
 @Component({
   selector: 'app-invite-friend-picker',
@@ -39,20 +38,24 @@ export class InviteFriendPickerComponent implements OnInit {
   /** Emite el username del amigo a invitar. */
   readonly invite = output<string>();
 
-  /** Id de la partida a la que se invita; usado para bloquear múltiples invitaciones. */
-  readonly matchId = input<string | null>(null);
+  /** Id de la partida o liga a la que se invita; usado para no repetir invitaciones. */
+  readonly targetId = input<string | null>(null);
+  /** Se puede invitar a varios amigos a la vez. */
+  readonly multiple = input<boolean>(false);
 
   /** Username del amigo al que se está invitando en este momento (feedback inmediato). */
   readonly invitingUsername = signal<string | null>(null);
   private inviteTimeoutId: number | null = null;
 
-  /** ¿Ya hay una invitación pendiente para esta partida? */
-  readonly hasPendingInvitationForMatch = computed(() => {
-    const id = this.matchId();
-    if (!id) {
-      return false;
-    }
-    return this.store.outgoingInvitations().some((i) => i.targetId === id);
+  /** Amigos (en minúsculas) con una invitación pendiente a esta partida o liga. */
+  private readonly invited = computed(() => {
+    const id = this.targetId();
+    return new Set(
+      this.store
+        .outgoingInvitations()
+        .filter((i) => i.targetId === id)
+        .map((i) => i.recipientUsername.toLowerCase()),
+    );
   });
 
   constructor() {
@@ -65,17 +68,8 @@ export class InviteFriendPickerComponent implements OnInit {
 
     // Si la invitación ya aparece en el store, limpiar el estado local.
     effect(() => {
-      const id = this.matchId();
       const username = this.invitingUsername();
-      if (id === null || username === null) {
-        return;
-      }
-      const invited = this.store
-        .outgoingInvitations()
-        .some(
-          (i) => i.targetId === id && i.recipientUsername.toLowerCase() === username.toLowerCase(),
-        );
-      if (invited) {
+      if (username !== null && this.invited().has(username.toLowerCase())) {
         this.clearInviting();
       }
     });
@@ -90,24 +84,34 @@ export class InviteFriendPickerComponent implements OnInit {
   }
 
   canInvite(friend: FriendSummary): boolean {
-    if (!friend.online || friend.availability !== 'AVAILABLE') {
-      return false;
-    }
-    if (this.invitingUsername() !== null) {
-      return false;
-    }
-    if (this.hasPendingInvitationForMatch()) {
-      return false;
-    }
-    return true;
+    return this.invitingUsername() === null && this.isInvitable(friend);
+  }
+
+  /** Va a poder invitarse apenas termine de enviarse la invitación en vuelo. */
+  isNext(friend: FriendSummary): boolean {
+    return this.multiple() && !this.isInviting(friend) && this.isInvitable(friend);
+  }
+
+  private isInvitable(friend: FriendSummary): boolean {
+    return friend.online && friend.availability === 'AVAILABLE' && !this.isBlocked(friend);
+  }
+
+  /** Ya invitado o, si hay un solo lugar, ya se invitó a alguien. */
+  private isBlocked(friend: FriendSummary): boolean {
+    return this.multiple()
+      ? this.invited().has(friend.friendUsername.toLowerCase())
+      : this.invited().size > 0;
+  }
+
+  private isInviting(friend: FriendSummary): boolean {
+    return this.invitingUsername()?.toLowerCase() === friend.friendUsername.toLowerCase();
   }
 
   reasonLabel(friend: FriendSummary): string {
-    const inviting = this.invitingUsername();
-    if (inviting !== null && inviting.toLowerCase() === friend.friendUsername.toLowerCase()) {
+    if (this.isInviting(friend)) {
       return 'Invitando…';
     }
-    if (this.hasPendingInvitationForMatch() || inviting !== null) {
+    if (this.isBlocked(friend) || (!this.multiple() && this.invitingUsername() !== null)) {
       return 'Invitación enviada';
     }
     if (!friend.online) {

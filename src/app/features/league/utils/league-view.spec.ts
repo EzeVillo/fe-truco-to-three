@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { playingLeague } from '../testing/league.fixtures';
-import { joinNames, leagueNameOf, standingRows, viewerTurn } from './league-view';
+import { joinNames, standingRows, viewerTurn } from './league-view';
 
 describe('Vista de liga', () => {
   it('ordena la tabla por victorias y desempata por orden de llegada, compartiendo puesto', () => {
@@ -29,12 +29,6 @@ describe('Vista de liga', () => {
     expect(viewerTurn(playingLeague({ matchdays: league.matchdays.slice(0, 1) }), 'beto')).toEqual({
       kind: 'done',
     });
-  });
-
-  it('nombra a los invitados como los nombra el backend', () => {
-    expect(leagueNameOf('ana', 'x')).toBe('ana');
-    expect(leagueNameOf(null, '12345678-abcd')).toBe('Invitado-12345678');
-    expect(leagueNameOf(null, null)).toBeNull();
   });
 
   it('enumera nombres en castellano', () => {

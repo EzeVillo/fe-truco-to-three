@@ -4,10 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { WaitingRoomComponent } from './waiting-room.component';
+import { InviteFriendsComponent } from '../../../social/components/invite-friends/invite-friends.component';
 import { SocialStore } from '../../../social/services/social.store';
 import type { OutgoingResourceInvitation } from '../../../../core/models/social.models';
 
-// Fake del SocialStore compartido por el componente y el picker embebido.
+// Fake del SocialStore que usa el bloque de invitaciones embebido.
 const friends = signal<unknown[]>([]);
 const inviteActionError = signal<string | null>(null);
 const outgoingInvitations = signal<OutgoingResourceInvitation[]>([]);
@@ -195,7 +196,7 @@ describe('WaitingRoomComponent', () => {
 
     expect(el.querySelector('.waiting-room__title')?.textContent).toContain('Partida de liga');
     expect(el.querySelector('app-join-code')).toBeNull();
-    expect(el.querySelector('.waiting-room__invite')).toBeNull();
+    expect(el.querySelector('app-invite-friends')).toBeNull();
     expect(el.querySelector('.waiting-room__leave')).toBeNull();
     expect(el.querySelector('.waiting-room__start')).toBeTruthy();
   });
@@ -213,7 +214,7 @@ describe('WaitingRoomComponent', () => {
 
   // ─── Invitar amigos (feature 025, US1/US3) ─────────────────────────────────
 
-  it('anfitrión sin rival: muestra el botón "Invitar amigo" y abre el picker', () => {
+  it('anfitrión sin rival: ofrece invitar amigos a esta partida', () => {
     setup();
     const fixture = TestBed.createComponent(WaitingRoomComponent);
     fixture.componentRef.setInput('isHost', true);
@@ -221,13 +222,9 @@ describe('WaitingRoomComponent', () => {
     fixture.componentRef.setInput('rivalPresent', false);
     fixture.detectChanges();
 
-    const toggle = fixture.debugElement.query(By.css('.waiting-room__invite-toggle'));
-    expect(toggle).toBeTruthy();
-    expect(fixture.debugElement.query(By.css('app-invite-friend-picker'))).toBeNull();
-
-    (toggle.nativeElement as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('app-invite-friend-picker'))).toBeTruthy();
+    const invite = fixture.debugElement.query(By.directive(InviteFriendsComponent));
+    expect((invite.componentInstance as InviteFriendsComponent).targetId()).toBe('match-1');
+    expect((invite.componentInstance as InviteFriendsComponent).targetType()).toBe('MATCH');
   });
 
   it('no muestra invitar si hay rival presente', () => {
@@ -237,52 +234,6 @@ describe('WaitingRoomComponent', () => {
     fixture.componentRef.setInput('matchId', 'match-1');
     fixture.componentRef.setInput('rivalPresent', true);
     fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('.waiting-room__invite-toggle'))).toBeNull();
-  });
-
-  it('onInvitePicked() invita por el store con el matchId', () => {
-    setup();
-    const fixture = TestBed.createComponent(WaitingRoomComponent);
-    fixture.componentRef.setInput('isHost', true);
-    fixture.componentRef.setInput('matchId', 'match-1');
-    fixture.detectChanges();
-
-    fixture.componentInstance.onInvitePicked('martina');
-    expect(socialMock.inviteFriend).toHaveBeenCalledWith('martina', 'match-1');
-  });
-
-  it('lista las invitaciones enviadas de esta partida y permite cancelar', () => {
-    setup();
-    outgoingInvitations.set([
-      {
-        invitationId: 'inv-1',
-        recipientUsername: 'martina',
-        targetType: 'MATCH',
-        targetId: 'match-1',
-        status: 'PENDING',
-        expiresAt: 1000,
-      },
-      {
-        invitationId: 'inv-2',
-        recipientUsername: 'otra',
-        targetType: 'MATCH',
-        targetId: 'otro-match',
-        status: 'PENDING',
-        expiresAt: 1000,
-      },
-    ]);
-    const fixture = TestBed.createComponent(WaitingRoomComponent);
-    fixture.componentRef.setInput('isHost', true);
-    fixture.componentRef.setInput('matchId', 'match-1');
-    fixture.componentRef.setInput('rivalPresent', false);
-    fixture.detectChanges();
-
-    const sent = fixture.debugElement.queryAll(By.css('.waiting-room__invite-sent'));
-    expect(sent).toHaveLength(1); // sólo la de match-1
-    expect((sent[0].nativeElement as HTMLElement).textContent).toContain('martina');
-
-    const cancelBtn = sent[0].query(By.css('.waiting-room__invite-cancel'));
-    (cancelBtn.nativeElement as HTMLButtonElement).click();
-    expect(socialMock.cancelInvitation).toHaveBeenCalledWith('inv-1');
+    expect(fixture.debugElement.query(By.directive(InviteFriendsComponent))).toBeNull();
   });
 });

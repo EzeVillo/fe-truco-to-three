@@ -269,8 +269,14 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
 - Con partidas de liga pendientes el backend rechaza (`422`) también los **listados públicos**, no sólo
   crear o sumarse: esas pantallas muestran `app-league-block` en lugar de las opciones.
 - `standings` trae los empates en cualquier orden: ordenar con `standingRows`. Puede haber varios
-  `winners`. Los invitados figuran como `Invitado-xxxxxxxx` (ver `leagueNameOf`).
+  `winners`. Los invitados figuran como `Invitado-xxxxxxxx` (ver `displayNameOf`).
 - El estado de la liga no trae `setsToPlay`: hoy sólo se ve en el listado público.
+- Invitar amigos: `app-invite-friends` sirve para partidas y ligas (`targetType`). A una liga se
+  puede invitar a varios a la vez; las invitaciones a copas se ignoran porque no hay pantalla.
+- Chat: `ChatStore` maneja uno por vez, el de la partida o el de la liga en pantalla. El de la liga
+  existe sólo en `IN_PROGRESS` (el backend lo borra al terminar) y se abre desde el menú.
+- No ofrecer «mirar» los cruces ajenos todavía: con cada `LEAGUE_MATCH_ACTIVATED` el backend deja de
+  transmitirle a **todos** los participantes, no sólo a los dos que juegan.
 
 ### Contrato `setsToPlay` (matiz)
 

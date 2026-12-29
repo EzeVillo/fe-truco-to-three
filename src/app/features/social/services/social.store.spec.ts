@@ -508,7 +508,21 @@ describe('SocialStore', () => {
     expect(notificationCueAudio.play).toHaveBeenCalledOnce();
   });
 
-  it('RESOURCE_INVITATION_RECEIVED (LEAGUE): no muestra toast (fuera de alcance)', () => {
+  it('inviteFriend(): a una liga manda el targetType LEAGUE', () => {
+    const { store, api } = setup();
+    store.inviteFriend('martina', 'liga-1', 'LEAGUE');
+    expect(api.createInvitation).toHaveBeenCalledWith({
+      recipientUsername: 'martina',
+      targetType: 'LEAGUE',
+      targetId: 'liga-1',
+    });
+    expect(store.outgoingInvitations()[0]).toMatchObject({
+      targetType: 'LEAGUE',
+      targetId: 'liga-1',
+    });
+  });
+
+  it('RESOURCE_INVITATION_RECEIVED (LEAGUE): setea el toast y suena el aviso', () => {
     const { store, events$, notificationCueAudio } = setup();
     store.start();
     events$.next({
@@ -519,6 +533,27 @@ describe('SocialStore', () => {
         senderUsername: 'leo',
         targetType: 'LEAGUE',
         targetId: 'league-1',
+        expiresAt: 5_000,
+      },
+    });
+    expect(store.incomingInvitationToast()).toMatchObject({
+      targetType: 'LEAGUE',
+      targetId: 'league-1',
+    });
+    expect(notificationCueAudio.play).toHaveBeenCalledOnce();
+  });
+
+  it('RESOURCE_INVITATION_RECEIVED (CUP): no muestra toast (sin pantalla)', () => {
+    const { store, events$, notificationCueAudio } = setup();
+    store.start();
+    events$.next({
+      eventType: 'RESOURCE_INVITATION_RECEIVED',
+      timestamp: 1,
+      payload: {
+        invitationId: 'inv-c',
+        senderUsername: 'leo',
+        targetType: 'CUP',
+        targetId: 'cup-1',
         expiresAt: 5_000,
       },
     });

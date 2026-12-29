@@ -1,11 +1,15 @@
 import { signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthStore } from '../../../../core/auth/auth.store';
+import { ChatStore } from '../../../chat/services/chat.store';
+import { InviteFriendsComponent } from '../../../social/components/invite-friends/invite-friends.component';
+import { SocialStore } from '../../../social/services/social.store';
 import type { LeagueState } from '../../models/league.models';
 import { LeagueStateService } from '../../services/league-state.service';
 import { LeaguesApiService } from '../../services/leagues-api.service';
@@ -15,6 +19,7 @@ import { LeaguePageComponent } from './league-page.component';
 describe('LeaguePageComponent', () => {
   const api = { startLeague: vi.fn(), leaveLeague: vi.fn() };
   const dialog = { open: vi.fn() };
+  const chat = { panelOpen: signal(false), enterLeague: vi.fn(), leave: vi.fn() };
   const state = {
     state: signal<LeagueState | null>(null),
     loading: signal(false),
@@ -33,9 +38,15 @@ describe('LeaguePageComponent', () => {
         provideRouter([]),
         { provide: LeaguesApiService, useValue: api },
         { provide: MatDialog, useValue: dialog },
+        { provide: ChatStore, useValue: chat },
+        { provide: SocialStore, useValue: { outgoingInvitations: signal([]) } },
         {
           provide: AuthStore,
-          useValue: { username: signal(username), playerId: signal('12345678-abcd') },
+          useValue: {
+            username: signal(username),
+            playerId: signal('12345678-abcd'),
+            isGuest: signal(username === null),
+          },
         },
         {
           provide: ActivatedRoute,
@@ -72,6 +83,34 @@ describe('LeaguePageComponent', () => {
     state.loading.set(false);
     state.error.set(null);
     state.cancelled.set(false);
+  });
+
+  it('mientras faltan jugadores se puede invitar amigos a la liga, salvo siendo invitado', () => {
+    const { fixture } = setup(leagueOf(), 'beto');
+    const invite = fixture.debugElement.query(By.directive(InviteFriendsComponent))
+      .componentInstance as InviteFriendsComponent;
+    expect([invite.targetType(), invite.targetId()]).toEqual(['LEAGUE', 'l1']);
+
+    TestBed.resetTestingModule();
+    expect(setup(leagueOf(), null).el.querySelector('app-invite-friends')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const full = leagueOf({ status: 'WAITING_FOR_START', occupiedSlots: 3 });
+    expect(setup(full).el.querySelector('app-invite-friends')).toBeNull();
+  });
+
+  it('abre el chat de la liga sólo mientras se juega', () => {
+    const { fixture } = setup(leagueOf());
+    expect(chat.enterLeague).not.toHaveBeenCalled();
+
+    state.state.set(playingLeague());
+    fixture.detectChanges();
+    expect(chat.enterLeague).toHaveBeenCalledExactlyOnceWith('l1');
+
+    chat.leave.mockClear();
+    state.state.set(playingLeague({ status: 'FINISHED' }));
+    fixture.detectChanges();
+    expect(chat.leave).toHaveBeenCalledOnce();
   });
 
   it('en espera muestra cuántos faltan, el código y los lugares libres', () => {

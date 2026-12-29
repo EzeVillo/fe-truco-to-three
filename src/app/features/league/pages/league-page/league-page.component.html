@@ -33,6 +33,7 @@
         <app-league-waiting-room
           [league]="current"
           [viewer]="viewer()"
+          [canInviteFriends]="!isGuest()"
           [starting]="starting()"
           [leaving]="leaving()"
           [error]="actionError()"
@@ -85,4 +86,8 @@
       }
     }
   </div>
+
+  @if (chat.panelOpen()) {
+    <app-chat-panel />
+  }
 </section>

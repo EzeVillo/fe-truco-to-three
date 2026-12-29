@@ -1,0 +1,35 @@
+<button
+  type="button"
+  class="t3-btn t3-btn--primary invite-friends__toggle"
+  [attr.aria-expanded]="pickerOpen()"
+  (click)="togglePicker()"
+>
+  {{ buttonLabel() }}
+</button>
+
+@if (pickerOpen()) {
+  <app-invite-friend-picker
+    [targetId]="targetId()"
+    [multiple]="multiple()"
+    (invite)="onInvite($event)"
+  />
+}
+
+@if (sent().length > 0) {
+  <ul class="invite-friends__sent" aria-label="Invitaciones enviadas">
+    @for (invitation of sent(); track invitation.invitationId) {
+      <li class="invite-friends__item">
+        <span class="invite-friends__name">{{ invitation.recipientUsername }}</span>
+        <span class="invite-friends__status">Invitación pendiente</span>
+        <button
+          type="button"
+          class="t3-btn t3-btn--destructive"
+          [attr.aria-label]="'Cancelar la invitación a ' + invitation.recipientUsername"
+          (click)="onCancel(invitation.invitationId)"
+        >
+          Cancelar
+        </button>
+      </li>
+    }
+  </ul>
+}

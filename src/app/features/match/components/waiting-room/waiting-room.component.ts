@@ -1,16 +1,7 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { JoinCodeComponent } from '../../../../shared/components/join-code/join-code.component';
-import { InviteFriendPickerComponent } from '../../../social/components/invite-friend-picker/invite-friend-picker.component';
-import { SocialStore } from '../../../social/services/social.store';
+import { InviteFriendsComponent } from '../../../social/components/invite-friends/invite-friends.component';
 import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
 
 /**
@@ -22,7 +13,7 @@ import { VISIBILITY, type Visibility } from '../../../../core/models/enums';
 @Component({
   selector: 'app-waiting-room',
   standalone: true,
-  imports: [DatePipe, InviteFriendPickerComponent, JoinCodeComponent],
+  imports: [DatePipe, InviteFriendsComponent, JoinCodeComponent],
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,34 +62,6 @@ export class WaitingRoomComponent {
 
   readonly start = output<void>();
   readonly leave = output<void>();
-
-  private readonly social = inject(SocialStore);
-
-  /** Muestra/oculta el selector de amigos a invitar. */
-  readonly invitePanelOpen = signal<boolean>(false);
-
-  /** Invitaciones a partida enviadas pendientes para esta partida (US3). */
-  readonly outgoingInvitations = computed(() => {
-    const id = this.matchId();
-    return id === null ? [] : this.social.outgoingInvitations().filter((i) => i.targetId === id);
-  });
-
-  toggleInvitePanel(): void {
-    this.invitePanelOpen.update((open) => !open);
-  }
-
-  /** El picker emitió un amigo a invitar (US1). */
-  onInvitePicked(friendUsername: string): void {
-    const id = this.matchId();
-    if (id !== null) {
-      this.social.inviteFriend(friendUsername, id);
-    }
-  }
-
-  /** Cancela una invitación enviada (US3). */
-  onCancelInvitation(invitationId: string): void {
-    this.social.cancelInvitation(invitationId);
-  }
 
   startButtonLabel(): string {
     if (this.selfReady() && this.opponentReady()) {

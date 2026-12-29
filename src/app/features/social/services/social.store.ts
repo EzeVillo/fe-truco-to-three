@@ -23,8 +23,10 @@ import type {
   FriendSummary,
   IncomingFriendshipRequest,
   IncomingResourceInvitation,
+  InvitableTargetType,
   OutgoingFriendshipRequest,
   OutgoingResourceInvitation,
+  ResourceInvitationTargetType,
   SocialPreferences,
 } from '../../../core/models/social.models';
 import type {
@@ -45,10 +47,10 @@ interface SocialState {
   actionError: string | null;
   /** Username del solicitante de la última solicitud recibida en vivo (toast). */
   incomingToast: string | null;
-  // ─── Invitaciones a partida (feature 025) ──────────────────────────────────
-  /** Invitaciones a partida enviadas pendientes (US3). */
+  // ─── Invitaciones a partida o liga (feature 025) ───────────────────────────
+  /** Invitaciones enviadas pendientes (US3). */
   outgoingInvitations: OutgoingResourceInvitation[];
-  /** Invitación a partida recibida a mostrar como toast (D5). null = sin toast. */
+  /** Invitación recibida a mostrar como toast (D5). null = sin toast. */
   incomingInvitationToast: IncomingResourceInvitation | null;
   /** Error de la última acción de invitar/cancelar/aceptar/rechazar (copy del front). */
   inviteActionError: string | null;
@@ -165,7 +167,12 @@ function removeOutgoing(
   return list.filter((r) => !sameUsername(r.addresseeUsername, addresseeUsername));
 }
 
-// ─── Helpers de invitaciones a partida (idempotentes por invitationId) ───────
+// ─── Helpers de invitaciones (idempotentes por invitationId) ─────────────────
+
+/** Las invitaciones a copas se ignoran: todavía no hay pantalla a la que llevar. */
+function isSupportedTarget(targetType: ResourceInvitationTargetType): boolean {
+  return targetType !== 'CUP';
+}
 
 function upsertOutgoingInvitation(
   list: OutgoingResourceInvitation[],
@@ -277,8 +284,7 @@ export const SocialStore = signalStore(
           break;
         // ─── Invitaciones a partida (feature 025) ──────────────────────────
         case 'RESOURCE_INVITATION_RECEIVED':
-          // Sólo invitaciones a partida; liga/copa fuera de alcance.
-          if (event.payload.targetType === 'MATCH') {
+          if (isSupportedTarget(event.payload.targetType)) {
             playNotificationCue();
             patchState(store, {
               incomingInvitationToast: {
@@ -393,17 +399,17 @@ export const SocialStore = signalStore(
           incomingInvitations,
           preferences,
         }) => {
-          // Re-surface (D5): si hay una invitación a partida pendiente recibida y no
+          // Re-surface (D5): si hay una invitación pendiente recibida y no
           // hay toast vigente, mostrarla como toast (sin lista persistente).
           const pendingIncoming = incomingInvitations.find(
-            (i) => i.status === 'PENDING' && i.targetType === 'MATCH',
+            (i) => i.status === 'PENDING' && isSupportedTarget(i.targetType),
           );
           patchState(store, {
             friends,
             incoming,
             outgoing,
             outgoingInvitations: outgoingInvitations.filter(
-              (i) => i.status === 'PENDING' && i.targetType === 'MATCH',
+              (i) => i.status === 'PENDING' && isSupportedTarget(i.targetType),
             ),
             incomingInvitationToast: store.incomingInvitationToast() ?? pendingIncoming ?? null,
             preferences,
@@ -554,16 +560,20 @@ export const SocialStore = signalStore(
         patchState(store, { inviteActionError: null });
       },
 
-      /** US1/US1b — invitar a un amigo a la partida `targetId`. */
-      inviteFriend(recipientUsername: string, targetId: string): void {
+      /** US1/US1b — invitar a un amigo a la partida o liga `targetId`. */
+      inviteFriend(
+        recipientUsername: string,
+        targetId: string,
+        targetType: InvitableTargetType = 'MATCH',
+      ): void {
         patchState(store, { inviteActionError: null });
-        api.createInvitation({ recipientUsername, targetType: 'MATCH', targetId }).subscribe({
+        api.createInvitation({ recipientUsername, targetType, targetId }).subscribe({
           next: ({ invitationId, expiresAt }) => {
             patchState(store, {
               outgoingInvitations: upsertOutgoingInvitation(store.outgoingInvitations(), {
                 invitationId,
                 recipientUsername,
-                targetType: 'MATCH',
+                targetType,
                 targetId,
                 status: 'PENDING',
                 expiresAt,

@@ -50,9 +50,10 @@ describe('InviteFriendPickerComponent', () => {
     vi.useRealTimers();
   });
 
-  function render(matchId: string | null = 'match-1') {
+  function render(targetId: string | null = 'match-1', multiple = false) {
     const fixture = TestBed.createComponent(InviteFriendPickerComponent);
-    fixture.componentRef.setInput('matchId', matchId);
+    fixture.componentRef.setInput('targetId', targetId);
+    fixture.componentRef.setInput('multiple', multiple);
     fixture.detectChanges();
     return fixture;
   }
@@ -171,6 +172,40 @@ describe('InviteFriendPickerComponent', () => {
     // Ninguna fila tiene botón
     expect(rows[0].querySelector('button.invite-picker__action')).toBeNull();
     expect(rows[1].querySelector('button.invite-picker__action')).toBeNull();
+  });
+
+  it('con `multiple` sólo bloquea al ya invitado y permite invitar al resto', () => {
+    friends.set([
+      friend({ friendUsername: 'Ana', online: true }),
+      friend({ friendUsername: 'leo', online: true }),
+      friend({ friendUsername: 'martina', online: true }),
+    ]);
+    outgoingInvitations.set([
+      {
+        invitationId: 'inv-1',
+        recipientUsername: 'ana',
+        targetType: 'LEAGUE',
+        targetId: 'liga-1',
+        status: 'PENDING',
+        expiresAt: Date.now() + 60000,
+      },
+    ]);
+    const fixture = render('liga-1', true);
+    const rows = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('.invite-picker__row'),
+    ];
+    const button = (row: Element) =>
+      row.querySelector<HTMLButtonElement>('button.invite-picker__action');
+
+    expect(button(rows[0])).toBeNull();
+    expect(rows[0].textContent).toContain('Invitación enviada');
+    expect(button(rows[1])?.disabled).toBe(false);
+
+    button(rows[1])!.click();
+    fixture.detectChanges();
+    expect(rows[1].textContent).toContain('Invitando');
+    // Espera su turno: sigue visible pero no se cruzan dos envíos.
+    expect(button(rows[2])?.disabled).toBe(true);
   });
 
   it('limpia el estado in-flight cuando la invitación aparece en el store', () => {

@@ -22,46 +22,60 @@
   } @else {
     <div class="scorer__board">
       @for (side of sides(); track side.id) {
-        <button
-          type="button"
-          class="scorer__side"
-          [class.scorer__side--busted]="side.busted"
-          [attr.aria-label]="'Sumar un punto a ' + side.name"
-          [attr.aria-disabled]="!side.canAdd"
-          appTapAction
-          (tap)="addPoint(side.id)"
-        >
-          <span class="scorer__name">{{ side.name }}</span>
-          <span class="scorer__sets">
-            {{ side.sets }} {{ side.sets === 1 ? 'set ganado' : 'sets ganados' }}
-          </span>
+        <div class="scorer__column">
+          <button
+            type="button"
+            class="scorer__side"
+            [class.scorer__side--busted]="side.busted"
+            [attr.aria-label]="'Sumar un punto a ' + side.name"
+            [attr.aria-disabled]="!side.canAdd"
+            appTapAction
+            (tap)="addPoint(side.id)"
+          >
+            <span class="scorer__name">{{ side.name }}</span>
+            <span class="scorer__sets">
+              {{ side.sets }} {{ side.sets === 1 ? 'set ganado' : 'sets ganados' }}
+            </span>
 
-          <app-tally class="scorer__tally" [points]="side.points" />
+            <app-tally class="scorer__tally" [points]="side.points" />
 
-          <span class="scorer__points">
-            @if (side.busted) {
-              ¡Quemado!
-            } @else {
-              {{ side.points }}
-            }
-          </span>
+            <span class="scorer__points">
+              @if (side.busted) {
+                ¡Quemado!
+              } @else {
+                {{ side.points }}
+              }
+            </span>
 
-          <span class="scorer__closing">
-            @if (side.closing) {
-              {{ side.bustQuestion }}
-              <span class="scorer__countdown" [style.animation-duration]="winDelay"></span>
-            }
-          </span>
-        </button>
+            <span class="scorer__closing">
+              @if (side.closing) {
+                @if (!side.busted) {
+                  {{ side.bustQuestion }}
+                }
+                <!-- Se recrea con cada punto para que la barra arranque junto con la espera. -->
+                @for (points of [side.points]; track points) {
+                  <span class="scorer__countdown" [style.animation-duration]="closeDelay"></span>
+                }
+              }
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="t3-btn t3-btn--neutral scorer__subtract"
+            [attr.aria-label]="'Restar un punto a ' + side.name"
+            [disabled]="side.points === 0"
+            (click)="subtractPoint(side.id)"
+          >
+            Restar 1
+          </button>
+        </div>
       }
     </div>
 
     <p class="scorer__announcement" aria-live="polite">{{ announcement() }}</p>
 
     <footer class="scorer__footer">
-      <button type="button" class="t3-btn t3-btn--neutral" [disabled]="!canUndo()" (click)="undo()">
-        Deshacer
-      </button>
       <button type="button" class="t3-btn t3-btn--neutral" (click)="newMatch()">
         Partida nueva
       </button>

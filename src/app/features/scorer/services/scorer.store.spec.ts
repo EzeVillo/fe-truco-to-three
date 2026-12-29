@@ -43,31 +43,13 @@ describe('ScorerStore', () => {
     expect(store.setResult()).toBeNull();
   });
 
-  it('deshacer después de pasar de set reabre el anterior sin el último punto', () => {
-    const store = reopen();
-    store.start('BEST_OF_3');
-    add(store, 'them', 1);
-    add(store, 'us', 3);
-    store.nextSet();
-    store.undo();
-    expect(store.score()).toEqual({ us: { points: 2, sets: 0 }, them: { points: 1, sets: 0 } });
-  });
-
-  it('deshacer saca el fósforo quemado', () => {
+  it('restar saca el fósforo quemado', () => {
     const store = reopen();
     store.start('BEST_OF_3');
     add(store, 'us', 4);
     expect(store.setResult()?.winner).toBe('them');
-    store.undo();
+    store.subtractPoint('us');
     expect(store.setResult()?.winner).toBe('us');
-  });
-
-  it('un toque que no suma no se puede deshacer', () => {
-    const store = reopen();
-    store.start('BEST_OF_3');
-    add(store, 'us', 10);
-    store.undo();
-    expect(store.score().us.points).toBe(3);
   });
 
   it('conserva la partida al volver a abrir', () => {
@@ -77,10 +59,9 @@ describe('ScorerStore', () => {
     const reopened = reopen();
     expect(reopened.format()).toBe('BEST_OF_5');
     expect(reopened.score().them.points).toBe(2);
-    expect(reopened.canUndo()).toBe(true);
   });
 
-  it.each(['{mal', '{"format":"BEST_OF_9"}', '{"format":"BEST_OF_3","score":{},"history":[]}'])(
+  it.each(['{mal', '{"format":"BEST_OF_9"}', '{"format":"BEST_OF_3","score":{}}'])(
     'ignora datos guardados inválidos: %s',
     (raw) => {
       storage['t3.scorer'] = raw;

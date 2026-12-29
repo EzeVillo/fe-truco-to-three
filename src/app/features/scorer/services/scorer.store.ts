@@ -1,14 +1,19 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { MATCH_FORMAT_LABELS, type MatchFormat } from '../../../core/models/match.models';
-import { EMPTY_SCORE, addPoint, resolveSet, type Score, type Side } from '../models/scorer.models';
+import {
+  EMPTY_SCORE,
+  addPoint,
+  resolveSet,
+  subtractPoint,
+  type Score,
+  type Side,
+} from '../models/scorer.models';
 
 const STORAGE_KEY = 't3.scorer';
 
 interface ScorerGame {
   format: MatchFormat;
   score: Score;
-  /** Puntaje anterior a cada punto anotado, para deshacer. */
-  history: readonly Score[];
 }
 
 /**
@@ -22,7 +27,6 @@ export class ScorerStore {
   readonly started = computed(() => this.game() !== null);
   readonly format = computed(() => this.game()?.format ?? null);
   readonly score = computed(() => this.game()?.score ?? EMPTY_SCORE);
-  readonly canUndo = computed(() => (this.game()?.history.length ?? 0) > 0);
 
   /** Set cerrado por el puntaje actual, o `null` mientras se sigue jugando. */
   readonly setResult = computed(() => {
@@ -31,27 +35,15 @@ export class ScorerStore {
   });
 
   start(format: MatchFormat): void {
-    this.save({ format, score: EMPTY_SCORE, history: [] });
+    this.save({ format, score: EMPTY_SCORE });
   }
 
   addPoint(side: Side): void {
-    const game = this.game();
-    if (!game) {
-      return;
-    }
-    const score = addPoint(game.score, side);
-    if (score !== game.score) {
-      this.save({ ...game, score, history: [...game.history, game.score] });
-    }
+    this.changeScore((score) => addPoint(score, side));
   }
 
-  /** Saca el último punto anotado. Si fue el que cerró un set, también lo reabre. */
-  undo(): void {
-    const game = this.game();
-    const previous = game?.history.at(-1);
-    if (game && previous) {
-      this.save({ ...game, score: previous, history: game.history.slice(0, -1) });
-    }
+  subtractPoint(side: Side): void {
+    this.changeScore((score) => subtractPoint(score, side));
   }
 
   /** Confirma el set cerrado y arranca el siguiente 0 a 0. */
@@ -73,6 +65,17 @@ export class ScorerStore {
   /** Descarta la partida y vuelve a la elección de sets. */
   reset(): void {
     this.save(null);
+  }
+
+  private changeScore(change: (score: Score) => Score): void {
+    const game = this.game();
+    if (!game) {
+      return;
+    }
+    const score = change(game.score);
+    if (score !== game.score) {
+      this.save({ ...game, score });
+    }
   }
 
   private save(game: ScorerGame | null): void {
@@ -104,9 +107,7 @@ function isGame(value: unknown): value is ScorerGame {
     typeof game === 'object' &&
     game !== null &&
     Object.hasOwn(MATCH_FORMAT_LABELS, game.format) &&
-    isScore(game.score) &&
-    Array.isArray(game.history) &&
-    game.history.every(isScore)
+    isScore(game.score)
   );
 }
 

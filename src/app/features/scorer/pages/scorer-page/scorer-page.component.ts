@@ -34,10 +34,11 @@ import {
 import { canAddPoint, type SetResult, type Side } from '../../models/scorer.models';
 import { ScorerStore } from '../../services/scorer.store';
 
-/** Espera con 3 justos antes de cerrar el set: es el lapso para anotar que se pasó. */
-export const WIN_DELAY_MS = 3000;
-/** Con el set ya quemado no queda nada por anotar: sólo se deja ver el fósforo. */
-export const BUST_DELAY_MS = 1500;
+/**
+ * Espera antes de cerrar el set: es el lapso para anotar que se pasó de 3 o para restar
+ * un punto de más, porque una vez cerrado ya no se corrige.
+ */
+export const CLOSE_DELAY_MS = 3000;
 
 /**
  * Anotador para jugar con cartas de verdad. Es público y no usa el backend: el shell
@@ -61,7 +62,6 @@ export class ScorerPageComponent {
   private resultDialog: MatDialogRef<SetResultDialogComponent, SetResultAction> | null = null;
 
   readonly started = this.store.started;
-  readonly canUndo = this.store.canUndo;
   readonly selectedFormat = signal<MatchFormat>(this.store.format() ?? DEFAULT_MATCH_FORMAT);
   readonly formatLabel = computed(() => MATCH_FORMAT_LABELS[this.store.format() ?? 'BEST_OF_3']);
 
@@ -81,8 +81,8 @@ export class ScorerPageComponent {
         points,
         sets,
         busted,
-        /** Tiene 3 justos y todavía está a tiempo de pasarse. */
-        closing: result?.winner === side.id && result.busted === null,
+        /** Su puntaje cierra el set y corre la espera. */
+        closing: busted || (result?.winner === side.id && result.busted === null),
         canAdd: canAddPoint(score, side.id),
       };
     });
@@ -94,7 +94,7 @@ export class ScorerPageComponent {
       .join('. '),
   );
 
-  readonly winDelay = `${WIN_DELAY_MS}ms`;
+  readonly closeDelay = `${CLOSE_DELAY_MS}ms`;
 
   constructor() {
     inject(Title).setTitle('Anotador de Truco a 3');
@@ -105,16 +105,13 @@ export class ScorerPageComponent {
       ]),
     );
 
-    // Cada punto (o deshacer) cambia el resultado y reinicia la espera.
+    // Cada punto (sumado o restado) cambia el resultado y reinicia la espera.
     effect((onCleanup) => {
       const result = this.store.setResult();
       if (!result) {
         return;
       }
-      const timer = setTimeout(
-        () => untracked(() => this.openResult(result)),
-        result.busted ? BUST_DELAY_MS : WIN_DELAY_MS,
-      );
+      const timer = setTimeout(() => untracked(() => this.openResult(result)), CLOSE_DELAY_MS);
       onCleanup(() => clearTimeout(timer));
     });
 
@@ -129,13 +126,13 @@ export class ScorerPageComponent {
     this.store.addPoint(side);
   }
 
-  undo(): void {
-    this.store.undo();
+  subtractPoint(side: Side): void {
+    this.store.subtractPoint(side);
   }
 
-  /** Vuelve a elegir los sets; pregunta antes si hay puntos anotados. */
+  /** Vuelve a elegir los sets; pregunta antes si hay algo anotado. */
   newMatch(): void {
-    if (!this.canUndo()) {
+    if (this.sides().every((side) => side.points === 0 && side.sets === 0)) {
       this.store.reset();
       return;
     }
@@ -197,9 +194,6 @@ export class ScorerPageComponent {
         break;
       case 'new-match':
         this.store.reset();
-        break;
-      case 'undo':
-        this.store.undo();
         break;
       case undefined:
         // Se cerró al salir de la página: al volver se muestra de nuevo.

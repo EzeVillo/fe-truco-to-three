@@ -1,4 +1,4 @@
-import { addPoint, canAddPoint, resolveSet, type Score } from './scorer.models';
+import { addPoint, canAddPoint, resolveSet, subtractPoint, type Score } from './scorer.models';
 
 function score(us: number, them: number, usSets = 0, themSets = 0): Score {
   return { us: { points: us, sets: usSets }, them: { points: them, sets: themSets } };
@@ -7,6 +7,11 @@ function score(us: number, them: number, usSets = 0, themSets = 0): Score {
 describe('reglas del anotador', () => {
   it('suma de a un punto al lado tocado', () => {
     expect(addPoint(score(1, 2), 'us')).toEqual(score(2, 2));
+  });
+
+  it('resta de a un punto al lado tocado, sin bajar de cero', () => {
+    expect(subtractPoint(score(2, 1), 'us')).toEqual(score(1, 1));
+    expect(subtractPoint(score(0, 1), 'us')).toEqual(score(0, 1));
   });
 
   it('con 3 justos gana el set', () => {

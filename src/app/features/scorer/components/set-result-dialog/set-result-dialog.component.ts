@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { TallyComponent } from '../../../../shared/components/tally/tally.component';
 import type { SetResult } from '../../models/scorer.models';
 
-export type SetResultAction = 'next-set' | 'rematch' | 'new-match' | 'undo';
+export type SetResultAction = 'next-set' | 'rematch' | 'new-match';
 
 /** Cartel de fin de set o de partida del anotador. */
 @Component({

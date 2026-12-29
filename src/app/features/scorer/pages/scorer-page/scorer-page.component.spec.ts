@@ -7,7 +7,7 @@ import { AuthStore } from '../../../../core/auth/auth.store';
 import { AudioPlaybackService } from '../../../../core/services/audio-playback.service';
 import type { SetResultAction } from '../../components/set-result-dialog/set-result-dialog.component';
 import { ScorerStore } from '../../services/scorer.store';
-import { BUST_DELAY_MS, ScorerPageComponent, WIN_DELAY_MS } from './scorer-page.component';
+import { CLOSE_DELAY_MS, ScorerPageComponent } from './scorer-page.component';
 
 describe('ScorerPageComponent', () => {
   let fixture: ComponentFixture<ScorerPageComponent>;
@@ -62,6 +62,10 @@ describe('ScorerPageComponent', () => {
     }
   }
 
+  function subtractButton(side: 'Nosotros' | 'Ellos'): HTMLButtonElement {
+    return el().querySelector(`[aria-label="Restar un punto a ${side}"]`)!;
+  }
+
   it('arranca al mejor de 3 y muestra las dos columnas', () => {
     clickText('Empezar a anotar');
     expect(el().querySelector('.scorer__format')?.textContent).toBe('Mejor de 3');
@@ -73,7 +77,7 @@ describe('ScorerPageComponent', () => {
     tap('Nosotros', 3);
     expect(el().textContent).toContain('¿Nos pasamos? Tocá otra vez');
 
-    vi.advanceTimersByTime(WIN_DELAY_MS - 1);
+    vi.advanceTimersByTime(CLOSE_DELAY_MS - 1);
     expect(open).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(open.mock.calls[0][1].data).toMatchObject({ winner: 'us', busted: null });
@@ -82,33 +86,52 @@ describe('ScorerPageComponent', () => {
   it('si se toca de nuevo durante la espera, se quema y el set es del rival', () => {
     clickText('Empezar a anotar');
     tap('Nosotros', 3);
-    vi.advanceTimersByTime(WIN_DELAY_MS - 1);
+    vi.advanceTimersByTime(CLOSE_DELAY_MS - 1);
     tap('Nosotros');
     expect(el().textContent).toContain('¡Quemado!');
 
-    vi.advanceTimersByTime(BUST_DELAY_MS);
+    vi.advanceTimersByTime(CLOSE_DELAY_MS);
     expect(open).toHaveBeenCalledTimes(1);
     expect(open.mock.calls[0][1].data).toMatchObject({ winner: 'them', busted: 'us' });
   });
 
-  it('deshacer durante la espera cancela el cierre', () => {
+  it('la barra de la espera vuelve a empezar cuando cambia el puntaje', () => {
+    clickText('Empezar a anotar');
+    tap('Nosotros', 3);
+    const bar = el().querySelector('.scorer__countdown');
+    tap('Nosotros');
+    const restarted = el().querySelector('.scorer__countdown');
+    expect(restarted).toBeTruthy();
+    expect(restarted).not.toBe(bar);
+  });
+
+  it('restar durante la espera cancela el cierre', () => {
     clickText('Empezar a anotar');
     tap('Ellos', 3);
-    clickText('Deshacer');
-    vi.advanceTimersByTime(WIN_DELAY_MS * 2);
+    subtractButton('Ellos').click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(CLOSE_DELAY_MS * 2);
     expect(open).not.toHaveBeenCalled();
+    expect(TestBed.inject(ScorerStore).score().them.points).toBe(2);
+  });
+
+  it('cada lado tiene su botón de restar, apagado si está en cero', () => {
+    clickText('Empezar a anotar');
+    tap('Nosotros');
+    expect(subtractButton('Nosotros').disabled).toBe(false);
+    expect(subtractButton('Ellos').disabled).toBe(true);
   });
 
   it('juega la partida completa y vuelve a empezar con el mismo formato', () => {
     clickText('Empezar a anotar');
     tap('Nosotros', 3);
-    vi.advanceTimersByTime(WIN_DELAY_MS);
+    vi.advanceTimersByTime(CLOSE_DELAY_MS);
     closed.next('next-set');
     fixture.detectChanges();
     expect(el().querySelector('.scorer__sets')?.textContent).toContain('1 set ganado');
 
     tap('Ellos', 4);
-    vi.advanceTimersByTime(BUST_DELAY_MS);
+    vi.advanceTimersByTime(CLOSE_DELAY_MS);
     expect(open.mock.calls[1][1].data).toMatchObject({ winner: 'us', matchFinished: true });
     closed.next('rematch');
     fixture.detectChanges();

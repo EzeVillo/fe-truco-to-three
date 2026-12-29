@@ -55,6 +55,13 @@ export function addPoint(score: Score, side: Side): Score {
   return { ...score, [side]: { ...score[side], points: score[side].points + 1 } };
 }
 
+export function subtractPoint(score: Score, side: Side): Score {
+  if (score[side].points === 0) {
+    return score;
+  }
+  return { ...score, [side]: { ...score[side], points: score[side].points - 1 } };
+}
+
 /** Resultado del set si el puntaje actual lo cierra, o `null` si se sigue jugando. */
 export function resolveSet(score: Score, format: MatchFormat): SetResult | null {
   const busted = bustedSide(score);

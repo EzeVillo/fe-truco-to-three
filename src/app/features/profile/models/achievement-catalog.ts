@@ -5,7 +5,7 @@ export const ACHIEVEMENT_CATALOG: Record<string, AchievementDefinition> = {
     code: 'WIN_SET_AS_PIE_WITH_0_MANO_BUSTS_ON_ENVIDO_AT_2_2',
     name: 'El pie de las figuras',
     description:
-      'Ganaste siendo pie con 0 tantos (todas figuras): el mano te ganó el envido y se pasó de 3 con esos puntos, con el set 2-2.',
+      'Con el set 2-2, eras pie y tenías 0 tantos (todas figuras): el mano te ganó el envido, se pasó de 3 con esos puntos y ganaste el set.',
   },
   WIN_SET_AS_MANO_WITH_33_VIA_FALTA_ENVIDO_AT_2_2: {
     code: 'WIN_SET_AS_MANO_WITH_33_VIA_FALTA_ENVIDO_AT_2_2',
@@ -16,13 +16,13 @@ export const ACHIEVEMENT_CATALOG: Record<string, AchievementDefinition> = {
     code: 'WIN_SET_BUST_OPPONENT_VIA_QUIERO_Y_ME_VOY_AL_MAZO',
     name: 'Quiero y me voy',
     description:
-      'Ganaste porque el oponente respondió "quiero y me voy al mazo" y se pasó de 3 puntos.',
+      'El rival te cantó truco y respondiste "quiero y me voy al mazo": se llevó los puntos, se pasó de 3 y ganaste el set.',
   },
   WIN_HAND_UNCONTESTED_WITH_ANCHO_DE_ESPADA: {
     code: 'WIN_HAND_UNCONTESTED_WITH_ANCHO_DE_ESPADA',
     name: 'El macho manda',
     description:
-      'Ganaste una mano por cierre automático al jugar el ancho de espada, sin que el rival pusiera carta en esa mano.',
+      'Jugaste el ancho de espada y el round terminó ahí, a tu favor, sin que el rival llegara a tirar su carta.',
   },
   FOLD_BEFORE_ANY_CARD_IS_PLAYED: {
     code: 'FOLD_BEFORE_ANY_CARD_IS_PLAYED',
@@ -48,13 +48,13 @@ export const ACHIEVEMENT_CATALOG: Record<string, AchievementDefinition> = {
     code: 'WIN_SET_BUST_OPPONENT_VIA_VALE_CUATRO_LOSS_AT_0_0',
     name: 'Ambición fatal',
     description:
-      'Ganaste porque el oponente perdió el round con vale cuatro aceptado: recibió 4 puntos y se pasó de 3, con el set 0-0.',
+      'Con el set 0-0, el rival ganó el round con un vale cuatro querido: sumó 4 puntos, se pasó de 3 y ganaste el set.',
   },
   WIN_SET_BUST_RIVAL_VIA_FOLD_AFTER_ACCEPTED_TRUCO_WITH_NO_CARDS: {
     code: 'WIN_SET_BUST_RIVAL_VIA_FOLD_AFTER_ACCEPTED_TRUCO_WITH_NO_CARDS',
     name: 'No cards, no win',
     description:
-      'Cantaste truco con el rival sin cartas, lo aceptó, te fuiste al mazo dándole los puntos y lo hiciste pasar de 3.',
+      'Cantaste truco cuando el rival ya no tenía cartas, lo quiso y te fuiste al mazo: se llevó los puntos, se pasó de 3 y ganaste el set.',
   },
   REACH_CAMPAIGN_TOP_ONE: {
     code: 'REACH_CAMPAIGN_TOP_ONE',
@@ -70,6 +70,6 @@ export const ACHIEVEMENT_CATALOG: Record<string, AchievementDefinition> = {
     code: 'UNLOCK_ALL_CAMPAIGN_BOTS_IN_CASUAL',
     name: 'Colección completa',
     description:
-      'Desbloqueaste los 100 bots de campaña para el modo casual: historial neto de 3 o más a favor contra cada uno.',
+      'Desbloqueaste los 100 bots de campaña para el modo casual: les sacaste 3 victorias de ventaja o más a cada uno.',
   },
 };

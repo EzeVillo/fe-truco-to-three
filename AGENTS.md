@@ -266,6 +266,8 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
 - Las partidas de liga nacen `READY`: los dos confirman, y quien no lo hace a tiempo (5 minutos)
   pierde esa **y todas las que le queden**. No se puede salir de la sala previa (`leave` da `422`).
 - Privada: la empieza quien la creó, con el cupo completo. Pública: arranca sola al completarse.
+- Con partidas de liga pendientes el backend rechaza (`422`) también los **listados públicos**, no sólo
+  crear o sumarse: esas pantallas muestran `app-league-block` en lugar de las opciones.
 - `standings` trae los empates en cualquier orden: ordenar con `standingRows`. Puede haber varios
   `winners`. Los invitados figuran como `Invitado-xxxxxxxx` (ver `leagueNameOf`).
 - El estado de la liga no trae `setsToPlay`: hoy sólo se ve en el listado público.

@@ -76,6 +76,26 @@ describe('OnlineMatchPageComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/match', 'm1']);
   });
 
+  it('si debe partidas de liga lo explica en lugar de ofrecer partidas', () => {
+    setup({
+      listPublicMatches: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 422,
+              error: { errorCode: 'PlayerBusyInLeagueException' },
+            }),
+        ),
+    });
+    const fixture = TestBed.createComponent(OnlineMatchPageComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Tenés partidas pendientes en una liga');
+    expect(el.querySelector('.online-match__panel')).toBeNull();
+  });
+
   it('crea una partida pública cuando se elige visibilidad PUBLIC', () => {
     const createSpy = vi
       .fn()

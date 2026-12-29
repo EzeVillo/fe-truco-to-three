@@ -1,0 +1,18 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t3-gap-md);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+
+  @media (min-width: 1024px) {
+    max-width: 560px;
+  }
+}
+
+.league-block__reason {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--t3-text);
+}

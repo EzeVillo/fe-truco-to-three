@@ -22,6 +22,7 @@ export class PublicLobbyStore<T> {
 
   private readonly _items = signal<T[]>([]);
   private readonly _status = signal<PublicLobbyStatus>('idle');
+  private readonly _error = signal<unknown>(null);
   private readonly _hasMore = signal<boolean>(false);
 
   private deltaSub: Subscription | null = null;
@@ -30,6 +31,8 @@ export class PublicLobbyStore<T> {
 
   readonly items: Signal<T[]> = this._items.asReadonly();
   readonly status: Signal<PublicLobbyStatus> = this._status.asReadonly();
+  /** Error de la última carga; null mientras carga o si salió bien. */
+  readonly error: Signal<unknown> = this._error.asReadonly();
   readonly hasMore: Signal<boolean> = this._hasMore.asReadonly();
   readonly isEmpty = computed(() => this._status() === 'ready' && this._items().length === 0);
 
@@ -86,6 +89,7 @@ export class PublicLobbyStore<T> {
 
   private loadPage(cursor: string | null): void {
     this._status.set('loading');
+    this._error.set(null);
     this.inFlightLoads += 1;
     this.loadSub?.unsubscribe();
     this.loadSub = this.config.loadPage(cursor).subscribe({
@@ -103,8 +107,9 @@ export class PublicLobbyStore<T> {
         this._status.set('ready');
         this.syncItems();
       },
-      error: () => {
+      error: (error: unknown) => {
         this.finishLoad();
+        this._error.set(error);
         this._status.set('error');
       },
     });

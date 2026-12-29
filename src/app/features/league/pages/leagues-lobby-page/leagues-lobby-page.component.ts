@@ -20,13 +20,14 @@ import {
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
 import { BackButtonComponent } from '../../../../shared/components/back-button';
-import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
+import { busyInLeagueCopy, getErrorCopy } from '../../../../shared/error-copy/error-copy';
 import { joinTargetRoute } from '../../../../shared/utils/join-target';
 import { MatchFormatSelectorComponent } from '../../../lobby/components/match-format-selector/match-format-selector.component';
 import { VisibilitySelectorComponent } from '../../../lobby/components/visibility-selector/visibility-selector.component';
 import { MatchesApiService } from '../../../lobby/services/matches-api.service';
 import { CurrentLeagueLinkComponent } from '../../components/current-league-link/current-league-link.component';
 import { PlayerCountSelectorComponent } from '../../components/player-count-selector/player-count-selector.component';
+import { LeagueBlockComponent } from '../../components/league-block/league-block.component';
 import { PublicLeagueListComponent } from '../../components/public-league-list/public-league-list.component';
 import { DEFAULT_LEAGUE_PLAYERS, type PublicLeagueLobbyItem } from '../../models/league.models';
 import { LeaguesApiService } from '../../services/leagues-api.service';
@@ -39,6 +40,7 @@ import { PublicLeagueLobbyStore } from '../../services/public-league-lobby.store
   imports: [
     BackButtonComponent,
     CurrentLeagueLinkComponent,
+    LeagueBlockComponent,
     MatProgressSpinnerModule,
     MatchFormatSelectorComponent,
     PlayerCountSelectorComponent,
@@ -58,6 +60,8 @@ export class LeaguesLobbyPageComponent implements OnInit {
   private readonly router = inject(Router);
   protected readonly lobby = inject(PublicLeagueLobbyStore);
 
+  /** El backend no deja listar, crear ni sumarse mientras el jugador deba partidas de liga. */
+  readonly leagueBlock = computed(() => busyInLeagueCopy(this.lobby.error()));
   readonly ownLeagueId = computed(() => this.presence()?.league?.id ?? null);
 
   readonly joiningId = signal<string | null>(null);

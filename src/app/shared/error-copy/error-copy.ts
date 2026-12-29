@@ -91,8 +91,9 @@ const BLOCKED_BY_LEAGUE: ReadonlySet<ErrorCopyScope> = new Set<ErrorCopyScope>([
   'JOIN_LEAGUE',
 ]);
 
-function busyInLeagueCopy(errorCode: string): string | null {
-  switch (errorCode) {
+/** Por qué la liga del jugador no lo deja hacer otra cosa; null si el error no es por eso. */
+export function busyInLeagueCopy(error: unknown): string | null {
+  switch (errorCodeOf(error)) {
     case 'PlayerAlreadyInWaitingLeagueException':
       return 'Estás anotado en una liga que todavía no empezó. Para hacer otra cosa, primero salí de esa liga.';
     case 'PlayerBusyInLeagueException':
@@ -124,7 +125,7 @@ export function getErrorCopy(scope: ErrorCopyScope, error: unknown): string {
   }
 
   if (BLOCKED_BY_LEAGUE.has(scope)) {
-    const copy = busyInLeagueCopy(errorCodeOf(error));
+    const copy = busyInLeagueCopy(error);
     if (copy !== null) {
       return copy;
     }

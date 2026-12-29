@@ -9,109 +9,115 @@
       <p class="leagues__lead">
         Todos contra todos, de 3 a 8 jugadores. Gana quien gane más partidas.
       </p>
-      <app-current-league-link />
-    </div>
-
-    <div class="leagues__panel">
-      <h2 class="leagues__panel-title">Ligas abiertas</h2>
-      <app-public-league-list
-        [items]="lobby.items()"
-        [status]="lobby.status()"
-        [hasMore]="lobby.hasMore()"
-        [joiningId]="joiningId()"
-        [disabled]="busy()"
-        [ownLeagueId]="ownLeagueId()"
-        (act)="onActPublic($event)"
-        (loadMore)="lobby.loadMore()"
-        (retry)="lobby.retry()"
-      />
-      @if (publicError(); as message) {
-        <p class="leagues__error" role="alert">{{ message }}</p>
+      @if (!leagueBlock()) {
+        <app-current-league-link />
       }
     </div>
 
-    <div class="leagues__panel">
-      <h2 class="leagues__panel-title">Crear liga</h2>
-      <p class="leagues__panel-desc">
-        @if (isPublicCreate()) {
-          Va a aparecer en la lista para que se sume cualquiera. Empieza sola cuando se completa.
-        } @else {
-          Compartís el código con quienes quieras y la empezás vos cuando estén todos.
+    @if (leagueBlock(); as reason) {
+      <app-league-block [reason]="reason" (released)="lobby.retry()" />
+    } @else {
+      <div class="leagues__panel">
+        <h2 class="leagues__panel-title">Ligas abiertas</h2>
+        <app-public-league-list
+          [items]="lobby.items()"
+          [status]="lobby.status()"
+          [hasMore]="lobby.hasMore()"
+          [joiningId]="joiningId()"
+          [disabled]="busy()"
+          [ownLeagueId]="ownLeagueId()"
+          (act)="onActPublic($event)"
+          (loadMore)="lobby.loadMore()"
+          (retry)="lobby.retry()"
+        />
+        @if (publicError(); as message) {
+          <p class="leagues__error" role="alert">{{ message }}</p>
         }
-      </p>
+      </div>
 
-      <app-visibility-selector
-        subject="liga"
-        [visibility]="visibility()"
-        [disabled]="busy()"
-        (visibilityChange)="visibility.set($event)"
-      />
+      <div class="leagues__panel">
+        <h2 class="leagues__panel-title">Crear liga</h2>
+        <p class="leagues__panel-desc">
+          @if (isPublicCreate()) {
+            Va a aparecer en la lista para que se sume cualquiera. Empieza sola cuando se completa.
+          } @else {
+            Compartís el código con quienes quieras y la empezás vos cuando estén todos.
+          }
+        </p>
 
-      <span class="leagues__label" aria-hidden="true">Jugadores</span>
-      <app-player-count-selector
-        [count]="numberOfPlayers()"
-        [disabled]="busy()"
-        (countChange)="numberOfPlayers.set($event)"
-      />
+        <app-visibility-selector
+          subject="liga"
+          [visibility]="visibility()"
+          [disabled]="busy()"
+          (visibilityChange)="visibility.set($event)"
+        />
 
-      <span class="leagues__label" aria-hidden="true">Sets de cada partida</span>
-      <app-match-format-selector
-        [format]="matchFormat()"
-        [disabled]="busy()"
-        (formatChange)="matchFormat.set($event)"
-      />
+        <span class="leagues__label" aria-hidden="true">Jugadores</span>
+        <app-player-count-selector
+          [count]="numberOfPlayers()"
+          [disabled]="busy()"
+          (countChange)="numberOfPlayers.set($event)"
+        />
 
-      @if (createError(); as message) {
-        <p class="leagues__error" role="alert">{{ message }}</p>
-      }
+        <span class="leagues__label" aria-hidden="true">Sets de cada partida</span>
+        <app-match-format-selector
+          [format]="matchFormat()"
+          [disabled]="busy()"
+          (formatChange)="matchFormat.set($event)"
+        />
 
-      <button
-        type="button"
-        class="t3-btn t3-btn--primary leagues__cta"
-        [disabled]="busy()"
-        [attr.aria-busy]="creating() ? 'true' : null"
-        (click)="onCreate()"
-      >
-        @if (creating()) {
-          <mat-spinner diameter="18" class="leagues__spinner" />
-          <span>Creando…</span>
-        } @else {
-          <span>{{ isPublicCreate() ? 'Crear liga pública' : 'Crear liga privada' }}</span>
+        @if (createError(); as message) {
+          <p class="leagues__error" role="alert">{{ message }}</p>
         }
-      </button>
-    </div>
 
-    <form class="leagues__panel" (submit)="$event.preventDefault(); onJoinByCode()">
-      <h2 class="leagues__panel-title">Entrar con código</h2>
-      <input
-        type="text"
-        class="leagues__input"
-        placeholder="Código de la liga"
-        autocomplete="off"
-        autocapitalize="characters"
-        aria-label="Código de la liga"
-        [value]="joinCodeInput()"
-        [disabled]="busy()"
-        (input)="onJoinCodeInput($any($event.target).value)"
-      />
+        <button
+          type="button"
+          class="t3-btn t3-btn--primary leagues__cta"
+          [disabled]="busy()"
+          [attr.aria-busy]="creating() ? 'true' : null"
+          (click)="onCreate()"
+        >
+          @if (creating()) {
+            <mat-spinner diameter="18" class="leagues__spinner" />
+            <span>Creando…</span>
+          } @else {
+            <span>{{ isPublicCreate() ? 'Crear liga pública' : 'Crear liga privada' }}</span>
+          }
+        </button>
+      </div>
 
-      @if (joinError(); as message) {
-        <p class="leagues__error" role="alert">{{ message }}</p>
-      }
+      <form class="leagues__panel" (submit)="$event.preventDefault(); onJoinByCode()">
+        <h2 class="leagues__panel-title">Entrar con código</h2>
+        <input
+          type="text"
+          class="leagues__input"
+          placeholder="Código de la liga"
+          autocomplete="off"
+          autocapitalize="characters"
+          aria-label="Código de la liga"
+          [value]="joinCodeInput()"
+          [disabled]="busy()"
+          (input)="onJoinCodeInput($any($event.target).value)"
+        />
 
-      <button
-        type="submit"
-        class="t3-btn t3-btn--primary leagues__cta"
-        [disabled]="!canJoin()"
-        [attr.aria-busy]="joining() ? 'true' : null"
-      >
-        @if (joining()) {
-          <mat-spinner diameter="18" class="leagues__spinner" />
-          <span>Entrando…</span>
-        } @else {
-          <span>Sumarme</span>
+        @if (joinError(); as message) {
+          <p class="leagues__error" role="alert">{{ message }}</p>
         }
-      </button>
-    </form>
+
+        <button
+          type="submit"
+          class="t3-btn t3-btn--primary leagues__cta"
+          [disabled]="!canJoin()"
+          [attr.aria-busy]="joining() ? 'true' : null"
+        >
+          @if (joining()) {
+            <mat-spinner diameter="18" class="leagues__spinner" />
+            <span>Entrando…</span>
+          } @else {
+            <span>Sumarme</span>
+          }
+        </button>
+      </form>
+    }
   </div>
 </section>

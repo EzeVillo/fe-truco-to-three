@@ -29,6 +29,7 @@ describe('LeaguesLobbyPageComponent', () => {
   const lobby = {
     items: signal<PublicLeagueLobbyItem[]>([]),
     status: signal<PublicLobbyStatus>('ready'),
+    error: signal<unknown>(null),
     hasMore: signal(false),
     start: vi.fn(),
     loadMore: vi.fn(),
@@ -68,6 +69,7 @@ describe('LeaguesLobbyPageComponent', () => {
     presence.set(null);
     lobby.items.set([OPEN]);
     lobby.status.set('ready');
+    lobby.error.set(null);
   });
 
   it('muestra las ligas abiertas y suma al jugador con un toque', () => {
@@ -132,6 +134,25 @@ describe('LeaguesLobbyPageComponent', () => {
     page.onJoinByCode();
     expect(joinByCode).toHaveBeenCalledWith('abc');
     expect(navigate).toHaveBeenCalledWith(route);
+  });
+
+  it('mientras debe partidas de liga explica por qué y no ofrece nada más', () => {
+    presence.set({ league: { id: 'l9', status: 'IN_PROGRESS', currentMatchId: null } });
+    lobby.items.set([]);
+    lobby.status.set('error');
+    lobby.error.set(
+      new HttpErrorResponse({ status: 422, error: { errorCode: 'PlayerBusyInLeagueException' } }),
+    );
+    const { el, fixture } = setup();
+    expect(el.textContent).toContain('Tenés partidas pendientes en una liga');
+    expect(el.querySelectorAll('.current-league')).toHaveLength(1);
+    expect(el.querySelector('.leagues__panel')).toBeNull();
+    expect(lobby.retry).not.toHaveBeenCalled();
+
+    // Al terminar la liga, la página se recarga sola.
+    presence.set({ league: null });
+    fixture.detectChanges();
+    expect(lobby.retry).toHaveBeenCalledOnce();
   });
 
   it('sin ligas abiertas invita a crear una; con error deja reintentar', () => {

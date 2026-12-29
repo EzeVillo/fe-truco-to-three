@@ -47,6 +47,7 @@ export class PublicLeagueLobbyStore {
 
   readonly items = this.engine.items;
   readonly status = this.engine.status;
+  readonly error = this.engine.error;
   readonly hasMore = this.engine.hasMore;
 
   constructor() {

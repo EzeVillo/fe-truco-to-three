@@ -112,6 +112,7 @@ describe('PublicLobbyStore (motor genérico de reconcile)', () => {
     store.start();
     pageRequests[pageRequests.length - 1].subject.error(new Error('boom'));
     expect(store.status()).toBe('error');
+    expect(store.error()).toEqual(new Error('boom'));
 
     store.retry();
     resolveLastPage({ items: [{ id: 'a', name: 'A' }], nextCursor: null });

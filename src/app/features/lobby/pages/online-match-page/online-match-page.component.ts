@@ -27,8 +27,9 @@ import type { MatchFormat } from '../../../../core/models/match.models';
 import { VISIBILITY } from '../../../../core/models/enums';
 import type { Visibility } from '../../../../core/models/enums';
 import type { PublicMatchLobbyItem } from '../../models/public-match-lobby.models';
-import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
+import { busyInLeagueCopy, getErrorCopy } from '../../../../shared/error-copy/error-copy';
 import { joinTargetRoute } from '../../../../shared/utils/join-target';
+import { LeagueBlockComponent } from '../../../league/components/league-block/league-block.component';
 import { SocialStore } from '../../../social/services/social.store';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 
@@ -39,6 +40,7 @@ import { NavigationLockService } from '../../../../core/services/navigation-lock
     MatchFormatSelectorComponent,
     VisibilitySelectorComponent,
     PublicMatchListComponent,
+    LeagueBlockComponent,
     MatProgressSpinnerModule,
     BackButtonComponent,
   ],
@@ -64,6 +66,8 @@ export class OnlineMatchPageComponent implements OnInit {
     inject(DestroyRef).onDestroy(() => this.navigationLock.set(false));
   }
 
+  /** El backend no deja listar, crear ni sumarse mientras el jugador deba partidas de liga. */
+  readonly leagueBlock = computed(() => busyInLeagueCopy(this.lobby.error()));
   readonly currentUsername = this.authStore.username;
   readonly joiningId = signal<string | null>(null);
 

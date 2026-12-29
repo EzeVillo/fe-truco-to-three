@@ -58,6 +58,7 @@ export class PublicMatchLobbyStore {
   // Señales re-expuestas del motor.
   readonly items = this.engine.items;
   readonly status = this.engine.status;
+  readonly error = this.engine.error;
   readonly hasMore = this.engine.hasMore;
   readonly isEmpty = this.engine.isEmpty;
 

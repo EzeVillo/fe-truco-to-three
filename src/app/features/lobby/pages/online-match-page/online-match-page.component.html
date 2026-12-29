@@ -7,119 +7,123 @@
   </div>
 
   <div class="online-match__scroll">
-    @if (!isInviteLink() && !isFriendInviteFlow()) {
-      <div class="online-match__panel">
-        <h2 class="online-match__panel-title">Partidas públicas</h2>
-        <p class="online-match__panel-desc">
-          Unite a una partida abierta o creá la tuya más abajo.
-        </p>
+    @if (leagueBlock(); as reason) {
+      <app-league-block [reason]="reason" (released)="lobby.retry()" />
+    } @else {
+      @if (!isInviteLink() && !isFriendInviteFlow()) {
+        <div class="online-match__panel">
+          <h2 class="online-match__panel-title">Partidas públicas</h2>
+          <p class="online-match__panel-desc">
+            Unite a una partida abierta o creá la tuya más abajo.
+          </p>
 
-        <app-public-match-list
-          [items]="lobby.items()"
-          [status]="lobby.status()"
-          [hasMore]="lobby.hasMore()"
-          [joiningId]="joiningId()"
-          [disabled]="busy()"
-          [currentUsername]="currentUsername()"
-          (act)="onJoinPublic($event)"
-          (loadMore)="onLoadMorePublic()"
-          (retry)="onRetryPublic()"
-        />
-      </div>
-    }
-
-    @if (!isInviteLink()) {
-      <div class="online-match__panel">
-        <h2 class="online-match__panel-title">Crear partida</h2>
-        <p class="online-match__panel-desc">
-          @if (isFriendInviteFlow()) {
-            Creá una partida privada para invitar a {{ inviteFriendUsername() }}.
-          } @else if (isPublicCreate()) {
-            Tu partida aparecerá en el lobby para que cualquiera se una.
-          } @else {
-            Creá una partida privada y compartí el código o el enlace con tu rival.
-          }
-        </p>
-
-        @if (!isFriendInviteFlow()) {
-          <app-visibility-selector
-            [visibility]="visibility()"
+          <app-public-match-list
+            [items]="lobby.items()"
+            [status]="lobby.status()"
+            [hasMore]="lobby.hasMore()"
+            [joiningId]="joiningId()"
             [disabled]="busy()"
-            (visibilityChange)="onChangeVisibility($event)"
+            [currentUsername]="currentUsername()"
+            (act)="onJoinPublic($event)"
+            (loadMore)="onLoadMorePublic()"
+            (retry)="onRetryPublic()"
           />
-        }
+        </div>
+      }
 
-        <app-match-format-selector
-          [format]="matchFormat()"
-          [disabled]="busy()"
-          (formatChange)="onChangeFormat($event)"
-        />
+      @if (!isInviteLink()) {
+        <div class="online-match__panel">
+          <h2 class="online-match__panel-title">Crear partida</h2>
+          <p class="online-match__panel-desc">
+            @if (isFriendInviteFlow()) {
+              Creá una partida privada para invitar a {{ inviteFriendUsername() }}.
+            } @else if (isPublicCreate()) {
+              Tu partida aparecerá en el lobby para que cualquiera se una.
+            } @else {
+              Creá una partida privada y compartí el código o el enlace con tu rival.
+            }
+          </p>
 
-        @if (createError()) {
-          <p class="online-match__error" role="alert">{{ createError() }}</p>
-        }
-
-        <button
-          type="button"
-          class="t3-btn t3-btn--primary online-match__cta"
-          [disabled]="busy()"
-          [attr.aria-busy]="creating() ? 'true' : null"
-          (click)="onCreate()"
-        >
-          @if (creating()) {
-            <mat-spinner diameter="18" class="online-match__spinner" />
-            <span>Creando…</span>
-          } @else {
-            <span>{{ createCtaLabel() }}</span>
+          @if (!isFriendInviteFlow()) {
+            <app-visibility-selector
+              [visibility]="visibility()"
+              [disabled]="busy()"
+              (visibilityChange)="onChangeVisibility($event)"
+            />
           }
-        </button>
-      </div>
-    }
 
-    @if (!isFriendInviteFlow()) {
-      <div class="online-match__panel">
-        <h2 class="online-match__panel-title">
-          {{ isInviteLink() ? 'Unirme con enlace' : 'Unirme con código' }}
-        </h2>
-        <p class="online-match__panel-desc">
-          @if (isInviteLink()) {
-            Abrimos el enlace y cargamos el código para que te unas enseguida.
-          } @else {
-            Ingresá el código que te compartieron para entrar a la sala.
+          <app-match-format-selector
+            [format]="matchFormat()"
+            [disabled]="busy()"
+            (formatChange)="onChangeFormat($event)"
+          />
+
+          @if (createError()) {
+            <p class="online-match__error" role="alert">{{ createError() }}</p>
           }
-        </p>
 
-        <input
-          type="text"
-          class="online-match__input"
-          placeholder="Código de partida"
-          autocomplete="off"
-          autocapitalize="characters"
-          aria-label="Código de partida"
-          [value]="joinCodeInput()"
-          [disabled]="busy()"
-          (input)="onJoinCodeInput($any($event.target).value)"
-        />
+          <button
+            type="button"
+            class="t3-btn t3-btn--primary online-match__cta"
+            [disabled]="busy()"
+            [attr.aria-busy]="creating() ? 'true' : null"
+            (click)="onCreate()"
+          >
+            @if (creating()) {
+              <mat-spinner diameter="18" class="online-match__spinner" />
+              <span>Creando…</span>
+            } @else {
+              <span>{{ createCtaLabel() }}</span>
+            }
+          </button>
+        </div>
+      }
 
-        @if (joinError()) {
-          <p class="online-match__error" role="alert">{{ joinError() }}</p>
-        }
+      @if (!isFriendInviteFlow()) {
+        <div class="online-match__panel">
+          <h2 class="online-match__panel-title">
+            {{ isInviteLink() ? 'Unirme con enlace' : 'Unirme con código' }}
+          </h2>
+          <p class="online-match__panel-desc">
+            @if (isInviteLink()) {
+              Abrimos el enlace y cargamos el código para que te unas enseguida.
+            } @else {
+              Ingresá el código que te compartieron para entrar a la sala.
+            }
+          </p>
 
-        <button
-          type="button"
-          class="t3-btn t3-btn--primary online-match__cta"
-          [disabled]="!canJoin()"
-          [attr.aria-busy]="joining() ? 'true' : null"
-          (click)="onJoin()"
-        >
-          @if (joining()) {
-            <mat-spinner diameter="18" class="online-match__spinner" />
-            <span>Uniéndome…</span>
-          } @else {
-            <span>Unirme</span>
+          <input
+            type="text"
+            class="online-match__input"
+            placeholder="Código de partida"
+            autocomplete="off"
+            autocapitalize="characters"
+            aria-label="Código de partida"
+            [value]="joinCodeInput()"
+            [disabled]="busy()"
+            (input)="onJoinCodeInput($any($event.target).value)"
+          />
+
+          @if (joinError()) {
+            <p class="online-match__error" role="alert">{{ joinError() }}</p>
           }
-        </button>
-      </div>
+
+          <button
+            type="button"
+            class="t3-btn t3-btn--primary online-match__cta"
+            [disabled]="!canJoin()"
+            [attr.aria-busy]="joining() ? 'true' : null"
+            (click)="onJoin()"
+          >
+            @if (joining()) {
+              <mat-spinner diameter="18" class="online-match__spinner" />
+              <span>Uniéndome…</span>
+            } @else {
+              <span>Unirme</span>
+            }
+          </button>
+        </div>
+      }
     }
   </div>
 </section>

@@ -172,6 +172,19 @@
       outline: 2px solid var(--t3-wood-400);
       outline-offset: 2px;
     }
+
+    &:disabled {
+      color: var(--t3-text-muted);
+      cursor: not-allowed;
+      opacity: 0.5;
+
+      @media (hover: hover) {
+        &:hover {
+          background: transparent;
+          border-color: var(--t3-card-border);
+        }
+      }
+    }
   }
 
   &__menu-line {

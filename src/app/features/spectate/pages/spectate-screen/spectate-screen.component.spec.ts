@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
+import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { SpectateScreenComponent } from './spectate-screen.component';
 import { SpectateStateService } from '../../services/spectate-state.service';
 import { signal } from '@angular/core';
@@ -151,6 +152,21 @@ describe('SpectateScreenComponent', () => {
   it('muestra estado de carga mientras loading=true', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cargando');
     expect(fixture.debugElement.query(By.css('app-game-board'))).toBeNull();
+  });
+
+  it('bloquea la navegación del header mientras carga y la libera al terminar o salir', () => {
+    const lock = TestBed.inject(NavigationLockService);
+    expect(lock.locked()).toBe(true);
+
+    mockService.loading.set(false);
+    fixture.detectChanges();
+    expect(lock.locked()).toBe(false);
+
+    mockService.loading.set(true);
+    fixture.detectChanges();
+    expect(lock.locked()).toBe(true);
+    fixture.destroy();
+    expect(lock.locked()).toBe(false);
   });
 
   it('muestra copy de error sin string crudo del backend', () => {

@@ -5,6 +5,7 @@ import {
   ElementRef,
   HostListener,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { GuestRegisterPromptService } from '../../../core/auth/guest-register-prompt.service';
 import { PresenceCoordinatorService } from '../../../core/services/presence-coordinator.service';
 import { NavigationLockService } from '../../../core/services/navigation-lock.service';
+import { ServerWakeService } from '../../../core/services/server-wake.service';
 import { SpectatorCountStore } from '../../services/spectator-count.store';
 import { MatchTurnStore } from '../../services/match-turn.store';
 import { MatchActionsService } from '../../../features/match/services/match-actions.service';
@@ -41,6 +43,7 @@ export class GlobalHeaderComponent {
   private readonly guestRegisterPrompt = inject(GuestRegisterPromptService);
   private readonly presenceCoordinator = inject(PresenceCoordinatorService);
   private readonly navigationLock = inject(NavigationLockService);
+  private readonly serverWake = inject(ServerWakeService);
   private readonly spectatorCountStore = inject(SpectatorCountStore);
   private readonly matchTurnStore = inject(MatchTurnStore);
   private readonly dialog = inject(MatDialog);
@@ -99,6 +102,20 @@ export class GlobalHeaderComponent {
   });
   readonly busy = computed(
     () => this.inMatch() || this.presenceCoordinator.busy() || this.navigationLock.locked(),
+  );
+
+  /**
+   * El menú no se puede abrir mientras algo carga: el arranque de la app (hasta que
+   * responden el servidor y la presencia) o una operación que toma el lock (crear o
+   * unirse a una partida, cargarla). Si no, "Salir" quedaría como única opción
+   * habilitada. Las dos señales del arranque quedan fijas en `true`: un re-chequeo
+   * posterior del servidor no lo vuelve a bloquear.
+   */
+  readonly menuDisabled = computed(
+    () =>
+      !this.serverWake.isReady() ||
+      !this.presenceCoordinator.appReady() ||
+      this.navigationLock.locked(),
   );
 
   /** Conteo de espectadores de la partida en curso (jugador o espectador). */
@@ -166,6 +183,15 @@ export class GlobalHeaderComponent {
 
   /** Porcentaje de volumen (0-100) para el input range del menú. */
   readonly musicVolumePercent = computed(() => Math.round(this.backgroundMusic.volume() * 100));
+
+  constructor() {
+    // Si estaba abierto cuando empezó la carga, se cierra y no se reabre solo.
+    effect(() => {
+      if (this.menuDisabled()) {
+        this.menuOpen.set(false);
+      }
+    });
+  }
 
   toggleMusic(): void {
     this.backgroundMusic.toggleEnabled();

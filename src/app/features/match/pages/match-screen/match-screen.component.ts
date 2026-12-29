@@ -58,6 +58,7 @@ import {
 import { BackgroundMusicService } from '../../services/background-music.service';
 import { TurnTimerSoundService } from '../../services/turn-timer-sound.service';
 import { CardPreloadService } from '../../services/card-preload.service';
+import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { PresenceCoordinatorService } from '../../../../core/services/presence-coordinator.service';
 import { MatchTurnStore } from '../../../../shared/services/match-turn.store';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
@@ -229,6 +230,7 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
   private readonly cardPreload = inject(CardPreloadService);
   private readonly presenceCoordinator = inject(PresenceCoordinatorService);
   private readonly matchTurnStore = inject(MatchTurnStore);
+  private readonly navigationLock = inject(NavigationLockService);
   private readonly matchesApiService = inject(MatchesApiService);
   private readonly vcr = inject(ViewContainerRef);
   readonly chatStore = inject(ChatStore);
@@ -246,6 +248,10 @@ export class MatchScreenComponent implements OnInit, OnDestroy {
   private static readonly ENVIDO_RESULT_MODAL_DELAY_MS = 1200;
 
   constructor() {
+    // Bloquea el menú del header mientras carga la partida.
+    effect(() => this.navigationLock.set(this.matchStateService.loading()));
+    this.destroyRef.onDestroy(() => this.navigationLock.set(false));
+
     // Arranca/detiene el tick del temporizador según haya un plazo activo.
     // No depende de nowMs, así que no genera bucles de reactividad.
     effect(() => {

@@ -8,6 +8,7 @@ import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatchScreenComponent } from './match-screen.component';
+import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { MatchStateService } from '../../services/match-state.service';
 import { MatchEventQueueService } from '../../services/match-event-queue.service';
 import { RematchStateService } from '../../services/rematch-state.service';
@@ -125,6 +126,25 @@ describe('MatchScreenComponent', () => {
 
     const spinner = fixture.nativeElement.querySelector('mat-progress-spinner');
     expect(spinner).toBeTruthy();
+  });
+
+  it('bloquea la navegación del header mientras carga y la libera al terminar o salir', () => {
+    setupComponent({ matchId: 'match-1' });
+    const lock = TestBed.inject(NavigationLockService);
+    matchStateService.loading.set(true);
+    fixture.detectChanges();
+    expect(lock.locked()).toBe(true);
+
+    matchStateService.loading.set(false);
+    matchStateService.error.set(true);
+    fixture.detectChanges();
+    expect(lock.locked()).toBe(false);
+
+    matchStateService.loading.set(true);
+    fixture.detectChanges();
+    expect(lock.locked()).toBe(true);
+    fixture.destroy();
+    expect(lock.locked()).toBe(false);
   });
 
   it('shows error state when loading fails', () => {

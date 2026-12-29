@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -23,6 +24,7 @@ import {
   EnvidoResultDialogComponent,
   type EnvidoResultDialogData,
 } from '../../../match/components/envido-result-dialog/envido-result-dialog.component';
+import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
 import { SpectateStateService } from '../../services/spectate-state.service';
 import { BotsApiService } from '../../../lobby/services/bots-api.service';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
@@ -66,6 +68,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
   private readonly callAudio = inject(MatchCallAudioService);
   private readonly backgroundMusic = inject(BackgroundMusicService);
   private readonly cardPreload = inject(CardPreloadService);
+  private readonly navigationLock = inject(NavigationLockService);
 
   private _setWonSub?: Subscription;
   private _envidoSub?: Subscription;
@@ -124,6 +127,10 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
   private _advanceSub?: Subscription;
 
   constructor() {
+    // Bloquea el menú del header mientras carga la partida.
+    effect(() => this.navigationLock.set(this.spectateService.loading()));
+    inject(DestroyRef).onDestroy(() => this.navigationLock.set(false));
+
     // Latch de bot-vs-bot: en cuanto el snapshot trae alguna mano boca arriba,
     // sabemos que es una partida bot-vs-bot de la que somos dueños.
     effect(() => {

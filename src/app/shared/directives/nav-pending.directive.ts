@@ -1,4 +1,4 @@
-import { Directive, HostListener, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Directive, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -47,6 +47,13 @@ export class NavPendingDirective {
         event instanceof NavigationSkipped
       ) {
         this.pending.set(false);
+        this.navLock.set(false);
+      }
+    });
+    // Al cambiar de pantalla el link se destruye antes del NavigationEnd: sin esto
+    // el lock quedaba tomado en la pantalla de destino.
+    inject(DestroyRef).onDestroy(() => {
+      if (this.pending()) {
         this.navLock.set(false);
       }
     });

@@ -12,6 +12,8 @@ import { GlobalHeaderComponent } from './global-header.component';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { SessionStorageService } from '../../../core/auth/session-storage.service';
 import { PresenceCoordinatorService } from '../../../core/services/presence-coordinator.service';
+import { ServerWakeService } from '../../../core/services/server-wake.service';
+import { NavigationLockService } from '../../../core/services/navigation-lock.service';
 import { SpectatorCountStore } from '../../services/spectator-count.store';
 import { MatchTurnStore } from '../../services/match-turn.store';
 import { ConfirmLogoutDialogComponent } from '../confirm-logout-dialog/confirm-logout-dialog.component';
@@ -42,6 +44,8 @@ function setupTestBed(dialogMock: Partial<MatDialog>, busy = false) {
   setupStorageMock();
   const presenceBusy = signal(busy);
   const presence = signal<UserPresenceResponse | null>(null);
+  const appReady = signal(true);
+  const serverReady = signal(true);
 
   TestBed.configureTestingModule({
     imports: [GlobalHeaderComponent],
@@ -52,12 +56,16 @@ function setupTestBed(dialogMock: Partial<MatDialog>, busy = false) {
       provideHttpClientTesting(),
       SessionStorageService,
       AuthStore,
-      { provide: PresenceCoordinatorService, useValue: { busy: presenceBusy, presence } },
+      {
+        provide: PresenceCoordinatorService,
+        useValue: { busy: presenceBusy, presence, appReady },
+      },
+      { provide: ServerWakeService, useValue: { isReady: serverReady } },
       { provide: MatDialog, useValue: dialogMock },
     ],
   });
 
-  return { presenceBusy, presence };
+  return { presenceBusy, presence, appReady, serverReady };
 }
 
 function openMenu(fixture: ComponentFixture<GlobalHeaderComponent>): void {
@@ -169,6 +177,7 @@ describe('GlobalHeaderComponent', () => {
           provide: PresenceCoordinatorService,
           useValue: {
             busy: signal(false),
+            appReady: signal(true),
             presence: signal<UserPresenceResponse | null>({
               busy: true,
               match: { id: 'abc-123', status: 'IN_PROGRESS' },
@@ -181,6 +190,7 @@ describe('GlobalHeaderComponent', () => {
             }),
           },
         },
+        { provide: ServerWakeService, useValue: { isReady: signal(true) } },
         { provide: MatDialog, useValue: { open: vi.fn() } },
       ],
     });
@@ -248,6 +258,65 @@ describe('GlobalHeaderComponent', () => {
     expect(fixture.nativeElement.querySelector('.global-header__menu-panel')).toBeNull();
   });
 
+  describe('bloqueo del menú mientras algo carga', () => {
+    function createHeader() {
+      const mocks = setupTestBed({ open: vi.fn() });
+      const fixture = TestBed.createComponent(GlobalHeaderComponent);
+      TestBed.inject(AuthStore).setSession(FULL_AUTH);
+      const el = fixture.nativeElement as HTMLElement;
+      const button = () => el.querySelector<HTMLButtonElement>('.global-header__menu-button')!;
+      const panel = () => el.querySelector('.global-header__menu-panel');
+      return { ...mocks, fixture, el, button, panel };
+    }
+
+    it('queda deshabilitado hasta que respondan el servidor y la presencia', () => {
+      const { fixture, button, serverReady, appReady } = createHeader();
+      serverReady.set(false);
+      appReady.set(false);
+      fixture.detectChanges();
+      expect(button().disabled).toBe(true);
+
+      serverReady.set(true);
+      fixture.detectChanges();
+      expect(button().disabled).toBe(true);
+
+      appReady.set(true);
+      fixture.detectChanges();
+      expect(button().disabled).toBe(false);
+    });
+
+    it('queda deshabilitado mientras hay una operación en curso; el sonido sigue activo', () => {
+      const { fixture, el, button } = createHeader();
+      const lock = TestBed.inject(NavigationLockService);
+      lock.set(true);
+      fixture.detectChanges();
+      expect(button().disabled).toBe(true);
+      expect(el.querySelector<HTMLButtonElement>('.global-header__sound-button')!.disabled).toBe(
+        false,
+      );
+
+      lock.set(false);
+      fixture.detectChanges();
+      expect(button().disabled).toBe(false);
+    });
+
+    it('si estaba abierto se cierra al empezar a cargar y no se reabre solo', () => {
+      const { fixture, panel } = createHeader();
+      const lock = TestBed.inject(NavigationLockService);
+      fixture.detectChanges();
+      openMenu(fixture);
+      expect(panel()).toBeTruthy();
+
+      lock.set(true);
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+
+      lock.set(false);
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+    });
+  });
+
   async function setupRoutedHeader(url: string, presenceValue: UserPresenceResponse | null = null) {
     @Component({ standalone: true, template: '' })
     class StubComponent {}
@@ -268,8 +337,13 @@ describe('GlobalHeaderComponent', () => {
         AuthStore,
         {
           provide: PresenceCoordinatorService,
-          useValue: { busy: signal(presenceValue?.busy === true), presence: signal(presenceValue) },
+          useValue: {
+            busy: signal(presenceValue?.busy === true),
+            presence: signal(presenceValue),
+            appReady: signal(true),
+          },
         },
+        { provide: ServerWakeService, useValue: { isReady: signal(true) } },
         { provide: MatDialog, useValue: { open: vi.fn() } },
       ],
     });

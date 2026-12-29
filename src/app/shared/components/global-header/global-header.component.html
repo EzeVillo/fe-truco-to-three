@@ -108,6 +108,7 @@
         <button
           type="button"
           class="global-header__menu-button"
+          [disabled]="menuDisabled()"
           [attr.aria-label]="
             showChatBadge() ? 'Abrir menú (mensaje de chat sin leer)' : 'Abrir menú'
           "

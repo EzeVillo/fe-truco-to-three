@@ -48,13 +48,19 @@ export class App {
   );
 
   /**
-   * El usuario está en una pantalla donde recargar lo interrumpiría: una partida
-   * en curso o una transmisión como espectador. Fuera de eso (menú, lobby, auth)
-   * recargar es un parpadeo inocuo.
+   * El anotador no usa el backend: se muestra aunque el servidor esté dormido o no
+   * haya conexión, y las pantallas de espera no lo tapan.
    */
-  private readonly isInMatch = computed(() => {
+  readonly worksOffline = computed(() => this.currentUrl().split(/[?#]/)[0] === '/anotador');
+
+  /**
+   * El usuario está en una pantalla donde recargar lo interrumpiría: una partida
+   * en curso, una transmisión como espectador o el anotador. Fuera de eso (menú,
+   * lobby, auth) recargar es un parpadeo inocuo.
+   */
+  private readonly reloadInterrupts = computed(() => {
     const url = this.currentUrl();
-    return url.startsWith('/match/') || url.startsWith('/spectate/');
+    return url.startsWith('/match/') || url.startsWith('/spectate/') || this.worksOffline();
   });
 
   /**
@@ -179,7 +185,7 @@ export class App {
     // juego); al salir a una ruta segura, este effect se reevalúa y dispara la
     // recarga automáticamente.
     effect(() => {
-      if (this.swUpdate.updateReady() && !this.isInMatch()) {
+      if (this.swUpdate.updateReady() && !this.reloadInterrupts()) {
         untracked(() => void this.swUpdate.applyUpdate());
       }
     });

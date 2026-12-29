@@ -1,0 +1,273 @@
+// Mobile-first. Único breakpoint: @media (min-width: 1024px).
+
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scorer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  &__topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--t3-gap-sm);
+    padding: var(--t3-gap-sm) var(--t3-gap-md);
+    border-bottom: 1px solid var(--t3-card-border);
+    background: var(--t3-bg-deep);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--t3-text);
+  }
+
+  &__format {
+    margin-left: auto;
+    font-size: 0.9rem;
+    color: var(--t3-text-muted);
+  }
+
+  &__setup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t3-gap-md);
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    padding: var(--t3-gap-lg) var(--t3-gap-md);
+  }
+
+  &__setup-title {
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 1;
+    color: var(--t3-card-white);
+  }
+
+  &__setup-text {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--t3-text);
+  }
+
+  &__board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  // Toda la columna es el botón: se anota sin apuntar, con el celular en la mesa.
+  &__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: var(--t3-gap-lg) var(--t3-gap-sm) var(--t3-gap-md);
+    border: 0;
+    background: transparent;
+    color: var(--t3-text);
+    font-family: inherit;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    & + & {
+      border-left: 2px solid var(--t3-card-border);
+    }
+
+    &[aria-disabled='true'] {
+      cursor: default;
+    }
+
+    &:active:not([aria-disabled='true']) {
+      background: var(--t3-green-700);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--t3-wood-400);
+      outline-offset: -4px;
+    }
+  }
+
+  &__name {
+    font-family: var(--t3-font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--t3-card-white);
+  }
+
+  &__sets {
+    margin-top: var(--t3-gap-xs);
+    font-size: 0.9rem;
+    color: var(--t3-text-muted);
+  }
+
+  &__tally {
+    width: 100%;
+    max-width: 150px;
+    margin-top: auto;
+  }
+
+  &__points {
+    margin-top: var(--t3-gap-md);
+    font-family: var(--t3-font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--t3-card-white);
+  }
+
+  &__side--busted &__points {
+    color: var(--t3-danger);
+  }
+
+  // Alto reservado: el aviso aparece sin mover los fósforos.
+  &__closing {
+    min-height: 56px;
+    margin-bottom: auto;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--t3-wood-500);
+    text-wrap: balance;
+  }
+
+  &__countdown {
+    display: block;
+    height: 4px;
+    margin-top: var(--t3-gap-sm);
+    border-radius: var(--t3-radius-sm);
+    background: var(--t3-wood-500);
+    transform-origin: left;
+    animation: scorer-countdown linear forwards;
+  }
+
+  &__announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--t3-gap-sm);
+    padding: var(--t3-gap-md);
+    border-top: 1px solid var(--t3-card-border);
+    background: var(--t3-bg-deep);
+  }
+
+  @media (min-width: 1024px) {
+    &__board {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    &__name {
+      font-size: 2.75rem;
+    }
+
+    &__tally {
+      max-width: 240px;
+    }
+
+    &__footer {
+      grid-template-columns: 200px 200px;
+      justify-content: center;
+    }
+  }
+}
+
+@keyframes scorer-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+// Sin movimiento queda el texto, que dice lo mismo.
+@media (prefers-reduced-motion: reduce) {
+  .scorer__countdown {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Variantes de botón tematizadas (sin Material crudos)
+// ---------------------------------------------------------------------------
+
+.t3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--t3-gap-md);
+  border-radius: var(--t3-radius-md);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--t3-wood-400);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.t3-btn--primary {
+  background: var(--t3-cta-bg);
+  color: var(--t3-cta-text-on);
+  box-shadow: var(--t3-shadow-cta);
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--t3-cta-bg-hover);
+    }
+  }
+
+  &:active {
+    background: var(--t3-cta-bg-hover);
+  }
+}
+
+.t3-btn--neutral {
+  background: transparent;
+  border-color: var(--t3-btn-neutral-border);
+  color: var(--t3-btn-neutral-text);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--t3-btn-neutral-bg-hover);
+      border-color: var(--t3-wood-400);
+    }
+  }
+
+  &:active:not(:disabled) {
+    background: var(--t3-btn-neutral-bg-hover);
+    border-color: var(--t3-wood-500);
+  }
+}

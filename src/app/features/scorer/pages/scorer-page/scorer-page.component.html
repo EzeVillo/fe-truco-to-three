@@ -1,0 +1,70 @@
+<section class="scorer">
+  <div class="scorer__topbar">
+    <app-back-button (back)="goBack()" />
+    <h1 class="scorer__title">Anotador</h1>
+    @if (started()) {
+      <span class="scorer__format">{{ formatLabel() }}</span>
+    }
+  </div>
+
+  @if (!started()) {
+    <div class="scorer__setup">
+      <h2 class="scorer__setup-title">¿A cuántos sets?</h2>
+      <p class="scorer__setup-text">Cada set se gana con 3 justos. El que se pasa, lo pierde.</p>
+      <app-match-format-selector
+        [format]="selectedFormat()"
+        (formatChange)="selectedFormat.set($event)"
+      />
+      <button type="button" class="t3-btn t3-btn--primary" (click)="start()">
+        Empezar a anotar
+      </button>
+    </div>
+  } @else {
+    <div class="scorer__board">
+      @for (side of sides(); track side.id) {
+        <button
+          type="button"
+          class="scorer__side"
+          [class.scorer__side--busted]="side.busted"
+          [attr.aria-label]="'Sumar un punto a ' + side.name"
+          [attr.aria-disabled]="!side.canAdd"
+          appTapAction
+          (tap)="addPoint(side.id)"
+        >
+          <span class="scorer__name">{{ side.name }}</span>
+          <span class="scorer__sets">
+            {{ side.sets }} {{ side.sets === 1 ? 'set ganado' : 'sets ganados' }}
+          </span>
+
+          <app-tally class="scorer__tally" [points]="side.points" />
+
+          <span class="scorer__points">
+            @if (side.busted) {
+              ¡Quemado!
+            } @else {
+              {{ side.points }}
+            }
+          </span>
+
+          <span class="scorer__closing">
+            @if (side.closing) {
+              {{ side.bustQuestion }}
+              <span class="scorer__countdown" [style.animation-duration]="winDelay"></span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+
+    <p class="scorer__announcement" aria-live="polite">{{ announcement() }}</p>
+
+    <footer class="scorer__footer">
+      <button type="button" class="t3-btn t3-btn--neutral" [disabled]="!canUndo()" (click)="undo()">
+        Deshacer
+      </button>
+      <button type="button" class="t3-btn t3-btn--neutral" (click)="newMatch()">
+        Partida nueva
+      </button>
+    </footer>
+  }
+</section>

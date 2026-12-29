@@ -36,4 +36,8 @@ export class LobbyPageComponent {
   goToOnline(): void {
     void this.router.navigateByUrl('/lobby/online');
   }
+
+  goToScorer(): void {
+    void this.router.navigateByUrl('/anotador');
+  }
 }

@@ -1,0 +1,54 @@
+<div
+  class="set-result"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="set-result-title"
+  mat-dialog-content
+>
+  <h2 id="set-result-title" class="set-result__title">{{ title }}</h2>
+
+  <app-tally class="set-result__tally" [points]="result.busted ? 4 : 3" />
+  <p class="set-result__reason">{{ reason }}</p>
+
+  <div class="set-result__sets">
+    <span class="set-result__sets-label">Sets ganados</span>
+    <dl class="set-result__board">
+      <div class="set-result__side">
+        <dt>Nosotros</dt>
+        <dd>{{ result.sets.us }}</dd>
+      </div>
+      <div class="set-result__side">
+        <dt>Ellos</dt>
+        <dd>{{ result.sets.them }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="set-result__actions">
+    @if (result.matchFinished) {
+      <button
+        type="button"
+        class="t3-btn t3-btn--primary"
+        cdkFocusInitial
+        (click)="close('rematch')"
+      >
+        Jugar otra
+      </button>
+      <button type="button" class="t3-btn t3-btn--neutral" (click)="close('new-match')">
+        Cambiar cantidad de sets
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="t3-btn t3-btn--primary"
+        cdkFocusInitial
+        (click)="close('next-set')"
+      >
+        Siguiente set
+      </button>
+    }
+    <button type="button" class="t3-btn t3-btn--neutral" (click)="close('undo')">
+      Deshacer último punto
+    </button>
+  </div>
+</div>

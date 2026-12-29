@@ -227,6 +227,15 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
 
 - La modalidad **lobby vs bots** (feature `003`) es **1 vs 1** (usuario + 1 bot). Los selectores de "a cuántas" exponen sets (1/3/5), nunca puntos de marcador estilo truco tradicional (15/30/falta).
 
+### Anotador (`/anotador`)
+
+- `features/scorer/` es para jugar con cartas de verdad: **público, sin sesión y sin backend**. La
+  partida se guarda sólo en `localStorage` (`t3.scorer`).
+- `App` saltea las pantallas de espera del servidor en esa ruta (`worksOffline`). No agregarle
+  llamadas al backend: puede estar dormido.
+- Al llegar a 3 el set no se cierra en el momento: hay una espera (`WIN_DELAY_MS`) para poder anotar
+  que se pasó y quemarlo.
+
 ### Lobby público (feature 021)
 
 - El motor de reconciliación de lobbies públicos es **genérico y reusable**:

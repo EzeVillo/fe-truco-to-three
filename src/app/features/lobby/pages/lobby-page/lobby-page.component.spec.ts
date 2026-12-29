@@ -20,6 +20,7 @@ describe('LobbyPageComponent', () => {
     ['Mirar dos bots', '/lobby/bots-duel'],
     ['Partida rápida', '/lobby/quick-match'],
     ['Jugar online', '/lobby/online'],
+    ['Anotador', '/anotador'],
   ])('"%s" navega a %s', (title, url) => {
     const fixture = TestBed.createComponent(LobbyPageComponent);
     const navSpy = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -56,6 +57,7 @@ describe('LobbyPageComponent', () => {
     expect(groups).toEqual([
       { title: 'Contra bots', options: ['Jugar contra bots', 'Modo campaña'] },
       { title: 'Con otra persona', options: ['Partida rápida', 'Jugar online'] },
+      { title: 'En la mesa', options: ['Anotador'] },
       { title: 'Para mirar', options: ['Mirar dos bots'] },
     ]);
   });

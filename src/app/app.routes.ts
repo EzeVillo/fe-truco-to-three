@@ -123,6 +123,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'anotador',
+    loadComponent: () =>
+      import('./features/scorer/pages/scorer-page/scorer-page.component').then(
+        (m) => m.ScorerPageComponent,
+      ),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canMatch: [publicOnlyGuard],

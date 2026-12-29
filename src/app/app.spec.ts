@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
 import { provideStore } from '@ngrx/store';
@@ -85,5 +85,36 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(startSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('con el servidor dormido muestra el anotador y tapa el resto', async () => {
+    TestBed.overrideProvider(ServerWakeService, {
+      useValue: {
+        isReady: signal(false),
+        overlayVisible: signal(true),
+        coldStart: signal(false),
+        status: signal('waking'),
+        start: vi.fn(),
+        notifyActivity: vi.fn(),
+        retry: vi.fn(),
+      },
+    });
+    const router = TestBed.inject(Router);
+    router.resetConfig([
+      { path: 'anotador', children: [] },
+      { path: 'reglas', children: [] },
+    ]);
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    await router.navigateByUrl('/anotador?utm=x');
+    fixture.detectChanges();
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
+    expect(compiled.querySelector('.server-wake')).toBeNull();
+
+    await router.navigateByUrl('/reglas');
+    fixture.detectChanges();
+    expect(compiled.querySelector('router-outlet')).toBeNull();
+    expect(compiled.querySelector('.server-wake')).toBeTruthy();
   });
 });

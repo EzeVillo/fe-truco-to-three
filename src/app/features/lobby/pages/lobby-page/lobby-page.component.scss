@@ -128,9 +128,5 @@
       grid-template-columns: 1fr 1fr;
       gap: var(--t3-gap-lg) 56px;
     }
-
-    &__group--watch {
-      grid-column: 1 / -1;
-    }
   }
 }

@@ -38,7 +38,18 @@
         </button>
       </section>
 
-      <section class="lobby__group lobby__group--watch" aria-labelledby="lobby-watch">
+      <section class="lobby__group" aria-labelledby="lobby-table">
+        <h2 id="lobby-table" class="lobby__group-title">En la mesa</h2>
+
+        <button type="button" class="lobby__option" appNavPending (click)="goToScorer()">
+          <span class="lobby__option-title">Anotador</span>
+          <span class="lobby__option-detail">
+            Para jugar con cartas de verdad y llevar acá los fósforos
+          </span>
+        </button>
+      </section>
+
+      <section class="lobby__group" aria-labelledby="lobby-watch">
         <h2 id="lobby-watch" class="lobby__group-title">Para mirar</h2>
 
         <button type="button" class="lobby__option" appNavPending (click)="goToBotsDuel()">

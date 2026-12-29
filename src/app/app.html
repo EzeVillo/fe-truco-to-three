@@ -1,5 +1,5 @@
 <!-- Shell de la aplicación -->
-@if (serverWake.overlayVisible()) {
+@if (serverWake.overlayVisible() && !worksOffline()) {
   <div class="server-wake" role="alertdialog" aria-live="assertive" aria-busy="true">
     <div class="server-wake__card">
       @if (serverWake.status() === 'error') {
@@ -33,7 +33,7 @@
 }
 
 <!-- Carga de presencia: tapa la app hasta que el primer GET /me/presence responda. -->
-@if (serverWake.isReady() && presenceCoordinator.bootstrapOverlayVisible()) {
+@if (serverWake.isReady() && presenceCoordinator.bootstrapOverlayVisible() && !worksOffline()) {
   <div class="server-wake" role="alertdialog" aria-live="assertive" aria-busy="true">
     <div class="server-wake__card">
       @if (presenceCoordinator.bootstrapStatus() === 'error') {
@@ -60,7 +60,7 @@
 <app-global-header />
 
 <main class="app-main">
-  @if (serverWake.isReady() && presenceCoordinator.appReady()) {
+  @if (worksOffline() || (serverWake.isReady() && presenceCoordinator.appReady())) {
     <router-outlet />
   }
 </main>

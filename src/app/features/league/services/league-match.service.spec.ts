@@ -50,6 +50,22 @@ describe('LeagueMatchService', () => {
     expect(getLeague).not.toHaveBeenCalled();
   });
 
+  it('de una partida ajena que se va a mirar averigua si es de la liga en curso', () => {
+    playing(null);
+    expect(service.leagueIdOf('m2')).toBeNull();
+    service.track('m2');
+    service.track('de-un-amigo');
+    expect(service.leagueIdOf('m2')).toBe('l1');
+    expect(service.leagueIdOf('de-un-amigo')).toBeNull();
+  });
+
+  it('sin una liga en juego, mirar una partida no consulta nada', () => {
+    playing(null, null);
+    service.track('m2');
+    expect(service.leagueIdOf('m2')).toBeNull();
+    expect(getLeague).not.toHaveBeenCalled();
+  });
+
   it('consulta una sola vez por partida, pero reintenta si falló', () => {
     getLeague.mockReturnValueOnce(throwError(() => new Error('red')));
     playing('m2');

@@ -405,6 +405,19 @@ describe('GlobalHeaderComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/friends']);
   });
 
+  it('mirando una partida de la liga, "Dejar de ver" vuelve a la liga', async () => {
+    const router = await setupRoutedHeader('/spectate/abc-123');
+    vi.spyOn(TestBed.inject(LeagueMatchService), 'leagueIdOf').mockImplementation((id) =>
+      id === 'abc-123' ? 'l1' : null,
+    );
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const fixture = TestBed.createComponent(GlobalHeaderComponent);
+    fixture.componentInstance.leaveSpectate();
+
+    expect(navSpy).toHaveBeenCalledWith(['/league', 'l1']);
+  });
+
   it('en /match NO ofrece "Dejar de ver"', async () => {
     await setupRoutedHeader('/match/abc-123', {
       busy: true,

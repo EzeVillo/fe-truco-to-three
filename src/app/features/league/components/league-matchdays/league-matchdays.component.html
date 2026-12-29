@@ -17,6 +17,16 @@
           >
             {{ statusLabel(fixture) }}
           </span>
+          @if (spectatableMatchId(fixture); as matchId) {
+            <button
+              type="button"
+              class="t3-btn t3-btn--neutral matchdays__spectate"
+              [attr.aria-label]="'Mirar a ' + fixture.playerOne + ' contra ' + fixture.playerTwo"
+              (click)="spectate.emit(matchId)"
+            >
+              Mirar
+            </button>
+          }
         </li>
       }
     </ul>

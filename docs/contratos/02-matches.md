@@ -509,6 +509,8 @@ Restricciones de negocio:
 - un jugador no puede spectear dos matches al mismo tiempo
 - al terminar el match, si el espectador pasa a ser jugador activo en una liga/copa, o si se elimina
   la amistad que era su unico motivo de elegibilidad, el backend lo desregistra automaticamente
+- cuando se activa una partida de liga/copa, solo se desregistra a los dos que la juegan; el resto de
+  los participantes sigue mirando la partida en la que estaba
 - estar especteando deja al jugador en estado `busy = true`: no puede crear partidas, ligas, copas,
   buscar Quick Match ni aceptar invitaciones sociales mientras tenga una suscripcion de spectate
   activa

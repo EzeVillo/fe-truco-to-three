@@ -275,8 +275,11 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
   puede invitar a varios a la vez; las invitaciones a copas se ignoran porque no hay pantalla.
 - Chat: `ChatStore` maneja uno por vez, el de la partida o el de la liga en pantalla. El de la liga
   existe sólo en `IN_PROGRESS` (el backend lo borra al terminar) y se abre desde el menú.
-- No ofrecer «mirar» los cruces ajenos todavía: con cada `LEAGUE_MATCH_ACTIVATED` el backend deja de
-  transmitirle a **todos** los participantes, no sólo a los dos que juegan.
+- «Mirar» se ofrece en los cruces ajenos en juego sólo a quien no tiene una partida propia esperando.
+  Necesita un backend posterior a 3.0.0: hasta ahí, cada `LEAGUE_MATCH_ACTIVATED` dejaba de
+  transmitirle a **todos** los participantes. Un cruce `PENDING` puede no haber empezado (partida
+  `READY`): en ese caso el backend rechaza el alta y se muestra el error con «Volver a la liga».
+- Al salir de `/spectate/:id`, `LeagueMatchService.track` + `leagueIdOf` deciden si se vuelve a la liga.
 
 ### Contrato `setsToPlay` (matiz)
 

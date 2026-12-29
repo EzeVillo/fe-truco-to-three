@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
+import { LeagueMatchService } from '../../../league/services/league-match.service';
 import { SpectateScreenComponent } from './spectate-screen.component';
 import { SpectateStateService } from '../../services/spectate-state.service';
 import { signal } from '@angular/core';
@@ -83,9 +84,13 @@ describe('SpectateScreenComponent', () => {
     destroy: ReturnType<typeof vi.fn>;
   };
   let botsApiMock: { advanceBotVsBotMatch: ReturnType<typeof vi.fn> };
+  const leagueId = signal<string | null>(null);
+  const leagueMatchMock = { track: vi.fn(), leagueIdOf: () => leagueId() };
 
   beforeEach(() => {
     routerSpy = { navigate: vi.fn().mockResolvedValue(true) };
+    leagueId.set(null);
+    leagueMatchMock.track.mockClear();
     afterClosed$ = new Subject<void>();
     dialogMock = {
       open: vi.fn(() => ({
@@ -116,6 +121,7 @@ describe('SpectateScreenComponent', () => {
         { provide: Router, useValue: routerSpy },
         { provide: MatDialog, useValue: dialogMock },
         { provide: BotsApiService, useValue: botsApiMock },
+        { provide: LeagueMatchService, useValue: leagueMatchMock },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: { get: () => 'match-1' } } },
@@ -171,7 +177,9 @@ describe('SpectateScreenComponent', () => {
 
   it('muestra copy de error sin string crudo del backend', () => {
     mockService.loading.set(false);
-    mockService.error.set('No pudiste entrar a mirar esta partida. Puede que ya haya terminado.');
+    mockService.error.set(
+      'No pudiste entrar a mirar esta partida. Puede que todavía no haya empezado o que ya haya terminado.',
+    );
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'No pudiste entrar a mirar esta partida',
@@ -253,6 +261,45 @@ describe('SpectateScreenComponent', () => {
     expect(el.querySelector('.spectate-screen__banner')).toBeNull();
     expect(el.querySelector('.spectate-screen__leave')).toBeNull();
     expect(el.textContent ?? '').not.toContain('Estás mirando');
+  });
+
+  describe('mirando una partida de la liga', () => {
+    beforeEach(() => leagueId.set('l1'));
+
+    const endMatch = () => {
+      mockService.loading.set(false);
+      mockService.matchState.set(makeMatchState());
+      fixture.detectChanges();
+      mockService.matchEnded$.next({
+        winnerSeat: 'PLAYER_ONE',
+        setsWonPlayerOne: 2,
+        setsWonPlayerTwo: 0,
+        reason: 'FINISHED',
+      });
+    };
+
+    it('averigua de qué liga es y al terminar vuelve a ella', () => {
+      expect(leagueMatchMock.track).toHaveBeenCalledWith('match-1');
+      endMatch();
+      afterClosed$.next();
+      expect(routerSpy.navigate).toHaveBeenCalledExactlyOnceWith(['/league', 'l1'], {
+        replaceUrl: true,
+      });
+    });
+
+    it('si no se pudo entrar, ofrece volver a la liga', () => {
+      mockService.loading.set(false);
+      mockService.error.set('No pudiste entrar');
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Volver a la liga');
+    });
+
+    it('si el cartel final se cierra porque ya nos llevaron a la partida propia, no navega', () => {
+      endMatch();
+      fixture.destroy();
+      afterClosed$.next();
+      expect(routerSpy.navigate).not.toHaveBeenCalled();
+    });
   });
 
   it('al terminar el match (espectando a un amigo) abre el diálogo y al cerrarlo navega a /friends', () => {

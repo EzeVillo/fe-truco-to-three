@@ -81,6 +81,8 @@
             class="league__matchdays"
             [matchdays]="current.matchdays"
             [viewer]="viewer()"
+            [canSpectate]="canSpectate()"
+            (spectate)="goToSpectate($event)"
           />
         </div>
       }

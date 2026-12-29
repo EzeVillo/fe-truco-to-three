@@ -49,7 +49,7 @@ function errorCodeOf(error: unknown): string {
  * Ignora el string crudo del backend — nunca se expone al usuario.
  */
 export function spectateErrorCopy(_rawError?: string): string {
-  return 'No pudiste entrar a mirar esta partida. Puede que ya haya terminado.';
+  return 'No pudiste entrar a mirar esta partida. Puede que todavía no haya empezado o que ya haya terminado.';
 }
 
 /**

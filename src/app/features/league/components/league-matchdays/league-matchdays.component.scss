@@ -46,6 +46,13 @@
     overflow-wrap: anywhere;
   }
 
+  &__spectate {
+    flex: none;
+    align-self: center;
+    min-height: 40px;
+    padding: 0 var(--t3-gap-md);
+  }
+
   &__versus {
     font-weight: 400;
     color: var(--t3-text-muted);
@@ -60,8 +67,42 @@
     overflow-wrap: anywhere;
 
     &--live {
+      align-self: center;
       font-weight: 700;
       color: var(--t3-wood-500);
     }
+  }
+}
+
+.t3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--t3-radius-md);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.t3-btn--neutral {
+  background: transparent;
+  border-color: var(--t3-btn-neutral-border);
+  color: var(--t3-btn-neutral-text);
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--t3-btn-neutral-bg-hover);
+      border-color: var(--t3-wood-400);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--t3-wood-400);
+    outline-offset: 2px;
   }
 }

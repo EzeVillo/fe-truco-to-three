@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FIXTURE_STATUS } from '../../../../core/models/enums';
 import type { LeagueFixture, LeagueMatchday } from '../../models/league.models';
 
@@ -14,10 +14,20 @@ import type { LeagueFixture, LeagueMatchday } from '../../models/league.models';
 export class LeagueMatchdaysComponent {
   readonly matchdays = input.required<LeagueMatchday[]>();
   readonly viewer = input<string | null>(null);
+  /** Quien tiene su propia partida esperando no puede ponerse a mirar otra. */
+  readonly canSpectate = input(false);
+
+  readonly spectate = output<string>();
 
   isMine(fixture: LeagueFixture): boolean {
     const viewer = this.viewer();
     return viewer !== null && (fixture.playerOne === viewer || fixture.playerTwo === viewer);
+  }
+
+  /** Partida ajena en juego que se puede mirar, o null. */
+  spectatableMatchId(fixture: LeagueFixture): string | null {
+    const live = fixture.status === FIXTURE_STATUS.PENDING && !this.isMine(fixture);
+    return live && this.canSpectate() ? fixture.matchId : null;
   }
 
   statusLabel(fixture: LeagueFixture): string {

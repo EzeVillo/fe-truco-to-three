@@ -13,7 +13,7 @@ import { SocialStore } from '../../../social/services/social.store';
 import type { LeagueState } from '../../models/league.models';
 import { LeagueStateService } from '../../services/league-state.service';
 import { LeaguesApiService } from '../../services/leagues-api.service';
-import { leagueOf, playingLeague } from '../../testing/league.fixtures';
+import { fixtureOf, leagueOf, playingLeague } from '../../testing/league.fixtures';
 import { LeaguePageComponent } from './league-page.component';
 
 describe('LeaguePageComponent', () => {
@@ -178,6 +178,25 @@ describe('LeaguePageComponent', () => {
       s.textContent?.trim(),
     );
     expect(statuses).toEqual(['Ganaste', 'Libre', 'En juego', 'Libre', 'Por jugar', 'Libre']);
+  });
+
+  it('quien está libre puede mirar la partida ajena en juego', () => {
+    const page = setup(playingLeague(), 'beto');
+    expect(page.el.querySelectorAll('.matchdays__spectate')).toHaveLength(1);
+    page.click('Mirar');
+    expect(page.navigate).toHaveBeenCalledWith(['/spectate', 'm2']);
+  });
+
+  it('con una partida propia esperando no ofrece mirar otras', () => {
+    const league = playingLeague();
+    league.matchdays[1].fixtures[1] = fixtureOf('beto', 'dani', {
+      matchId: 'm9',
+      status: 'PENDING',
+    });
+    expect(setup(league).el.querySelector('.matchdays__spectate')).toBeNull();
+
+    TestBed.resetTestingModule();
+    expect(setup(league, 'eva').el.querySelectorAll('.matchdays__spectate')).toHaveLength(2);
   });
 
   it.each([

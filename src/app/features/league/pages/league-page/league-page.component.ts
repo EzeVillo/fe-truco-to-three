@@ -108,6 +108,12 @@ export class LeaguePageComponent implements OnInit {
     return league && this.phase() === 'playing' ? viewerTurn(league, this.viewer()) : null;
   });
 
+  /** Se puede mirar a otros mientras no haya una partida propia esperando. */
+  readonly canSpectate = computed(() => {
+    const turn = this.turn();
+    return turn !== null && turn.kind !== 'play';
+  });
+
   readonly resultHeadline = computed(() => {
     const winners = this.league()?.winners ?? [];
     const viewer = this.viewer();
@@ -154,6 +160,10 @@ export class LeaguePageComponent implements OnInit {
 
   goToMatch(matchId: string): void {
     void this.router.navigate(['/match', matchId]);
+  }
+
+  goToSpectate(matchId: string): void {
+    void this.router.navigate(['/spectate', matchId]);
   }
 
   onStart(): void {

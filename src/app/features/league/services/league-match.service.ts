@@ -37,6 +37,17 @@ export class LeagueMatchService {
     inject(DestroyRef).onDestroy(() => this.subs.forEach((sub) => sub.unsubscribe()));
   }
 
+  /**
+   * Averigua si una partida ajena que se va a mirar es de la liga en curso. Las propias
+   * se reconocen solas con la presencia; las ajenas hay que pedirlas.
+   */
+  track(matchId: string): void {
+    const league = this.presence()?.league;
+    if (league?.status === LEAGUE_STATUS.IN_PROGRESS) {
+      this.check(matchId, league.id);
+    }
+  }
+
   /** Liga a la que pertenece la partida, o null si no es de liga. Lectura reactiva. */
   leagueIdOf(matchId: string | null): string | null {
     return matchId === null ? null : (this.leagueByMatch()[matchId] ?? null);

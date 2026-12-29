@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { deriveMatchView, type MatchView } from '../../../match/utils/derive-match-view';
 import { GameBoardComponent } from '../../../match/components/game-board/game-board.component';
@@ -25,6 +26,7 @@ import {
   type EnvidoResultDialogData,
 } from '../../../match/components/envido-result-dialog/envido-result-dialog.component';
 import { NavigationLockService } from '../../../../core/services/navigation-lock.service';
+import { LeagueMatchService } from '../../../league/services/league-match.service';
 import { SpectateStateService } from '../../services/spectate-state.service';
 import { BotsApiService } from '../../../lobby/services/bots-api.service';
 import { getErrorCopy } from '../../../../shared/error-copy/error-copy';
@@ -69,6 +71,8 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
   private readonly backgroundMusic = inject(BackgroundMusicService);
   private readonly cardPreload = inject(CardPreloadService);
   private readonly navigationLock = inject(NavigationLockService);
+  private readonly leagueMatch = inject(LeagueMatchService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private _setWonSub?: Subscription;
   private _envidoSub?: Subscription;
@@ -119,17 +123,34 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
 
   /**
    * Ruta de salida al cerrar/terminar: las partidas bot-vs-bot vuelven al lobby
-   * (se entraron desde `lobby/bots-duel`); espectar a un amigo vuelve a la lista
-   * de amigos. El latch `isBotVsBot` ya está decidido para cuando termina el match.
+   * (se entraron desde `lobby/bots-duel`); las de la liga, a la liga, y espectar a
+   * un amigo vuelve a la lista de amigos. El latch `isBotVsBot` ya está decidido para
+   * cuando termina el match.
    */
-  readonly exitRoute = computed<string[]>(() => (this.isBotVsBot() ? ['/lobby'] : ['/friends']));
+  readonly exitRoute = computed<string[]>(() => {
+    if (this.isBotVsBot()) {
+      return ['/lobby'];
+    }
+    const leagueId = this.leagueMatch.leagueIdOf(this.matchId());
+    return leagueId === null ? ['/friends'] : ['/league', leagueId];
+  });
+  readonly exitLabel = computed(() => {
+    switch (this.exitRoute()[0]) {
+      case '/lobby':
+        return 'Volver al lobby';
+      case '/league':
+        return 'Volver a la liga';
+      default:
+        return 'Volver a amigos';
+    }
+  });
 
   private _advanceSub?: Subscription;
 
   constructor() {
     // Bloquea el menú del header mientras carga la partida.
     effect(() => this.navigationLock.set(this.spectateService.loading()));
-    inject(DestroyRef).onDestroy(() => this.navigationLock.set(false));
+    this.destroyRef.onDestroy(() => this.navigationLock.set(false));
 
     // Latch de bot-vs-bot: en cuanto el snapshot trae alguna mano boca arriba,
     // sabemos que es una partida bot-vs-bot de la que somos dueños.
@@ -209,6 +230,7 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
     this.backgroundMusic.start();
     const matchId = this.route.snapshot.paramMap.get('matchId') ?? '';
     this.matchId.set(matchId);
+    this.leagueMatch.track(matchId);
     this.spectateService.init(matchId);
 
     this.timerIntervalId = window.setInterval(() => {
@@ -390,10 +412,15 @@ export class SpectateScreenComponent implements OnInit, OnDestroy {
       },
     );
     this.playSpectatorOutcomeCue();
-    ref.afterClosed().subscribe(() => {
-      this.eventQueue.resumeAck();
-      this.exitSpectate();
-    });
+    // Si la pantalla se destruye con el cartel abierto (p. ej. la presencia nos llevó a
+    // la partida propia), cerrarlo no debe volver a navegar.
+    ref
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.eventQueue.resumeAck();
+        this.exitSpectate();
+      });
   }
 
   private openEnvidoResultDialog(payload: EnvidoResolvedPayload): void {

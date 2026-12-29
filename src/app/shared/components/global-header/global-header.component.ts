@@ -292,10 +292,11 @@ export class GlobalHeaderComponent {
     this.soundOpen.set(false);
   }
 
-  /** Deja de mirar: vuelve a Amigos. SpectateScreenComponent.ngOnDestroy libera la sesión. */
+  /** Deja de mirar: vuelve a la liga o a Amigos. SpectateScreenComponent.ngOnDestroy libera la sesión. */
   leaveSpectate(): void {
     this.closeMenu();
-    void this.router.navigate(['/friends']);
+    const leagueId = this.leagueMatch.leagueIdOf(this.currentSpectateMatchId());
+    void this.router.navigate(leagueId === null ? ['/friends'] : ['/league', leagueId]);
   }
 
   onAbandonClick(): void {

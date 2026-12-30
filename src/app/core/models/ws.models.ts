@@ -28,6 +28,7 @@ export type MatchWsEvent =
       { responderSeat: Seat; response: TrucoResponse; call: TrucoCall }
     > & { matchId: string })
   | (WsEventBase<'ENVIDO_CALLED', { callerSeat: Seat; call: EnvidoCall }> & { matchId: string })
+  | (WsEventBase<'TRUCO_CANCELLED_BY_ENVIDO', Record<string, never>> & { matchId: string })
   | (WsEventBase<
       'ENVIDO_RESOLVED',
       {

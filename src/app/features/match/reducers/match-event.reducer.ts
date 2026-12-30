@@ -117,6 +117,17 @@ export function applyMatchEvent(state: MatchState, event: MatchWsEvent): MatchSt
       };
     }
 
+    // «El envido está primero»: el truco sin responder queda sin efecto y se puede volver a cantar.
+    case 'TRUCO_CANCELLED_BY_ENVIDO': {
+      if (!state.currentRound) {
+        return state;
+      }
+      return {
+        ...state,
+        currentRound: { ...state.currentRound, currentTrucoCall: null },
+      };
+    }
+
     case 'ENVIDO_RESOLVED': {
       if (!state.currentRound) {
         return state;

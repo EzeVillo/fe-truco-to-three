@@ -657,6 +657,7 @@ Eventos transicionales (consumen `stateVersion`):
 - `TURN_CHANGED`
 - `TRUCO_CALLED`
 - `TRUCO_RESPONDED`
+- `TRUCO_CANCELLED_BY_ENVIDO`
 - `ENVIDO_CALLED`
 - `ENVIDO_RESOLVED`
 - `SCORE_CHANGED`
@@ -789,6 +790,8 @@ para `UPSERT` o en `payload.id` para `REMOVED`.
 - `TURN_CHANGED`: `{ seat }`
 - `TRUCO_CALLED`: `{ callerSeat, call }`
 - `TRUCO_RESPONDED`: `{ responderSeat, response, call }`
+- `TRUCO_CANCELLED_BY_ENVIDO`: `{}` — se cantó envido sobre un truco sin responder: el truco queda sin
+  efecto y se puede volver a cantar. Llega después del `ENVIDO_CALLED`
 - `ENVIDO_CALLED`: `{ callerSeat, call }`
 - `ENVIDO_RESOLVED`: `{ response, winnerSeat, pointsMano?, pointsPie? }`
 - `SCORE_CHANGED`: `{ scorePlayerOne, scorePlayerTwo }`

@@ -143,6 +143,20 @@ describe('applyMatchEvent', () => {
     });
   });
 
+  describe('TRUCO_CANCELLED_BY_ENVIDO', () => {
+    it('olvida el truco cancelado para volver a ofrecer «Truco» y no «Retruco»', () => {
+      const events = [
+        makeEvent('TRUCO_CALLED', { callerSeat: 'PLAYER_ONE', call: 'TRUCO' }),
+        makeEvent('ENVIDO_CALLED', { callerSeat: 'PLAYER_TWO', call: 'ENVIDO' }),
+        makeEvent('TRUCO_CANCELLED_BY_ENVIDO', {}),
+        makeEvent('ENVIDO_RESOLVED', { response: 'NO_QUIERO', winnerSeat: 'PLAYER_TWO' }),
+      ];
+      const next = events.reduce(applyMatchEvent, makeState());
+      expect(next.currentRound?.currentTrucoCall).toBeNull();
+      expect(next.currentRound?.roundStatus).toBe('PLAYING');
+    });
+  });
+
   describe('ENVIDO_RESOLVED', () => {
     it('sets roundStatus to PLAYING', () => {
       const state = makeState({

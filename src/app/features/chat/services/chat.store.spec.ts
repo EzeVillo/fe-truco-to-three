@@ -110,6 +110,28 @@ describe('ChatStore — US1: leer la conversación', () => {
       .flush({ chatId: CHAT_ID, sendState: { canSendNow: true, nextMessageAllowedAt: null } });
   });
 
+  it('openFriend: abre el panel con el chat del amigo; cerrarlo sale del chat', () => {
+    store.openFriend('martina');
+    httpMock
+      .expectOne(`${BASE}/chats/by-parent/FRIENDSHIP/martina`)
+      .flush(makeChatView({ parentType: 'FRIENDSHIP', parentId: 'martina', messages: [] }));
+    expect(store.panelOpen()).toBe(true);
+    expect(store.friend()).toBe('martina');
+    expect(store.available()).toBe(true);
+
+    store.closePanel();
+    expect(store.friend()).toBeNull();
+    expect(store.available()).toBe(false);
+  });
+
+  it('openFriend: si ya no son amigos lo dice en vez de mostrar un chat vacío', () => {
+    store.openFriend('martina');
+    httpMock
+      .expectOne(`${BASE}/chats/by-parent/FRIENDSHIP/martina`)
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    expect(store.error()).not.toBeNull();
+  });
+
   it('al pasar de la liga a la partida ignora la respuesta tardía del chat anterior', () => {
     store.enterLeague('liga-1');
     const late = httpMock.expectOne(`${BASE}/chats/by-parent/LEAGUE/liga-1`);

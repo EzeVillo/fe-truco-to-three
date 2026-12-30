@@ -1,6 +1,12 @@
 <aside class="chat-panel" role="complementary" aria-label="Chat">
   <header class="chat-panel__header">
-    <h2 class="chat-panel__title">Chat</h2>
+    <h2 class="chat-panel__title">
+      @if (chatStore.friend(); as friend) {
+        Chat con {{ friend }}
+      } @else {
+        Chat
+      }
+    </h2>
     <button
       type="button"
       class="chat-panel__close"
@@ -12,7 +18,11 @@
   </header>
 
   <div class="chat-panel__messages" #messageList role="log" aria-live="polite" aria-atomic="false">
-    @if (chatStore.messages().length === 0) {
+    @if (chatStore.error(); as error) {
+      <p class="chat-panel__empty" role="alert">{{ error }}</p>
+    } @else if (chatStore.loading() && chatStore.messages().length === 0) {
+      <p class="chat-panel__empty">Cargando…</p>
+    } @else if (chatStore.messages().length === 0) {
       <p class="chat-panel__empty">Todavía no hay mensajes. ¡Sé el primero en escribir!</p>
     } @else {
       @for (msg of chatStore.messages(); track msg.sentAt) {

@@ -4,7 +4,7 @@ import type { FriendAvailability, FriendBusyReason } from '../../../../core/mode
 
 /**
  * Fila de un amigo confirmado. Permite eliminar la amistad (US3 de 024),
- * invitar a partida (feature 025) y mirar la partida del amigo (feature 026).
+ * chatear, invitar a partida (feature 025) y mirar la partida del amigo (feature 026).
  */
 @Component({
   selector: 'app-friend-row',
@@ -32,6 +32,8 @@ export class FriendRowComponent {
   readonly remove = output<string>();
   /** Emite el username a invitar a partida. */
   readonly invite = output<string>();
+  /** Emite el username con quien chatear. */
+  readonly chat = output<string>();
   /** Emite el matchId a espectar. */
   readonly spectate = output<string>();
 
@@ -51,6 +53,10 @@ export class FriendRowComponent {
 
   onRemove(): void {
     this.remove.emit(this.friendUsername());
+  }
+
+  onChat(): void {
+    this.chat.emit(this.friendUsername());
   }
 
   onInvite(): void {

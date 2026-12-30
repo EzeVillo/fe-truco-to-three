@@ -1,6 +1,6 @@
 // Store de chat — feature 027-chat-online-match.
 //
-// Gestiona el ciclo de vida del chat de una partida online o de una liga o copa (uno a la
+// Gestiona el ciclo de vida del chat de una partida online, de una liga o copa o de un amigo (uno a la
 // vez, el de la pantalla actual): bootstrap REST,
 // suscripción WS (/user/queue/chat), reconciliación en reconexión y cooldown
 // de envío derivado del epoch del servidor.
@@ -26,7 +26,10 @@ import type {
 import type { ChatWsEvent } from '../../../core/models/ws.models';
 
 interface ChatState {
-  /** Recurso dueño del chat; `parentId` es null fuera de una partida, liga o copa. */
+  /**
+   * Recurso dueño del chat; `parentId` es null si no hay ninguno abierto. Con un amigo
+   * (`FRIENDSHIP`) es su username.
+   */
   parentType: ChatParentType;
   parentId: string | null;
   chatId: string | null;
@@ -77,6 +80,8 @@ export const ChatStore = signalStore(
   withComputed((store) => ({
     available: computed(() => store.chatId() !== null),
     canSend: computed(() => store.sendState().canSendNow),
+    /** Username del amigo con el que se está chateando; null en los demás chats. */
+    friend: computed(() => (store.parentType() === 'FRIENDSHIP' ? store.parentId() : null)),
   })),
 
   withMethods((store) => {
@@ -137,7 +142,11 @@ export const ChatStore = signalStore(
             return;
           }
           patchState(store, { loading: false });
-          if (err instanceof HttpErrorResponse && err.status === 404) {
+          if (
+            err instanceof HttpErrorResponse &&
+            err.status === 404 &&
+            parentType !== 'FRIENDSHIP'
+          ) {
             // Sin chat (bot o aún no creado): silencioso — no setear error visible.
             console.warn('[ChatStore] bootstrap 404 — sin chat para este recurso');
           } else {
@@ -211,6 +220,13 @@ export const ChatStore = signalStore(
       doBootstrap();
     }
 
+    /** Sale del chat actual: resetea el store y desuscribe WS. */
+    function leave(): void {
+      unsubscribeWs();
+      clearCooldownTimer();
+      patchState(store, INITIAL);
+    }
+
     return {
       enterMatch(matchId: string): void {
         enter('MATCH', matchId);
@@ -226,12 +242,13 @@ export const ChatStore = signalStore(
         enter('CUP', cupId);
       },
 
-      /** Sale de la partida, liga o copa: resetea el store y desuscribe WS. */
-      leave(): void {
-        unsubscribeWs();
-        clearCooldownTimer();
-        patchState(store, INITIAL);
+      /** Abre el panel con el chat de un amigo. El backend no guarda los mensajes en la base. */
+      openFriend(username: string): void {
+        enter('FRIENDSHIP', username);
+        patchState(store, { panelOpen: true });
       },
+
+      leave,
 
       togglePanel(): void {
         const willOpen = !store.panelOpen();
@@ -240,6 +257,11 @@ export const ChatStore = signalStore(
       },
 
       closePanel(): void {
+        // El de un amigo se abre desde su fila, no desde el menú: cerrarlo es salir.
+        if (store.parentType() === 'FRIENDSHIP') {
+          leave();
+          return;
+        }
         patchState(store, { panelOpen: false });
       },
 

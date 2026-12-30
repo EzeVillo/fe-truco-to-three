@@ -82,13 +82,13 @@ describe('FriendRowComponent', () => {
   it('sin spectatableMatchId: no muestra botón mirar', () => {
     fixture.componentRef.setInput('spectatableMatchId', null);
     fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('.t3-btn--neutral'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('[aria-label="Mirar partida"]'))).toBeNull();
   });
 
   it('con spectatableMatchId: muestra botón mirar', () => {
     fixture.componentRef.setInput('spectatableMatchId', 'match-abc');
     fixture.detectChanges();
-    expect(fixture.debugElement.query(By.css('.t3-btn--neutral'))).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('[aria-label="Mirar partida"]'))).toBeTruthy();
   });
 
   it('click en botón mirar emite spectate con el matchId', () => {
@@ -96,7 +96,7 @@ describe('FriendRowComponent', () => {
     fixture.detectChanges();
     let emitted: string | null = null;
     component.spectate.subscribe((v) => (emitted = v));
-    const mirrarBtn = fixture.debugElement.query(By.css('.t3-btn--neutral'));
+    const mirrarBtn = fixture.debugElement.query(By.css('[aria-label="Mirar partida"]'));
     expect(mirrarBtn).toBeTruthy();
     (mirrarBtn.nativeElement as HTMLButtonElement).click();
     expect(emitted).toBe('match-xyz');

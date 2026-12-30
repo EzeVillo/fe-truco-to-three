@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import type { OnInit } from '@angular/core';
+import type { OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,6 +9,8 @@ import {
   ConfirmDialogComponent,
   type ConfirmDialogData,
 } from '../../../../shared/components/confirm-dialog';
+import { ChatPanelComponent } from '../../../chat/components/chat-panel/chat-panel.component';
+import { ChatStore } from '../../../chat/services/chat.store';
 import { SocialStore } from '../../services/social.store';
 import { AddFriendFormComponent } from '../../components/add-friend-form/add-friend-form.component';
 import { FriendRowComponent } from '../../components/friend-row/friend-row.component';
@@ -23,6 +25,7 @@ type FriendsTab = 'friends' | 'incoming' | 'outgoing';
   imports: [
     BackButtonComponent,
     MatIconModule,
+    ChatPanelComponent,
     AddFriendFormComponent,
     FriendRowComponent,
     IncomingRequestRowComponent,
@@ -32,11 +35,12 @@ type FriendsTab = 'friends' | 'incoming' | 'outgoing';
   styleUrl: './friends-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FriendsPageComponent implements OnInit {
+export class FriendsPageComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly titleService = inject(Title);
   readonly store = inject(SocialStore);
+  readonly chat = inject(ChatStore);
 
   readonly activeTab = signal<FriendsTab>('friends');
   readonly creatingMatchFor = signal<string | null>(null);
@@ -47,6 +51,10 @@ export class FriendsPageComponent implements OnInit {
     this.titleService.setTitle('Amigos — Truco a 3');
     this.store.start();
     this.store.bootstrap();
+  }
+
+  ngOnDestroy(): void {
+    this.chat.leave();
   }
 
   selectTab(tab: FriendsTab): void {
@@ -107,6 +115,10 @@ export class FriendsPageComponent implements OnInit {
     void this.router.navigate(['/spectate', matchId]);
   }
 
+  onChat(username: string): void {
+    this.chat.openFriend(username);
+  }
+
   onInviteToMatch(username: string): void {
     if (this.creatingMatchFor() !== null) {
       return;
@@ -152,7 +164,12 @@ export class FriendsPageComponent implements OnInit {
         cancelLabel: 'Cancelar',
         variant: 'destructive',
       },
-      () => this.store.removeFriend(username),
+      () => {
+        if (this.chat.friend() === username) {
+          this.chat.leave();
+        }
+        this.store.removeFriend(username);
+      },
     );
   }
 

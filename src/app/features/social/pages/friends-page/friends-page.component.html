@@ -88,6 +88,7 @@
                       [busyReason]="friend.busyReason"
                       [inviting]="creatingMatchFor() === friend.friendUsername"
                       [spectatableMatchId]="friend.spectatableMatch?.id ?? null"
+                      (chat)="onChat($event)"
                       (invite)="onInviteToMatch($event)"
                       (remove)="onRemove($event)"
                       (spectate)="onSpectateMatch($event)"
@@ -134,4 +135,8 @@
       </div>
     }
   </div>
+
+  @if (chat.panelOpen()) {
+    <app-chat-panel />
+  }
 </section>

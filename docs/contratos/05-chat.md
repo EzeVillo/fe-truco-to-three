@@ -4,7 +4,8 @@
 
 Ademas del chat de `MATCH`, `LEAGUE` y `CUP`, existe `FRIENDSHIP` como DM efimero entre amigos
 aceptados. Ese chat vive solo en memoria: si la app reinicia, el historial se pierde y se recrea
-vacio al volver a abrirlo.
+vacio al volver a abrirlo. Es a proposito: no se guarda en la base. El amigo se identifica por su
+`username`, como en el resto del contrato social.
 
 Chat en tiempo real asociado a un match, liga o copa. Se crea automáticamente al iniciar el recurso
 padre y se elimina al finalizar o cancelarse.
@@ -105,20 +106,21 @@ Auth: Bearer requerido.
 Path params:
 
 - `parentType`: `MATCH`, `LEAGUE`, `CUP` o `FRIENDSHIP`
-- `parentId`: UUID del match, liga, copa o amistad
+- `parentId`: UUID del match, liga o copa; para `FRIENDSHIP`, el `username` del amigo
 
 Response `200`: misma estructura que 7.2, incluyendo `sendState` para el jugador autenticado.
 
 Errores:
 
 - `400` si `parentType` no coincide exactamente con `MATCH`, `LEAGUE`, `CUP` o `FRIENDSHIP`
-- `404` si no existe chat para ese recurso
+- `404` si no existe chat para ese recurso, o si no son amigos (`FRIENDSHIP`)
 - `422` si el jugador no pertenece al chat
 
 Regla especial para `FRIENDSHIP`:
 
-- si la amistad existe, esta `ACCEPTED` y el jugador autenticado participa, el backend crea el chat
-  lazily la primera vez que se consulta (no persiste entre reinicios)
+- si la amistad esta `ACCEPTED`, el backend crea el chat lazily la primera vez que se consulta (no
+  persiste entre reinicios), asi que responde `200` aunque nadie haya escrito
+- `parentId` en la respuesta es el `username` del otro amigo
 
 ## Enviar mensaje por recurso padre
 
@@ -129,7 +131,7 @@ Auth: Bearer requerido.
 Path params:
 
 - `parentType`: `MATCH`, `LEAGUE`, `CUP` o `FRIENDSHIP`
-- `parentId`: UUID del match, liga, copa o amistad
+- `parentId`: UUID del match, liga o copa; para `FRIENDSHIP`, el `username` del amigo
 
 Request:
 
@@ -152,7 +154,7 @@ Response `201`:
 ```
 
 El `chatId` retornado permite al cliente navegar directamente al chat sin un GET extra. Para
-`FRIENDSHIP`, el chat se crea lazily en el primer mensaje; para `MATCH`, `LEAGUE` y `CUP`, el chat
+`FRIENDSHIP`, el chat se crea lazily si todavia no existe; para `MATCH`, `LEAGUE` y `CUP`, el chat
 ya existe y se retorna su ID. `sendState` representa el estado del remitente despues del envio
 aceptado.
 
@@ -192,7 +194,7 @@ Envelope de chat (no lleva `stateVersion`):
 ### Payloads por evento (chat)
 
 - `CHAT_CREATED`: `{ parentType, parentId }` — `parentType`: `MATCH`, `LEAGUE` o `CUP`; `parentId`:
-  UUID del recurso padre. No se emite para `FRIENDSHIP` (esos chats se crean lazily al consultar)
+  UUID del recurso padre. No se emite para `FRIENDSHIP` (esos chats se crean lazily al consultar o al enviar)
 - `MESSAGE_SENT`: `{ sender, content, sentAt }` — `sender`: username/displayName del remitente;
   `content`: texto del mensaje; `sentAt`: `epochMillis`. No incluye `messageId` (solo disponible en
   REST vía `GET /api/chats/{chatId}/messages`) ni `sendState` (el cooldown solo va al remitente por

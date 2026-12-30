@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { FriendsPageComponent } from './friends-page.component';
+import { ChatStore } from '../../../chat/services/chat.store';
 import { SocialStore } from '../../services/social.store';
 import type { FriendSummary, SocialPreferences } from '../../../../core/models/social.models';
 
@@ -46,6 +47,13 @@ describe('FriendsPageComponent', () => {
     setAcceptsFriendRequests: vi.fn(),
   };
 
+  const chatMock = {
+    panelOpen: signal(false),
+    friend: signal<string | null>(null),
+    openFriend: vi.fn(),
+    leave: vi.fn(),
+  };
+
   const dialogMock = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
   const routerMock = { navigateByUrl: vi.fn(), navigate: vi.fn(() => Promise.resolve(true)) };
 
@@ -65,6 +73,7 @@ describe('FriendsPageComponent', () => {
       imports: [FriendsPageComponent],
       providers: [
         { provide: SocialStore, useValue: storeMock },
+        { provide: ChatStore, useValue: chatMock },
         { provide: Router, useValue: routerMock },
         { provide: MatDialog, useValue: dialogMock },
       ],
@@ -91,6 +100,25 @@ describe('FriendsPageComponent', () => {
     fixture.detectChanges();
     expect(storeMock.start).toHaveBeenCalled();
     expect(storeMock.bootstrap).toHaveBeenCalled();
+  });
+
+  it('abre el chat con el amigo y lo cierra al salir de la página', () => {
+    friends.set([friend({ friendUsername: 'martina' })]);
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('[aria-label="Chatear"]')!
+      .click();
+    expect(chatMock.openFriend).toHaveBeenCalledWith('martina');
+
+    fixture.destroy();
+    expect(chatMock.leave).toHaveBeenCalled();
+  });
+
+  it('al eliminar al amigo con el que se chatea también cierra el chat', () => {
+    chatMock.friend.set('martina');
+    component.onRemove('martina');
+    expect(chatMock.leave).toHaveBeenCalled();
+    chatMock.friend.set(null);
   });
 
   it('muestra estado de carga', () => {

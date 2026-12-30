@@ -284,6 +284,8 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
   liga o copa se puede invitar a varios a la vez.
 - Chat: `ChatStore` maneja uno por vez, el de la partida o el de la liga en pantalla. El de la liga
   existe sólo en `IN_PROGRESS` (el backend lo borra al terminar) y se abre desde el menú.
+- El chat con un amigo (`openFriend`) se abre desde su fila en `/friends` y se identifica por `username`.
+  Es efímero a propósito: el backend no lo guarda en la base.
 - «Mirar» se ofrece en los cruces ajenos en juego sólo a quien no tiene una partida propia esperando.
   Necesita un backend posterior a 3.0.0: hasta ahí, cada `LEAGUE_MATCH_ACTIVATED` dejaba de
   transmitirle a **todos** los participantes. Un cruce `PENDING` puede no haber empezado (partida

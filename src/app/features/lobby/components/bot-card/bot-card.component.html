@@ -20,7 +20,9 @@
           <span>{{ trait.label }}</span>
           <span class="bot-card__value">{{ trait.value }}</span>
           <span class="bot-card__track" aria-hidden="true">
-            <span class="bot-card__match" [style.width.%]="trait.value"></span>
+            @if (trait.value > 0) {
+              <span class="bot-card__match" [style.width.%]="trait.value"></span>
+            }
           </span>
         </span>
       }

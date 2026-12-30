@@ -82,6 +82,16 @@ describe('BotCardComponent', () => {
     expect(text).toMatch(/Pragmático\s*70/);
   });
 
+  it('un rasgo en 0 no dibuja fósforo', () => {
+    const fixture = TestBed.createComponent(BotCardComponent);
+    const personality = { ...PERSONALITY, mentiroso: 0, pescador: 0 };
+    fixture.componentRef.setInput('bot', { botId: 'b1', name: 'Bot', personality });
+    fixture.componentRef.setInput('selected', true);
+    fixture.detectChanges();
+    expect(fixture.debugElement.queryAll(By.css('.bot-card__trait'))).toHaveLength(6);
+    expect(fixture.debugElement.queryAll(By.css('.bot-card__match'))).toHaveLength(4);
+  });
+
   it('no muestra pragmático si el backend todavía no lo manda', () => {
     const { pragmatico: _, ...old } = PERSONALITY;
     expect(renderWith(old, true)).not.toContain('Pragmático');

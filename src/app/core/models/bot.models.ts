@@ -2,15 +2,15 @@
 // Fuente: specs/003-lobby-bots/data-model.md §Bot
 
 export interface BotPersonality {
-  /** 1–100. Tendencia a bluffear (cantar truco/envido con mano débil). */
+  /** 0–100. Tendencia a bluffear (cantar truco/envido con mano débil). */
   mentiroso: number;
-  /** 1–100. Espera que el rival cante envido primero. */
+  /** 0–100. Espera que el rival cante envido primero. */
   pescador: number;
-  /** 1–100. Velocidad para escalar apuestas (retruco, vale cuatro). */
+  /** 0–100. Velocidad para escalar apuestas (retruco, vale cuatro). */
   temerario: number;
-  /** 1–100. Agresividad al cantar envido. */
+  /** 0–100. Agresividad al cantar envido. */
   envidoso: number;
-  /** 1–100. Reserva cartas fuertes para manos posteriores. */
+  /** 0–100. Reserva cartas fuertes para manos posteriores. */
   aguantador: number;
   /** 0–100. Porcentaje de decisiones que toma el solver. Falta en backends anteriores a 3.2.0. */
   pragmatico?: number;

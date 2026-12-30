@@ -33,11 +33,11 @@ formato de bot. Un bot de campaña nunca aparece en `casual`.
       "botId": "00000000-0000-0000-0000-000000000005",
       "name": "El Nash de Espadas",
       "personality": {
-        "mentiroso": 50,
-        "pescador": 50,
-        "temerario": 50,
-        "envidoso": 50,
-        "aguantador": 50,
+        "mentiroso": 0,
+        "pescador": 0,
+        "temerario": 0,
+        "envidoso": 0,
+        "aguantador": 0,
         "pragmatico": 100
       }
     }
@@ -59,8 +59,8 @@ formato de bot. Un bot de campaña nunca aparece en `casual`.
 }
 ```
 
-Parametros de personalidad (rango 1-100, salvo `pragmatico`, que va de 0 a 100). `pragmatico` es el
-porcentaje de decisiones que toma el solver; los demas describen el resto (ver
+Parametros de personalidad (rango 0-100). `pragmatico` es el porcentaje de decisiones que toma el
+solver; los demas describen el resto, asi que con `pragmatico` en 100 van todos en 0 (ver
 [`bot-solver.md`](../decisiones/bot-solver.md)):
 
 | Campo        | Descripcion                                                    |

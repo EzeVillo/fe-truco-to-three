@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import type { Bot } from '../../../../core/models/bot.models';
+import type { Bot, BotPersonality } from '../../../../core/models/bot.models';
 
 const AVATAR_COLORS = [
   '#1e88e5',
@@ -13,6 +13,15 @@ const AVATAR_COLORS = [
   '#c0ca33',
   '#6d4c41',
   '#f4511e',
+];
+
+const TRAITS: ReadonlyArray<{ key: keyof BotPersonality; label: string }> = [
+  { key: 'mentiroso', label: 'Mentiroso' },
+  { key: 'pescador', label: 'Pescador' },
+  { key: 'temerario', label: 'Temerario' },
+  { key: 'envidoso', label: 'Envidoso' },
+  { key: 'aguantador', label: 'Aguantador' },
+  { key: 'pragmatico', label: 'Pragmático' },
 ];
 
 function hashString(s: string): number {
@@ -54,6 +63,20 @@ export class BotCardComponent {
   readonly displayName = computed(() => {
     const name = this.bot().name?.trim();
     return name ? name : 'Bot anónimo';
+  });
+
+  readonly traitsId = computed(() => `bot-traits-${this.bot().botId}`);
+
+  /** Rasgos del bot elegido: cada uno es un fósforo tan largo como su valor. */
+  readonly traits = computed(() => {
+    const personality = this.bot().personality;
+    if (!this.selected() || !personality) {
+      return [];
+    }
+    return TRAITS.flatMap(({ key, label }) => {
+      const value = personality[key];
+      return value === undefined ? [] : [{ label, value }];
+    });
   });
 
   readonly initials = computed(() => initials(this.displayName()));

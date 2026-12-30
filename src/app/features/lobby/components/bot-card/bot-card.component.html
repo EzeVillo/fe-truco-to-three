@@ -5,6 +5,7 @@
   [class.bot-card--locked]="locked()"
   [attr.aria-pressed]="locked() ? null : selected()"
   [attr.aria-label]="(locked() ? 'Bot bloqueado: ' : 'Seleccionar ') + displayName()"
+  [attr.aria-describedby]="traits().length > 0 ? traitsId() : null"
   [disabled]="isDisabled()"
   (click)="onClick()"
 >
@@ -12,6 +13,19 @@
     initials()
   }}</span>
   <span class="bot-card__name">{{ displayName() }}</span>
+  @if (traits().length > 0) {
+    <span class="bot-card__traits" [id]="traitsId()">
+      @for (trait of traits(); track trait.label) {
+        <span class="bot-card__trait">
+          <span>{{ trait.label }}</span>
+          <span class="bot-card__value">{{ trait.value }}</span>
+          <span class="bot-card__track" aria-hidden="true">
+            <span class="bot-card__match" [style.width.%]="trait.value"></span>
+          </span>
+        </span>
+      }
+    </span>
+  }
   @if (locked()) {
     <span class="bot-card__lock" aria-hidden="true">
       <mat-icon>lock</mat-icon>

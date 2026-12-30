@@ -88,4 +88,54 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }
+
+  &__traits {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  &__trait {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 6px;
+    font-size: 0.75rem;
+    text-align: left;
+  }
+
+  &__track {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    height: 8px;
+  }
+
+  // Un fósforo acostado: palito y cabeza.
+  &__match {
+    position: relative;
+    height: 3px;
+    min-width: 7px;
+    border-radius: 1px;
+    background: var(--t3-wood-500);
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: 8px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--t3-match-head);
+      transform: translateY(-50%);
+    }
+  }
+
+  &__value {
+    color: var(--t3-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }

@@ -25,18 +25,20 @@ formato de bot. Un bot de campaña nunca aparece en `casual`.
         "pescador": 20,
         "temerario": 70,
         "envidoso": 50,
-        "aguantador": 30
+        "aguantador": 30,
+        "pragmatico": 70
       }
     },
     {
       "botId": "00000000-0000-0000-0000-000000000005",
-      "name": "El Equilibrado",
+      "name": "El Nash de Espadas",
       "personality": {
         "mentiroso": 50,
         "pescador": 50,
         "temerario": 50,
         "envidoso": 50,
-        "aguantador": 50
+        "aguantador": 50,
+        "pragmatico": 100
       }
     }
   ],
@@ -49,14 +51,17 @@ formato de bot. Un bot de campaña nunca aparece en `casual`.
         "pescador": 47,
         "temerario": 61,
         "envidoso": 44,
-        "aguantador": 35
+        "aguantador": 35,
+        "pragmatico": 77
       }
     }
   ]
 }
 ```
 
-Parametros de personalidad (todos en rango 1-100):
+Parametros de personalidad (rango 1-100, salvo `pragmatico`, que va de 0 a 100). `pragmatico` es el
+porcentaje de decisiones que toma el solver; los demas describen el resto (ver
+[`bot-solver.md`](../decisiones/bot-solver.md)):
 
 | Campo        | Descripcion                                                    |
 |--------------|----------------------------------------------------------------|
@@ -65,6 +70,7 @@ Parametros de personalidad (todos en rango 1-100):
 | `temerario`  | Velocidad para escalar apuestas (retruco, vale cuatro)         |
 | `envidoso`   | Agresividad al cantar envido                                   |
 | `aguantador` | Reserva las cartas fuertes para manos posteriores              |
+| `pragmatico` | Porcentaje de decisiones que toma el solver (0-100)            |
 
 ## Crear partida contra bot
 

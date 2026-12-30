@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import type { BotPersonality } from '../../../../core/models/bot.models';
 import { BotCardComponent } from './bot-card.component';
 
 describe('BotCardComponent', () => {
@@ -55,5 +56,34 @@ describe('BotCardComponent', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Bot anónimo');
+  });
+
+  const PERSONALITY = {
+    mentiroso: 90,
+    pescador: 20,
+    temerario: 70,
+    envidoso: 50,
+    aguantador: 30,
+    pragmatico: 70,
+  };
+
+  function renderWith(personality: BotPersonality, selected: boolean): string {
+    const fixture = TestBed.createComponent(BotCardComponent);
+    fixture.componentRef.setInput('bot', { botId: 'b1', name: 'Bot', personality });
+    fixture.componentRef.setInput('selected', selected);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  it('muestra los rasgos, con pragmático, sólo en el bot elegido', () => {
+    expect(renderWith(PERSONALITY, false)).not.toContain('Mentiroso');
+    const text = renderWith(PERSONALITY, true);
+    expect(text).toMatch(/Mentiroso\s*90/);
+    expect(text).toMatch(/Pragmático\s*70/);
+  });
+
+  it('no muestra pragmático si el backend todavía no lo manda', () => {
+    const { pragmatico: _, ...old } = PERSONALITY;
+    expect(renderWith(old, true)).not.toContain('Pragmático');
   });
 });

@@ -12,6 +12,8 @@ export interface BotPersonality {
   envidoso: number;
   /** 1–100. Reserva cartas fuertes para manos posteriores. */
   aguantador: number;
+  /** 0–100. Porcentaje de decisiones que toma el solver. Falta en backends anteriores a 3.2.0. */
+  pragmatico?: number;
 }
 
 export interface Bot {
@@ -19,7 +21,7 @@ export interface Bot {
   botId: string;
   /** Nombre legible para mostrar en la tarjeta. */
   name: string;
-  /** Vector de personalidad. Opcional para futuras UI; no se renderiza en esta feature. */
+  /** Se muestra al elegir el bot. Los de campaña bloqueados no la traen. */
   personality?: BotPersonality;
 }
 

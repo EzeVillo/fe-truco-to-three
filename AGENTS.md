@@ -223,6 +223,13 @@ Nunca mostrar al usuario el campo `message` (ni equivalente) que venga del backe
 - Además de la configuración del repo, actualizar `TRUCO_ALLOWED_ORIGINS` **en Render**: la variable externa prevalece sobre YAML y la comparten REST y WebSocket. Usar orígenes sin path; la configuración final excluye GitHub Pages y conserva los orígenes exactos de Capacitor. La herramienta MCP actualiza variables y dispara un redespliegue; verificar ese deploy y evitar disparar otro duplicado.
 - La API de producción pasa por `https://truco-api.ezevillodev.workers.dev`, con rate limiting externo por IP/ruta. No usar `onrender.com` como fallback ni incluir la clave privada del gateway en el cliente. Un `429` muestra copia controlada y `Retry-After: 60`; no reintentar POST automáticamente. Configuración y tests del Worker: `gateway/` en el repositorio backend.
 
+### Medición de visitas (Umami)
+
+- `core/services/usage-analytics.ts` carga Umami con la etiqueta `truco-a-3` sólo en
+  `truco.ezevillo.com`. Manda el **patrón** de la ruta (`/match/:matchId`), nunca la URL real ni el
+  título: llevan usernames, códigos de sala e ids. El patrón sale de `app.routes.ts`, así que una ruta
+  nueva queda cubierta sola. Si se suman eventos, no mandar datos de jugadores.
+
 ### Reglas de juego (matiz de implementación)
 
 - La modalidad **lobby vs bots** (feature `003`) es **1 vs 1** (usuario + 1 bot). Los selectores de "a cuántas" exponen sets (1/3/5), nunca puntos de marcador estilo truco tradicional (15/30/falta).
